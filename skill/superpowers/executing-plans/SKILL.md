@@ -1,67 +1,67 @@
 ---
 name: executing-plans
-description: Compare a written plan with the approved slices. This skill does not implement the plan and does not choose delegation.
+description: 把写成的计划与已批准的切片对照。本技能不实现计划，也不选择委派。
 ---
 
-# Executing Plans
+# 对照计划
 
-## Overview
+## 概述
 
-Compare an approved slice list with the plan text. This skill does not implement the plan and does not mark tasks complete.
+把已批准的切片清单和计划正文对照。本技能不实现计划，也不把任务标成完成。
 
-**Announce at start:** "I'm using the executing-plans skill to compare this plan with the approved slices."
+**开始时宣布：**「我在用 executing-plans，把这份计划和已批准的切片对照。」
 
-**Note:** This skill does not choose delegation. A product list does not choose delegation. Delegation happens only when the user has already authorized it and the host provides subagents. The delegated implementer still uses tdd.
+**注意：** 本技能不选择委派。产品名单不选择委派。委派只在用户已经授权、并且宿主提供子代理时发生。被委派者仍用 tdd。
 
-## The Process
+## 过程
 
-### Step 1: Load and Review Plan
+### 第 1 步：加载并审阅计划
 
-1. Read the approved slices in the active change `tasks.md`
-2. Read the plan file if one is referenced
-3. Review critically - identify any questions or concerns about the plan
-4. If concerns: raise them with your human partner before any implementation
-5. If no concerns: stop. Do not create a second task list and do not start writing code
+1. 读活动 change 的 `tasks.md` 里已批准的切片
+2. 有计划文件被引用时，读那份计划
+3. 批判地审阅，标出对计划的问题和顾虑
+4. 有顾虑：在任何实现之前向合作人提出
+5. 没有顾虑：停。不要另建一份任务清单，也不要开始写代码
 
-### Step 2: Do not execute
+### 第 2 步：不执行
 
-This skill does not implement.
+本技能不实现。
 
-1. Do not edit business source
-2. Do not follow plan steps as an implementation loop
-3. Do not mark tasks completed
-4. The implementer is tdd, after the route says so
+1. 不改业务源码
+2. 不把计划步骤当成实现循环来跟
+3. 不把任务标成完成
+4. 实现者是 tdd，而且要等路由这么写
 
-### Step 3: Hand back
+### 第 3 步：交还
 
-After the comparison:
+对照之后：
 
-- Report mismatches between the plan and the approved slices
-- Do not start implementation from this skill
-- Return to the route. The next implementer is tdd
+- 报告计划和已批准切片之间对不上的地方
+- 不从本技能开始实现
+- 回到路由。下一个实现者是 tdd，而且只在活动 flow 把 tdd 写成下一项时
 
-## When to Stop and Ask for Help
+## 何时停下来求助
 
-**Stop and return to the route when:**
+**遇到这些就停，回到路由：**
 
-- The plan and the approved slices disagree
-- A slice is missing a verification the route requires
-- You do not understand an instruction
+- 计划和已批准的切片不一致
+- 某条切片缺了路由要求的验证
+- 你不懂某条指令
 
-**Ask for clarification rather than guessing.** Do not choose another skill because a particular product is installed.
+**问清楚，不要猜。** 不要因为装了某个产品就改选另一个技能。
 
-## When to Revisit Earlier Steps
+## 何时回到前面的步骤
 
-**Return to Review (Step 1) when:**
+**遇到这些就回到审阅（第 1 步）：**
 
-- The approved slices change
-- The comparison finds a gap in the slice text
+- 已批准的切片变了
+- 对照发现切片正文有缺口
 
-**Do not force a code change from this skill.** Slice text belongs to to-tickets. Implementation belongs to tdd.
+**不要从本技能强行改代码。** 切片正文属于 to-tickets。实现属于 tdd。
 
-## Remember
+## 记住
 
-- This skill does not implement
-- This skill does not choose delegation
-- Compare the plan with the approved slices, then stop
-- Do not mark tasks complete here
+- 本技能不实现
+- 本技能不选择委派
+- 把计划和已批准的切片对照，然后停
+- 不在这里把任务标成完成

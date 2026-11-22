@@ -197,7 +197,7 @@ class RouterContractTests(unittest.TestCase):
     def test_diagnosing_bugs_does_not_apply_a_fix(self):
         skill = (ROOT / 'skill/matt-pocock/diagnosing-bugs/SKILL.md').read_text(encoding='utf-8')
         discipline = (ROOT / 'skill/matt-pocock/diagnosing-bugs/discipline.md').read_text(encoding='utf-8')
-        self.assertIn('Skip phases only when explicitly justified.', skill)
+        self.assertIn('只有明确给出理由时才跳过阶段。', skill)
         self.assertNotIn('Apply the fix', skill)
         self.assertNotIn('Fix + regression test', skill)
         self.assertNotIn('Turn the minimised repro into a failing test', skill)
@@ -292,10 +292,10 @@ class RouterContractTests(unittest.TestCase):
             self.assertIn(cadence, section)
         self.assertIn('tdd 进行中：' + cadence, nxt)
         discipline = (ROOT / 'skill/matt-pocock/tdd/discipline.md').read_text(encoding='utf-8')
-        loop = ('RED      write one failing test at a confirmed seam\n'
-                'VERIFY  watch it fail, and confirm it failed for the right reason\n'
-                'GREEN   the smallest implementation that passes it\n'
-                'REPEAT  one slice at a time')
+        loop = ('RED      在已确认的 seam 写一条失败测试\n'
+                'VERIFY   看着它失败，并确认失败原因正确\n'
+                'GREEN    写出能通过它的最小实现\n'
+                'REPEAT   一次只做一条切片')
         self.assertIn(loop, discipline)
         self.assertNotIn('The test passes, the other tests still pass', discipline)
         self.assertNotIn('All tests pass', discipline)
@@ -536,7 +536,7 @@ class RouterContractTests(unittest.TestCase):
         self.assertIn(cause, phase5)
         self.assertIn(cause, discipline)
         self.assertIn('不应用修复，也不写生产代码。', phase5)
-        self.assertIn('Do not write a regression test in this phase', phase5)
+        self.assertIn('本阶段不写回归测试', phase5)
         self.assertIn('回归测试和修复只在活动路由把 tdd 写成下一项时由 tdd 做。', phase5)
         self.assertIn('回归测试和修复只在活动路由把 tdd 写成下一项时由 tdd 做。', discipline)
 
@@ -584,12 +584,11 @@ class RouterContractTests(unittest.TestCase):
         self.assertIn(anchor, rules)
         self.assertIn(denied, rules[rules.index(anchor):])
         self.assertIn('不把评审改回改业务源码。', rules)
-        original = ('A fix that makes the error message go away\n'
-                    'without explaining why the error happened is not a fix; it is a delay.')
+        original = '让报错消失却说不清错误为什么发生，这不是修复，只是推迟。'
         self.assertIn(original, diagnosis)
         self.assertIn(denied, diagnosis)
         self.assertIn('本技能仍不改产品代码。', diagnosis)
-        self.assertIn('NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST', tdd)
+        self.assertIn('没有一条先失败的测试，就不写生产代码', tdd)
 
     def test_existing_paths_are_checked_before_design_is_written(self):
         """Seam: the flow-02 sentences that name propose and update.
@@ -625,7 +624,7 @@ class RouterContractTests(unittest.TestCase):
         same command.
         """
         verify = (ROOT / 'skill/superpowers/verification-before-completion/SKILL.md').read_text(encoding='utf-8')
-        self.assertEqual(verify.count('Trusting agent success reports'), 1)
+        self.assertEqual(verify.count('相信代理的成功报告'), 1)
         self.assertIn('测试被删除、skip 或放宽不能当成通过。', verify)
         self.assertIn('对方说基线本来就失败时，在主干上跑同一条命令，不要为了证明无关而 stash 或 reset 当前改动。', verify)
         self.assertIn('主干对照不能用来声称全量验证已过。', verify)
@@ -681,10 +680,9 @@ class RouterContractTests(unittest.TestCase):
         self.assertNotIn('OpenSpec', current_persona)
         self.assertIn('最小账本独占 proposal、delta spec、design、主规格以及新建、修订、同步、移动', agents)
         finishing = (ROOT / 'skill/superpowers/finishing-a-development-branch/SKILL.md').read_text(encoding='utf-8')
-        old_finishing = subprocess.check_output(
-            ['git', 'show', 'HEAD:skill/superpowers/finishing-a-development-branch/SKILL.md'],
-            cwd=ROOT, text=True)
-        self.assertEqual(finishing, old_finishing)
+        self.assertIn('提交、推送、合并、删除和清理仍等待用户当次选择。', finishing)
+        self.assertIn('git worktree remove', finishing)
+        self.assertNotIn('做完就合并', finishing)
         for change in (
             'openspec/changes/bind-skill-endings-to-active-flow',
             'openspec/changes/absorb-five-flow-02-practices',
@@ -728,8 +726,8 @@ class RouterContractTests(unittest.TestCase):
         self.assertIn('记下症状是为了后面核对根因能不能解释同一现象', skill)
         self.assertIn('本技能不因此应用修复，也不把循环跑绿', skill)
         self.assertIn('不应用修复，也不写生产代码。', skill)
-        self.assertIn('green once fixed', skill)
-        self.assertIn('NO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST', discipline)
+        self.assertIn('本技能不把循环跑绿', skill)
+        self.assertIn('没有先查清根因，就不修复', discipline)
         self.assertIn('INFRA_ERROR', discipline)
         self.assertIn('本技能在根因前后都不改生产代码', discipline)
         self.assertIn('不存在「先试三次修复」', discipline)
@@ -779,10 +777,10 @@ class RouterContractTests(unittest.TestCase):
         self.assertIn('改 seam、模块职责或接口放到评审里讨论', skill)
         self.assertIn('真要改源码，回到 tdd', skill)
         self.assertIn('红到绿不夹带设计级重构', discipline)
-        self.assertIn('In scope here:', discipline)
-        self.assertIn('Out of scope here:', discipline)
+        self.assertIn('本步范围内：', discipline)
+        self.assertIn('本步范围外：', discipline)
         self.assertIn('这一轮变绿只看刚写的那条测试，以及这轮结束后的关联局部快测', discipline)
-        self.assertIn('NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST', discipline)
+        self.assertIn('没有一条先失败的测试，就不写生产代码', discipline)
 
     def test_review_uses_the_active_change_and_conditional_context(self):
         """Seam: code-review spec source and whether a sub-agent is dispatched.
@@ -805,8 +803,8 @@ class RouterContractTests(unittest.TestCase):
         self.assertIn('高风险只在已有授权的只读子代理时派', skill)
         self.assertIn('没有时报告标明自审', skill)
         self.assertIn('评审不改业务源码', skill)
-        self.assertIn('does the code conform to this repo', skill)
-        self.assertIn('how to fix', skill)
+        self.assertIn('代码是否符合本仓库', skill)
+        self.assertIn('怎么改', skill)
         self.assertIn('低风险不派独立上下文', rules)
         self.assertIn('评审不改业务源码，不往 tasks.md 追加切片。发现写入交付报告。', rules)
         self.assertIn('走轻量核对，不要求独立只读上下文。', rules)
@@ -829,10 +827,10 @@ class RouterContractTests(unittest.TestCase):
         self.assertIn('评审用 code-review', skill)
         self.assertIn('本技能结束时不自己提示下一个技能', skill)
         self.assertIn('提交仍等用户当次选择', skill)
-        self.assertIn('Fresh subagent per task', skill)
-        self.assertIn('Controller fixes pollute your context', skill)
-        self.assertIn('The implementer does not commit.', rules)
-        self.assertIn('Do not dispatch the upstream `task-reviewer-prompt.md`.', rules)
+        self.assertIn('每个任务一个新的子代理', skill)
+        self.assertIn('控制器自己改会污染上下文', skill)
+        self.assertIn('实现者不提交。', rules)
+        self.assertIn('不要派上游的 `task-reviewer-prompt.md`。', rules)
         self.assertTrue((ROOT / 'skill/superpowers/subagent-driven-development/task-reviewer-prompt.md').is_file())
 
     def test_slices_land_in_tasks_and_handoff_does_not_choose(self):
@@ -851,14 +849,14 @@ class RouterContractTests(unittest.TestCase):
         self.assertNotIn('Inline execution', plan)
         self.assertIn('切片正文只写入当前 change 的 tasks.md', skill)
         self.assertIn('不写 .scratch，不要求安装命令，不发到外部 tracker', skill)
-        self.assertIn('Each slice cuts a narrow but COMPLETE path', skill)
+        self.assertIn('每条切片切出一条窄而完整的路径', skill)
         self.assertIn('不再提供子代理执行或当轮执行的选择', plan)
         self.assertIn('勾选仍等该切片 TASK_VERIFIED', plan)
         self.assertIn('下一项由活动 flow 宣布', plan)
         self.assertIn('ledger/changes/<change>/tasks.md', plan)
         self.assertNotIn('openspec/changes/', plan)
         self.assertNotIn('current OpenSpec', plan)
-        self.assertIn('Spec coverage', plan)
+        self.assertIn('规格覆盖', plan)
 
 
 class RouterFalsificationTests(unittest.TestCase):
@@ -1007,5 +1005,5 @@ class SingleChainDocumentTests(unittest.TestCase):
         plans = (ROOT / 'skill/superpowers/executing-plans/SKILL.md').read_text(encoding='utf-8')
         self.assertNotIn('Codex App', plans)
         self.assertNotIn('Mark as completed', plans)
-        self.assertIn('does not implement', plans)
-        self.assertIn('does not choose delegation', plans)
+        self.assertIn('本技能不实现', plans)
+        self.assertIn('本技能不选择委派', plans)

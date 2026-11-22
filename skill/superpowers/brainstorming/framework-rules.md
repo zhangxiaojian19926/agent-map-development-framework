@@ -1,10 +1,8 @@
-# Brainstorming Rules in This Framework (local adaptation)
+# 本框架里的头脑风暴规则（本地改编）
 
-> **Layer note:** [SKILL.md](SKILL.md) is the upstream method. This file states
-> how that method applies inside this framework. **Where the two disagree,
-> this file wins.**
+> **层说明：** [SKILL.md](SKILL.md) 是上游方法。本文件说明该方法在本框架里怎么用。**两处不一致时，以本文件为准。**
 
-## The next item is the active flow
+## 下一项是活动 flow
 
 下一项只由活动中的 flow 正文宣布。
 
@@ -14,9 +12,9 @@ flow-08 已宣布停在设计对话、不创建账本 change、不把最小账�
 
 上游 SKILL.md 架构路径若把技能写成收尾，该收尾不是下一项，除非活动 flow 点名它们。
 
-A spike stops at a recommendation. It does not become production code.
+探针停在建议。探针不变成生产代码。
 
-## What this file does not do
+## 本文件不做什么
 
-This file does not announce the skill that comes after brainstorming.
-The active `flow-*` router states the next item.
+本文件不宣布 brainstorming 之后接哪一个技能。
+活动中的 `flow-*` 路由写出下一项。

@@ -1,60 +1,64 @@
-# GLOSSARY.md Format
+# 术语表格式
 
-## Structure
+在本框架里，术语表在 `docs/project/GLOSSARY.md`。多个上下文时用 `docs/project/GLOSSARY-MAP.md`。定义留在术语表。扩展含义留在知识页。概念页不重述定义。见 [framework-rules.md](framework-rules.md)。
 
-```md
-# {Context Name}
-
-{One or two sentence description of what this context is and why it exists.}
-
-## Language
-
-**Order**:
-{A one or two sentence description of the term}
-_Avoid_: Purchase, transaction
-
-**Invoice**:
-A request for payment sent to a customer after delivery.
-_Avoid_: Bill, payment request
-
-**Customer**:
-A person or organization that places orders.
-_Avoid_: Client, buyer, account
-```
-
-## Rules
-
-- **Be opinionated.** When multiple words exist for the same concept, pick the best one and list the others under `_Avoid_`.
-- **Keep definitions tight.** One or two sentences max. Define what it IS, not what it does.
-- **Only include terms specific to this project's context.** General programming concepts (timeouts, error types, utility patterns) don't belong even if the project uses them extensively. Before adding a term, ask: is this a concept unique to this context, or a general programming concept? Only the former belongs.
-- **Group terms under subheadings** when natural clusters emerge. If all terms belong to a single cohesive area, a flat list is fine.
-
-## Single vs multi-context repos
-
-**Single context (most repos):** One `GLOSSARY.md` at the repo root.
-
-**Multiple contexts:** A `GLOSSARY-MAP.md` at the repo root lists the contexts, where they live, and how they relate to each other:
+## 结构
 
 ```md
-# Glossary Map
+# {上下文名}
 
-## Contexts
+{一两句：这个上下文是什么，为什么存在。}
 
-- [Ordering](./src/ordering/GLOSSARY.md): receives and tracks customer orders
-- [Billing](./src/billing/GLOSSARY.md): generates invoices and processes payments
-- [Fulfillment](./src/fulfillment/GLOSSARY.md): manages warehouse picking and shipping
+## 语言
 
-## Relationships
+**订单**：
+{一两句术语说明}
+_Avoid_: 购买, 交易
 
-- **Ordering → Fulfillment**: Ordering emits `OrderPlaced` events; Fulfillment consumes them to start picking
-- **Fulfillment → Billing**: Fulfillment emits `ShipmentDispatched` events; Billing consumes them to generate invoices
-- **Ordering ↔ Billing**: Shared types for `CustomerId` and `Money`
+**发票**：
+交付之后发给客户的付款请求。
+_Avoid_: 账单, 付款请求
+
+**客户**：
+下订单的人或组织。
+_Avoid_: 委托人, 买方, 账户
 ```
 
-The skill infers which structure applies:
+`_Avoid_` 是格式标记，保持原文。
 
-- If `GLOSSARY-MAP.md` exists, read it to find contexts
-- If only a root `GLOSSARY.md` exists, single context
-- If neither exists, create a root `GLOSSARY.md` lazily when the first term is resolved
+## 规则
 
-When multiple contexts exist, infer which one the current topic relates to. If unclear, ask.
+- **要有主张。** 同一个概念有多个词时，选最好的一个，其余列在 `_Avoid_` 下。
+- **定义要紧。** 最多一两句。定义它是什么，不定义它做什么。
+- **只收这个项目上下文特有的术语。** 一般的编程概念（超时、错误类型、工具模式）不属于这里，即使项目大量使用。加术语之前问：这是这个上下文独有的概念，还是一般编程概念？只有前者属于这里。
+- **自然成簇时，用小标题分组。** 所有术语属于同一块连贯区域时，平铺清单也可以。
+
+## 单上下文与多上下文
+
+**单上下文（大多数仓库）：** 本框架用一份 `docs/project/GLOSSARY.md`。
+
+**多个上下文：** `docs/project/GLOSSARY-MAP.md` 列出上下文、它们在哪、彼此如何关联：
+
+```md
+# 术语地图
+
+## 上下文
+
+- [下单](./src/ordering/GLOSSARY.md)：接收并跟踪客户订单
+- [计费](./src/billing/GLOSSARY.md)：生成发票并处理付款
+- [履约](./src/fulfillment/GLOSSARY.md)：管理仓库拣货和发运
+
+## 关系
+
+- **下单 → 履约**：下单发出 `OrderPlaced` 事件；履约消费它们来开始拣货
+- **履约 → 计费**：履约发出 `ShipmentDispatched` 事件；计费消费它们来生成发票
+- **下单 ↔ 计费**：共享 `CustomerId` 和 `Money` 类型
+```
+
+本技能这样判断结构：
+
+- 有 `GLOSSARY-MAP.md`（含 `docs/project/GLOSSARY-MAP.md`），读它找上下文
+- 只有一份术语表，就是单上下文
+- 两样都没有，第一个术语定下来时懒创建 `docs/project/GLOSSARY.md`
+
+有多个上下文时，推断当前话题属于哪一个。不清楚就问。

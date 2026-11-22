@@ -1,44 +1,46 @@
-# Design It Twice
+# 设计两遍
 
-When the user wants to explore alternative interfaces for a chosen deepening candidate, use this parallel sub-agent pattern. Based on "Design It Twice" (Ousterhout): your first idea is unlikely to be the best.
+用户想为一个选定的加深候选探索替代接口时，用这个并行子代理模式。依据是「设计两遍」（Ousterhout）：你的第一个想法不太可能是最好的。
 
-Uses the vocabulary in [SKILL.md](SKILL.md): **module**, **interface**, **seam**, **adapter**, **leverage**.
+使用 [SKILL.md](SKILL.md) 的词汇：**module**、**interface**、**seam**、**adapter**、**leverage**。
 
-## Process
+子代理只出设计，不改生产代码。比较之后给出建议。下一项由活动 flow 宣布。本文件不按有界路径直接写实现。
 
-### 1. Frame the problem space
+## 过程
 
-Before spawning sub-agents, write a user-facing explanation of the problem space for the chosen candidate:
+### 1. 框定问题空间
 
-- The constraints any new interface would need to satisfy
-- The dependencies it would rely on, and which category they fall into (see [DEEPENING.md](DEEPENING.md))
-- A rough illustrative code sketch to ground the constraints, not a proposal, just a way to make the constraints concrete
+派生子代理之前，为选定的候选写一份面向用户的问题空间说明：
 
-Show this to the user, then immediately proceed to Step 2. The user reads and thinks while the sub-agents work in parallel.
+- 任何新接口都要满足的约束
+- 它会依赖什么，以及它们落在哪一类（见 [DEEPENING.md](DEEPENING.md)）
+- 一份粗的示意代码，用来把约束落到地上。不是提案，只是让约束具体
 
-### 2. Spawn sub-agents
+把这个给用户看，然后立刻进入第 2 步。用户边读边想，子代理并行工作。
 
-Spawn 3+ sub-agents in parallel, each with a fresh context window. Each must produce a **radically different** interface for the deepened module.
+### 2. 派生子代理
 
-Prompt each sub-agent with a separate technical brief (file paths, coupling details, dependency category from [DEEPENING.md](DEEPENING.md), what sits behind the seam). The brief is independent of the user-facing problem-space explanation in Step 1. Give each agent a different design constraint:
+并行派生三个或更多子代理，每个用新的上下文窗口。每个必须为加深后的模块产出一个**根本不同**的接口。
 
-- Agent 1: "Minimize the interface: aim for 1–3 entry points max. Maximise leverage per entry point."
-- Agent 2: "Maximise flexibility: support many use cases and extension."
-- Agent 3: "Optimise for the most common caller: make the default case trivial."
-- Agent 4 (if applicable): "Design around ports & adapters for cross-seam dependencies."
+用单独的技术简报提示每个子代理（文件路径、耦合细节、来自 [DEEPENING.md](DEEPENING.md) 的依赖类别、seam 后面坐着什么）。简报独立于第 1 步面向用户的问题空间说明。给每个代理一条不同的设计约束：
 
-Include both [SKILL.md](SKILL.md) vocabulary and GLOSSARY.md vocabulary in the brief so each sub-agent names things consistently with the architecture language and the project's domain language.
+- 代理 1：「把接口减到最小：最多一到三个入口。每个入口的杠杆尽量大。」
+- 代理 2：「把灵活性放到最大：支持很多用例和扩展。」
+- 代理 3：「为最常见的调用者优化：让默认情况变得微不足道。」
+- 代理 4（适用时）：「围绕端口和适配器，为跨 seam 的依赖来设计。」
 
-Each sub-agent outputs:
+简报里同时放上 [SKILL.md](SKILL.md) 的词汇和术语表的词汇，让每个子代理的命名与架构语言和项目的领域语言一致。
 
-1. Interface (types, methods, params, plus invariants, ordering, error modes)
-2. Usage example showing how callers use it
-3. What the implementation hides behind the seam
-4. Dependency strategy and adapters (see [DEEPENING.md](DEEPENING.md))
-5. Trade-offs: where leverage is high, where it's thin
+每个子代理输出：
 
-### 3. Present and compare
+1. 接口（类型、方法、参数，加上不变量、顺序、错误模式）
+2. 用法示例，展示调用者怎么用它
+3. 实现藏在 seam 后面的是什么
+4. 依赖策略和适配器（见 [DEEPENING.md](DEEPENING.md)）
+5. 权衡：哪里杠杆高，哪里薄
 
-Present designs sequentially so the user can absorb each one, then compare them in prose. Contrast by **depth** (leverage at the interface), **locality** (where change concentrates), and **seam placement**.
+### 3. 展示并比较
 
-After comparing, give your own recommendation: which design you think is strongest and why. If elements from different designs would combine well, propose a hybrid. Be opinionated: the user wants a strong read, not a menu.
+按顺序展示设计，让用户能吸收每一个，再用散文比较。按**深度**（接口上的杠杆）、**局部性**（改动集中在哪）和 **seam 位置**来对照。
+
+比较之后给出你自己的建议：你认为哪个设计最强，以及为什么。不同设计的元素能合得好，就提议一个混合。要有主张：用户要的是一个强判断，不是一份菜单。建议停在建议。不在这里写生产代码。

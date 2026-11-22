@@ -1,568 +1,356 @@
 ---
 name: subagent-driven-development
-description: Use when executing implementation plans with independent tasks in the current session
+description: 在当前会话里用独立任务执行实现计划时使用
 ---
 
-# Subagent-Driven Development
+# 子代理驱动的开发
 
-Execute plan by dispatching a fresh implementer subagent per task, a task review (spec compliance + code quality) after each, and a broad whole-branch review at the end.
+按计划派发：每个任务一个新的实现者子代理，每个任务之后做一次任务评审（规格符合加代码质量），结束时做一次宽的整分支评审。
 
-**Why subagents:** You delegate tasks to specialized agents with isolated context. By precisely crafting their instructions and context, you ensure they stay focused and succeed at their task. They should never inherit your session's context or history — you construct exactly what they need. This also preserves your own context for coordination work.
+**为什么用子代理：** 你把任务交给上下文隔离的专门代理。精确写好它们的指令和上下文，它们才专注并做成这件事。它们绝不继承你这次会话的上下文或历史。你只构造它们需要的东西。这也把你自己的上下文留给协调。
 
-**Core principle:** Fresh subagent per task + task review (spec + quality) + broad final review = high quality, fast iteration
+**核心原则：** 每个任务一个新的子代理，加上任务评审（规格加质量），加上宽的最终评审，得到高质量和快的迭代。
 
-**Narration:** between tool calls, narrate at most one short line — the
-ledger and the tool results carry the record.
+**旁白：** 工具调用之间最多说一行短话。账本和工具结果才是记录。
 
-**Continuous execution:** Do not pause to check in with your human partner between tasks. Execute all tasks from the plan without stopping. The only reasons to stop are the four named below, or all tasks complete. "Should I continue?" prompts and progress summaries waste their time — they asked you to execute the plan, so execute it.
+**连续执行：** 任务之间不要停下来向合作人核对。按计划把任务做完，中途不停。只有下面点名的四件事，或全部任务做完，才停。「要我继续吗」和进度摘要浪费他们的时间。他们让你执行计划，就执行。
 
-**Rulings, not stalls.** A running plan does not wait on a human. Conflicts,
-ambiguities, plan defects, a cap you would have asked to exceed — decide
-them. The spec is the binding authority, the plan is its argument, and your
-judgment settles what neither answers. Record every decision in the ledger as
-`Ruling: <what you decided> — <why> — <what it costs if wrong>`, and keep
-going. A wrong ruling costs rework your human partner can see and undo; a
-session parked on a question costs their whole day and buys nothing.
+**裁决，不要卡住。** 正在跑的计划不等待人。冲突、含糊、计划缺陷、你本想请示才能越过的上限，都由你决定。规格是有约束力的权威，计划是它的论证，两者都没回答的由你的判断落定。每个决定记入账本，格式是 `Ruling: <你决定了什么> — <为什么> — <错了要付出什么>`，然后继续。错误的裁决带来合作人能看见、能撤销的返工；会话停在一个问题上，耗掉他们一整天，什么也买不到。
 
-Four things stop you, and only these: an irreversible or destructive
-operation; a security-sensitive action; a side effect outside this worktree
-that norms say you ask about first (a merge, a push to a shared branch, a
-publish); and a plan so broken that every path forward is a guess. For those,
-stop and ask.
+只有这四件事让你停下，也只有这四件：不可逆或破坏性的操作；安全敏感的动作；这个工作区之外、惯例要求先问的副作用（合并、推到共享分支、发布）；计划坏到每条前进的路都是猜。这些才停下来问。
 
-## When to Use
+## 何时使用
 
 ```dot
 digraph when_to_use {
-    "Have implementation plan?" [shape=diamond];
-    "Tasks mostly independent?" [shape=diamond];
-    "Stay in this session?" [shape=diamond];
+    "有实现计划吗？" [shape=diamond];
+    "任务大体独立吗？" [shape=diamond];
+    "留在这次会话吗？" [shape=diamond];
     "subagent-driven-development" [shape=box];
-    "executing-plans" [shape=box];
-    "Manual execution or brainstorm first" [shape=box];
+    "无委派时不改走 executing-plans" [shape=box];
+    "本技能不派实现者" [shape=box];
 
-    "Have implementation plan?" -> "Tasks mostly independent?" [label="yes"];
-    "Have implementation plan?" -> "Manual execution or brainstorm first" [label="no"];
-    "Tasks mostly independent?" -> "Stay in this session?" [label="yes"];
-    "Tasks mostly independent?" -> "Manual execution or brainstorm first" [label="no - tightly coupled"];
-    "Stay in this session?" -> "subagent-driven-development" [label="yes"];
-    "Stay in this session?" -> "executing-plans" [label="no - parallel session"];
+    "有实现计划吗？" -> "任务大体独立吗？" [label="是"];
+    "有实现计划吗？" -> "本技能不派实现者" [label="否"];
+    "任务大体独立吗？" -> "留在这次会话吗？" [label="是"];
+    "任务大体独立吗？" -> "本技能不派实现者" [label="否，耦合很紧"];
+    "留在这次会话吗？" -> "subagent-driven-development" [label="是"];
+    "留在这次会话吗？" -> "无委派时不改走 executing-plans" [label="不在这次会话"];
 }
 ```
 
-**vs. Executing Plans (parallel session):**
-- Same session (no context switch)
-- Fresh subagent per task (no context pollution)
-- Review after each task (spec compliance + code quality), broad review at the end
-- Faster iteration (no human-in-loop between tasks)
+无委派授权时不读 executing-plans，也不改走它。它不是实现器。本技能结束时不自己提示下一个技能。
 
-## The Process
+**和另一场会话对比：**
+
+- 同一场会话（不切换上下文）
+- 每个任务一个新的子代理（不污染上下文）
+- 每个任务之后评审（规格符合加代码质量），结束时做宽评审
+- 迭代更快（任务之间没有人在环里）
+
+## 过程
 
 ```dot
 digraph process {
     rankdir=TB;
 
     subgraph cluster_per_task {
-        label="Per Task";
-        "Dispatch implementer subagent (./implementer-prompt.md)" [shape=box];
-        "Implementer asks questions?" [shape=diamond];
-        "Answer questions, provide context" [shape=box];
+        label="每个任务";
+        "派实现者子代理（./implementer-prompt.md）" [shape=box];
+        "实现者提问了吗？" [shape=diamond];
+        "回答问题，补上上下文" [shape=box];
         "被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。" [shape=box];
-        "被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。" [shape=box];
-        "Spec ✅ and quality approved?" [shape=diamond];
-        "Finding conflicts with plan text?" [shape=diamond];
-        "Rule on the conflict, ledger the ruling" [shape=box];
-        "Fix round R of 5: R≤3 resume implementer; R≥4 fresh implementer, more capable model" [shape=box];
-        "Dispatch scoped re-review (./re-review-prompt.md)" [shape=box];
-        "All findings addressed?" [shape=diamond];
-        "R = 5?" [shape=diamond];
-        "Adjudicate each open finding" [shape=box];
-        "Any load-bearing finding?" [shape=diamond];
-        "Rule and continue; stop only if every path forward is a guess" [shape=box];
-        "Park findings in ledger with rulings" [shape=box];
-        "Append completion to ledger, mark todo complete" [shape=box];
+        "规格通过且质量已批准？" [shape=diamond];
+        "发现和计划正文冲突？" [shape=diamond];
+        "对冲突作出裁决，记入账本" [shape=box];
+        "修复轮 R，最多 5：R 不大于 3 则恢复实现者；R 不小于 4 则换新实现者和更强模型" [shape=box];
+        "派限定范围的再评审（./re-review-prompt.md）" [shape=box];
+        "发现都处理了吗？" [shape=diamond];
+        "R 等于 5？" [shape=diamond];
+        "逐条裁决未关闭的发现" [shape=box];
+        "有承重的发现吗？" [shape=diamond];
+        "裁决并继续；只有每条路都是猜时才停" [shape=box];
+        "把发现和裁决停在账本里" [shape=box];
+        "把完成记入账本" [shape=box];
     }
 
-    "Setup: worktree, ledger check, read plan, pre-flight review" [shape=box];
-    "More tasks remain?" [shape=diamond];
-    "Dispatch final code reviewer (../requesting-code-review/code-reviewer.md)" [shape=box];
-    "Final findings? ONE fix dispatch, one scoped re-review, adjudicate residuals" [shape=box];
-    "Final review clean: delete this plan's workspace" [shape=box];
-    "被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。" [shape=box style=filled fillcolor=lightgreen];
+    "搭建：工作区、核对账本、读计划、起飞前评审" [shape=box];
+    "还有任务吗？" [shape=diamond];
+    "派最终代码评审（../requesting-code-review/code-reviewer.md）" [shape=box];
+    "最终发现？一次修复派发，一次限定再评审，裁决剩余" [shape=box];
+    "最终评审干净：删除这份计划的草稿目录" [shape=box];
+    "结束：被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。" [shape=box style=filled fillcolor=lightgreen];
 
-    "Setup: worktree, ledger check, read plan, pre-flight review" -> "Dispatch implementer subagent (./implementer-prompt.md)";
-    "Dispatch implementer subagent (./implementer-prompt.md)" -> "Implementer asks questions?";
-    "Implementer asks questions?" -> "Answer questions, provide context" [label="yes"];
-    "Answer questions, provide context" -> "被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。";
-    "Implementer asks questions?" -> "被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。" [label="no"];
-    "被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。" -> "被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。";
-    "被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。" -> "Spec ✅ and quality approved?";
-    "Spec ✅ and quality approved?" -> "Append completion to ledger, mark todo complete" [label="yes"];
-    "Spec ✅ and quality approved?" -> "Finding conflicts with plan text?" [label="no"];
-    "Finding conflicts with plan text?" -> "Rule on the conflict, ledger the ruling" [label="yes"];
-    "Rule on the conflict, ledger the ruling" -> "Fix round R of 5: R≤3 resume implementer; R≥4 fresh implementer, more capable model";
-    "Finding conflicts with plan text?" -> "Fix round R of 5: R≤3 resume implementer; R≥4 fresh implementer, more capable model" [label="no"];
-    "Fix round R of 5: R≤3 resume implementer; R≥4 fresh implementer, more capable model" -> "Dispatch scoped re-review (./re-review-prompt.md)";
-    "Dispatch scoped re-review (./re-review-prompt.md)" -> "All findings addressed?";
-    "All findings addressed?" -> "Append completion to ledger, mark todo complete" [label="yes"];
-    "All findings addressed?" -> "R = 5?" [label="no"];
-    "R = 5?" -> "Fix round R of 5: R≤3 resume implementer; R≥4 fresh implementer, more capable model" [label="no - next round"];
-    "R = 5?" -> "Adjudicate each open finding" [label="yes - breaker trips"];
-    "Adjudicate each open finding" -> "Any load-bearing finding?";
-    "Any load-bearing finding?" -> "Rule and continue; stop only if every path forward is a guess" [label="yes"];
-    "Any load-bearing finding?" -> "Park findings in ledger with rulings" [label="no"];
-    "Park findings in ledger with rulings" -> "Append completion to ledger, mark todo complete";
-    "Append completion to ledger, mark todo complete" -> "More tasks remain?";
-    "More tasks remain?" -> "Dispatch implementer subagent (./implementer-prompt.md)" [label="yes"];
-    "More tasks remain?" -> "Dispatch final code reviewer (../requesting-code-review/code-reviewer.md)" [label="no"];
-    "Dispatch final code reviewer (../requesting-code-review/code-reviewer.md)" -> "Final findings? ONE fix dispatch, one scoped re-review, adjudicate residuals";
-    "Final findings? ONE fix dispatch, one scoped re-review, adjudicate residuals" -> "Final review clean: delete this plan's workspace";
-    "Final review clean: delete this plan's workspace" -> "被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。";
+    "搭建：工作区、核对账本、读计划、起飞前评审" -> "派实现者子代理（./implementer-prompt.md）";
+    "派实现者子代理（./implementer-prompt.md）" -> "实现者提问了吗？";
+    "实现者提问了吗？" -> "回答问题，补上上下文" [label="是"];
+    "回答问题，补上上下文" -> "被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。";
+    "实现者提问了吗？" -> "被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。" [label="否"];
+    "被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。" -> "规格通过且质量已批准？";
+    "规格通过且质量已批准？" -> "把完成记入账本" [label="是"];
+    "规格通过且质量已批准？" -> "发现和计划正文冲突？" [label="否"];
+    "发现和计划正文冲突？" -> "对冲突作出裁决，记入账本" [label="是"];
+    "对冲突作出裁决，记入账本" -> "修复轮 R，最多 5：R 不大于 3 则恢复实现者；R 不小于 4 则换新实现者和更强模型";
+    "发现和计划正文冲突？" -> "修复轮 R，最多 5：R 不大于 3 则恢复实现者；R 不小于 4 则换新实现者和更强模型" [label="否"];
+    "修复轮 R，最多 5：R 不大于 3 则恢复实现者；R 不小于 4 则换新实现者和更强模型" -> "派限定范围的再评审（./re-review-prompt.md）";
+    "派限定范围的再评审（./re-review-prompt.md）" -> "发现都处理了吗？";
+    "发现都处理了吗？" -> "把完成记入账本" [label="是"];
+    "发现都处理了吗？" -> "R 等于 5？" [label="否"];
+    "R 等于 5？" -> "修复轮 R，最多 5：R 不大于 3 则恢复实现者；R 不小于 4 则换新实现者和更强模型" [label="否，下一轮"];
+    "R 等于 5？" -> "逐条裁决未关闭的发现" [label="是，断路器跳闸"];
+    "逐条裁决未关闭的发现" -> "有承重的发现吗？";
+    "有承重的发现吗？" -> "裁决并继续；只有每条路都是猜时才停" [label="是"];
+    "有承重的发现吗？" -> "把发现和裁决停在账本里" [label="否"];
+    "把发现和裁决停在账本里" -> "把完成记入账本";
+    "把完成记入账本" -> "还有任务吗？";
+    "还有任务吗？" -> "派实现者子代理（./implementer-prompt.md）" [label="是"];
+    "还有任务吗？" -> "派最终代码评审（../requesting-code-review/code-reviewer.md）" [label="否"];
+    "派最终代码评审（../requesting-code-review/code-reviewer.md）" -> "最终发现？一次修复派发，一次限定再评审，裁决剩余";
+    "最终发现？一次修复派发，一次限定再评审，裁决剩余" -> "最终评审干净：删除这份计划的草稿目录";
+    "最终评审干净：删除这份计划的草稿目录" -> "结束：被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。";
 }
 ```
 
-## Setup
+图里从实现者出来之后，先接到这句再进入规格与质量判断：被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。
 
-Ensure the work happens in an isolated workspace: use
-superpowers:using-git-worktrees to create one or verify the existing one.
-Never start implementation on a main/master branch without your human
-partner's explicit consent.
+## 搭建
 
-Conversation memory does not survive compaction. In real sessions,
-controllers that lost their place have re-dispatched entire completed task
-sequences — the single most expensive failure observed. Track progress in
-a ledger file, not only in todos.
+工作发生在隔离的工作区里：用 superpowers:using-git-worktrees 创建一个，或核对已有的那个。没有合作人的明确同意，绝不在 main 或 master 分支上开始实现。
 
-- Each plan owns a workspace: at skill start, run this skill's
-  `scripts/sdd-workspace PLAN_FILE` — it prints the plan's git-ignored
-  directory (`<repo-root>/.superpowers/sdd/<plan-basename>/`), home to
-  every artifact for THIS plan: ledger, briefs, reports, review packages.
-  Another plan's directory is never yours to read or write.
-- Check for this plan's ledger at `<workspace>/progress.md`. If its first
-  line names your plan file, tasks with a `Task <N>: complete` line are DONE
-  — do not re-dispatch them; resume at the first task without one. A task
-  whose last line is a fix round is mid-loop: resume the loop at the next
-  round. A ledger whose first line names a different plan file — or a stray
-  ledger at the old flat path `.superpowers/sdd/progress.md` — is another
-  plan's progress: leave it in place and start your own, fresh.
-- Create the ledger with its identity as the first line:
-  `# SDD ledger — plan: <plan file path>`.
-- The ledger is your recovery map: the commits it names exist in git even
-  when your context no longer remembers creating them. After compaction,
-  trust the ledger and `git log` over your own recollection.
-- `git clean -fdx` will destroy the workspace (it's git-ignored scratch); if
-  that happens, recover from `git log`.
+对话记忆撑不过压缩。真实会话里，控制器丢了位置，会把已经做完的整段任务重新派发一遍。这是观察到的最贵的失败。进度记在账本文件里，不只记在待办里。
 
-Read the plan once, note its context and Global Constraints, and create a
-todo per task. If the plan names a Spec, read that too: the spec is the
-authority the plan argues from, and conflicts inside the plan resolve
-against it. A plan with no reachable spec gets a ledger note saying so —
-rulings made without one are provisional.
+- 每份计划拥有一个工作区。技能开始时运行本技能的 `scripts/sdd-workspace PLAN_FILE`。它打印这份计划被 git 忽略的目录（`<repo-root>/.superpowers/sdd/<plan-basename>/`），这份计划的全部产物都在这里：账本、简报、报告、评审包。另一份计划的目录永远不是你该读或该写的。
+- 在 `<workspace>/progress.md` 查这份计划的账本。第一行点了你的计划文件时，带有 `Task <N>: complete` 行的任务已经做完。不要重新派发它们；从第一条没有这种行的任务继续。最后一行是修复轮的任务停在循环中途：从下一轮恢复循环。账本第一行点的是另一份计划文件，或旧的扁平路径 `.superpowers/sdd/progress.md` 上有一份散落账本，那是另一份计划的进度：留在原地，自己重新开始一份。
+- 创建账本时，第一行写身份：`# SDD ledger — plan: <plan file path>`。
+- 账本是你的恢复地图：它点名的提交在 git 里，即使你的上下文已经不记得创建过它们。压缩之后，相信账本和 `git log`，不要相信自己的回忆。
+- `git clean -fdx` 会毁掉这个工作区（它是被 git 忽略的草稿）。发生了就从 `git log` 恢复。
 
-Before dispatching Task 1, scan the plan once for conflicts, writing down
-what you checked as you check it:
+把计划读一遍，记下它的上下文和 Global Constraints，并为每个任务建一条待办。计划点名了一份规格，也读那份：规格是计划所论证的权威，计划内部的冲突对照它来解决。计划没有可到达的规格时，在账本里记一笔说明。没有规格作出的裁决是暂定的。
 
-- tasks that contradict each other or the plan's Global Constraints
-- anything the plan explicitly mandates that the review rubric treats as a
-  defect (a test that asserts nothing, verbatim duplication of a logic block)
+派发任务 1 之前，把计划扫一遍找冲突，边查边写下你查了什么：
 
-The scan's output is a table, not a verdict. One row for every pair of tasks
-that share a file or an interface: the two tasks, what one produces against
-what the other consumes, and what you found. One row for every task: whether
-its own text agrees with itself — the tests it specifies against the code it
-specifies, the files it creates against the files it later touches. "The scan
-is clean" without those rows is not a scan you ran.
+- 任务互相矛盾，或和计划的 Global Constraints 矛盾
+- 计划明确要求、但评审量尺当成缺陷的东西（什么也不断言的测试，一段逻辑的逐字重复）
 
-Write the table to the ledger. Rule on everything you find before execution
-begins — each finding against the plan text that mandates it — and record
-each ruling in the ledger. If the scan is clean, proceed without comment.
-Rule on each conflict it surfaces — the spec is the binding authority, the
-plan is its argument — record the ruling beside its row, and dispatch
-Task 1. The review loop remains the net for conflicts that only emerge from
-implementation.
+扫描的产出是一张表，不是一个判决。每一对共享文件或接口的任务一行：两个任务、一个产出什么、另一个消费什么、你发现了什么。每个任务一行：它自己的正文是否自洽。它指定的测试对它指定的代码，它创建的文件对它后来碰到的文件。「扫描是干净的」却没有这些行，就不是你跑过的扫描。
 
-## Model Selection
+把表写入账本。执行开始前，对你找到的每一项作出裁决。每条发现对照要求它的计划正文。每条裁决记入账本。扫描干净，就不加评论地继续。对它露出的每个冲突作出裁决。规格是有约束力的权威，计划是它的论证。裁决记在对应行旁边，然后派发任务 1。评审环仍然是网，接住只有实现才露出来的冲突。
 
-Use the least powerful model that can handle each role to conserve cost and increase speed.
+## 模型选择
 
-**Mechanical implementation tasks** (isolated functions, clear specs, 1-2 files): use a fast, cheap model. Most implementation tasks are mechanical when the plan is well-specified.
+每个角色用能胜任的最弱模型，省成本、加快速度。
 
-**Integration and judgment tasks** (multi-file coordination, pattern matching, debugging): use a standard model.
+**机械实现任务**（孤立函数、规格清楚、一到两个文件）：用快而便宜的模型。计划写清楚时，大多数实现任务是机械的。
 
-**Architecture and design tasks**: use the most capable available model.
-The final whole-branch review is one of these — dispatch it on the most
-capable available model, not the session default.
+**集成和判断任务**（多文件协调、对模式、调试）：用标准模型。
 
-**Review tasks**: choose the model with the same judgment, scaled to the
-diff's size, complexity, and risk. A small mechanical diff does not need the
-most capable model; a subtle concurrency change does. Scoped re-reviews of
-small fix diffs take a cheap-to-mid tier.
+**架构和设计任务**：用可用的最强模型。最终的整分支评审是其中之一。把它派到可用的最强模型，不是会话默认模型。
 
-**Fix-loop escalation (rounds 4-5)**: use a model at least one tier above
-the implementer that got stuck.
+**评审任务**：按 diff 的大小、复杂度和风险，用同样的判断选模型。小的机械 diff 不需要最强模型；微妙的并发改动需要。小修复 diff 的限定再评审用便宜到中档。
 
-**Always specify the model explicitly when dispatching a subagent.** An
-omitted model inherits your session's model — often the most capable and
-most expensive — which silently defeats this section.
+**修复环升级（第 4 到 5 轮）：** 用比卡住的那个实现者至少高一档的模型。
 
-**Turn count beats token price.** Wall-clock and context cost scale with how
-many turns a subagent takes, and the cheapest models routinely take 2-3× the
-turns on multi-step work — costing more overall. Use a mid-tier model as the
-floor for reviewers and for implementers working from prose descriptions.
-When the task's plan text contains the complete code to write, the
-implementation is transcription plus testing: use the cheapest tier for
-that implementer. Single-file mechanical fixes also take the cheapest tier.
+**派发子代理时始终明确指定模型。** 省掉模型，就会继承你会话的模型，常常是最强也最贵的，悄悄废掉这一节。
 
-**Task complexity signals (implementation tasks):**
-- Touches 1-2 files with a complete spec → cheap model
-- Touches multiple files with integration concerns → standard model
-- Requires design judgment or broad codebase understanding → most capable model
+**轮数比词元价格更要紧。** 墙上时钟和上下文成本随子代理的轮数增长。最便宜的模型在多步工作上常常要两到三倍的轮数，总成本更高。评审者，以及按散文描述工作的实现者，地板用中档模型。任务的计划正文里已经有要写的完整代码时，实现是誊写加测试：那个实现者用最便宜一档。单文件的机械修复也用最便宜一档。
 
-## The Task Loop
+**任务复杂度信号（实现任务）：**
 
-**Batch small same-shape work.** When the plan lists several tasks that are
-each a small, independent edit of the same kind — the same one-line fix,
-constant change, or field addition repeated across files — do not dispatch
-one subagent per task. Compose ONE dispatch brief listing every file and
-its change, send the whole batch to a single subagent, and review its diff
-as one unit. Reserve one-dispatch-per-task for work that needs its own
-judgment, its own tests, or its own review surface.
+- 碰到一到两个文件，规格完整：便宜模型
+- 碰到多个文件，有集成问题：标准模型
+- 需要设计判断或对代码库的宽理解：最强模型
 
-Everything you paste into a dispatch prompt — and everything a subagent
-prints back — stays resident in your context for the rest of the session
-and is re-read on every later turn. Hand artifacts over as files.
+## 任务环
 
-**Waiting on dispatched subagents:** never poll a wait interface with
-short timeouts, and never sit in one silent, open-ended wait either.
-While you have local work — ledger updates, packaging the next review,
-reading reports — keep working; child results arrive on their own.
-When you are genuinely idle, wait in bounded stretches (five to ten
-minutes, where your platform allows), and between stretches post one
-line of status and reconcile your live children: list them, and chase
-any that finished without reporting. A bounded stretch keeps nearly
-all of a long wait's efficiency while guaranteeing a stuck or lost
-child is noticed within minutes, not at the end of the session.
+**把形状相同的小工作打成一批。** 计划列出若干任务，每个都是同一种小的、独立的编辑（同一行修复、改常量、加字段，重复出现在多个文件）时，不要每个任务派一个子代理。写一份派发简报，列出每个文件和它的改动，整批交给一个子代理，把它的 diff 当成一个单元来评审。一个派发对一个任务，留给需要自己的判断、自己的测试或自己的评审面的工作。
 
-### 1. Dispatch the implementer
+你贴进派发提示的一切，以及子代理印回来的一切，会在这次会话的剩余时间里留在你的上下文中，并且之后每一轮都会被重读。产物用文件交接。
 
-Record BASE (`git rev-parse HEAD`) before dispatching — the review package
-and fix-round diffs need it.
+**等待已派发的子代理：** 不要用短超时去轮询等待接口，也不要坐在一次沉默的、没有尽头的等待里。你还有本地工作（更新账本、打包下一次评审、读报告）时，继续做；子结果会自己到。你确实空闲时，按有界的一段一段来等（平台允许的话，五到十分钟）。两段之间发一行状态，并核对活着的子代理：列出它们，追那些做完了却没报告的。有界的一段几乎保住长等待的效率，同时保证卡住或丢失的子代理在几分钟内被注意到，而不是到会话结束。
 
-- **Task brief:** before dispatching an implementer, run this skill's
-  `scripts/task-brief PLAN_FILE N` — it extracts the task's full text to a
-  uniquely named file and prints the path. Compose the dispatch so the
-  brief stays the single source of
-  requirements. Your dispatch should contain: (1) one line on where this
-  task fits in the project; (2) the brief path, introduced as "read this
-  first — it is your requirements, with the exact values to use verbatim";
-  (3) interfaces and decisions from earlier tasks that the brief cannot
-  know; (4) your resolution of any ambiguity you noticed in the brief;
-  (5) the report-file path and report contract. Exact values (numbers,
-  magic strings, signatures, test cases) appear only in the brief. Never
-  make a subagent read the whole plan file.
-- **Report file:** name the implementer's report file after the brief
-  (brief `…/task-N-brief.md` → report `…/task-N-report.md`) and put it in
-  the dispatch prompt. The implementer writes the full report there and
-  returns only status, a one-line test summary, and concerns. 被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。
-- A dispatch prompt describes one task, not the session's history. Do not
-  paste accumulated prior-task summaries ("state after Tasks 1-3") into
-  later dispatches — a real session's dispatch hit 42k chars of which 99%
-  was pasted history. A fresh subagent needs its task, the interfaces it
-  touches, and the global constraints. Nothing else.
-- The dispatch carries the no-subagents contract (it is in the
-  implementer template): the implementer never dispatches subagents —
-  not helpers, and never a reviewer. Review arrives from you, after the
-  report. In real sessions, every reviewer a worker spawned duplicated
-  the task review the controller dispatched anyway — a full extra
-  review seat per task.
-- If an earlier task parked a finding in the area this task touches, carry
-  a pointer to that ledger entry in the dispatch.
-- Record the implementer's agent identity from the dispatch result —
-  fix-loop rounds 1-3 resume this agent.
-- Never dispatch multiple implementation subagents in parallel (conflicts).
+### 1. 派实现者
 
-Template: [implementer-prompt.md](implementer-prompt.md)
+派发之前记录 BASE（`git rev-parse HEAD`）。评审包和修复轮的 diff 都需要它。
 
-### 2. Handle the report
+- **任务简报：** 派实现者之前，运行本技能的 `scripts/task-brief PLAN_FILE N`。它把任务全文抽到一个唯一命名的文件，并打印路径。派发时让简报保持为需求的唯一来源。你的派发应包含：（1）一行说明这个任务在项目里的位置；（2）简报路径，介绍成「先读这个，它是你的需求，要用的精确值原样使用」；（3）简报不可能知道的、来自前面任务的接口和决定；（4）你对简报里注意到的含糊的解决；（5）报告文件路径和报告契约。精确值（数字、魔字符串、签名、测试用例）只出现在简报里。绝不让子代理去读整份计划文件。
+- **报告文件：** 实现者的报告文件按简报命名（简报 `…/task-N-brief.md`，报告 `…/task-N-report.md`），并写进派发提示。实现者把完整报告写在那里，只返回状态、一行测试摘要和顾虑。被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。
+- 派发提示描述一个任务，不是会话的历史。不要把累积的先前任务摘要（「任务 1 到 3 之后的状态」）贴进后来的派发。真实会话里有一次派发达四万两千字符，百分之九十九是贴进去的历史。新的子代理需要它的任务、它碰到的接口，以及全局约束。别的不要。
+- 派发带上「不再派子代理」的契约（它在实现者模板里）：实现者绝不派子代理，不派帮手，也绝不派评审者。评审在报告之后由你送来。真实会话里，工作者自己生出来的每个评审者，都和控制器已经派的任务评审重复，每个任务多一个完整的评审席位。
+- 前面的任务在这个任务碰到的区域停放了发现，派发里带上指向那条账本记录的指针。
+- 从派发结果记下实现者的代理身份。修复环的第 1 到 3 轮恢复这个代理。
+- 绝不并行派发多个实现子代理（会冲突）。
 
-Implementer subagents report one of four statuses. Handle each appropriately:
+模板：[implementer-prompt.md](implementer-prompt.md)
 
-**DONE:** 被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。
+### 2. 处理报告
 
-**DONE_WITH_CONCERNS:** The implementer completed the work but flagged doubts. Read the concerns before proceeding. If the concerns are about correctness or scope, address them before review. If they're observations (e.g., "this file is getting large"), note them and proceed to review.
+实现者子代理报告四种状态之一。分别处理：
 
-**NEEDS_CONTEXT:** The implementer needs information that wasn't provided. Provide the missing context and re-dispatch.
+**DONE：** 被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。
 
-**BLOCKED:** The implementer cannot complete the task. Assess the blocker:
-1. If it's a context problem, provide more context and re-dispatch with the same model
-2. If the task requires more reasoning, re-dispatch with a more capable model
-3. If the task is too large, break it into smaller pieces
-4. If the plan itself is wrong, rule on the correction, ledger it, and re-dispatch with the ruling carried in the dispatch
+**DONE_WITH_CONCERNS：** 实现者做完了工作，但标出了疑虑。继续之前先读这些疑虑。疑虑关于正确性或范围，就在评审之前处理。它们是观察（例如「这个文件变大了」），记下来，进入评审。
 
-**Never** ignore an escalation or force the same model to retry without changes. If the implementer said it's stuck, something needs to change.
+**NEEDS_CONTEXT：** 实现者需要没提供的信息。补上缺失的上下文，再派一次。
 
-If the implementer asks questions — before starting or mid-task — answer
-clearly and completely, provide additional context if needed, and don't
-rush it into implementation.
+**BLOCKED：** 实现者无法完成任务。评估阻塞：
 
-### 3. Review the task
+1. 是上下文问题，就补更多上下文，用同一模型再派
+2. 任务需要更多推理，就用更强的模型再派
+3. 任务太大，就拆成更小的块
+4. 计划本身错了，对修正作出裁决，记入账本，再派时带上这条裁决
 
-Per-task reviews are task-scoped gates. The broad review happens once, at the
-final whole-branch review. Never skip the task review, and never accept a
-report missing either verdict — spec compliance AND task quality are both
-required. Implementer self-review never replaces the task review; both are
-needed.
+**绝不**忽视升级，或逼同一个模型毫无变化地重试。实现者说卡住了，就得有东西改变。
 
-- Hand the reviewer its diff as a file: run this skill's
-  `scripts/review-package PLAN_FILE BASE HEAD` and pass the reviewer the file path
-  it prints (or, without bash: `git log --oneline`, `git diff --stat`,
-  and `git diff -U10` for the range, redirected to one uniquely named
-  file). The output never enters your own context, and the reviewer sees
-  the commit list, stat summary, and full diff with context in one Read
-  call. Use the BASE you recorded before dispatching the implementer —
-  never `HEAD~1`, which silently truncates multi-commit tasks.
-  被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。
-- **Reviewer inputs:** 评审用 code-review。被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。 已经决定派授权只读子代理时，它读取三条路径 — the same brief
-  file, the report file, and the review package — plus the global
-  constraints that bind the task.
-- The global-constraints block you hand the reviewer is its attention
-  lens. Copy the binding requirements verbatim from the plan's Global
-  Constraints section or the spec: exact values, exact formats, and the
-  stated relationships between components ("same layout as X", "matches
-  Y"). The reviewer's template already carries the process rules (YAGNI,
-  test hygiene, review method) — the constraints block is for what THIS
-  project's spec demands.
-- Do not add open-ended directives like "check all uses" or "run race tests
-  if useful" without a concrete, task-specific reason
-- Do not ask a reviewer to re-run tests the implementer already ran on the
-  same code — the implementer's report carries the test evidence
-- Do not pre-judge findings for the reviewer — never instruct a reviewer to
-  ignore or not flag a specific issue. If you believe a finding would be a
-  false positive, let the reviewer raise it and adjudicate it in the review
-  loop. If the prompt you are writing contains "do not flag," "don't treat X
-  as a defect," "at most Minor," or "the plan chose" — stop: you are
-  pre-judging, usually to spare yourself a review loop.
-被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。 A review may report "⚠️ Cannot verify from diff" items — requirements
-that live in unchanged code or span tasks. These do not block the rest of the
-review, but you must resolve each one yourself before marking the task
-complete: you hold the plan and cross-task context the reviewer
-lacks. If you confirm an item is a real gap, treat it as a failed spec
-review — it enters the fix loop with the other findings.
+实现者提问时，无论开始前还是任务中途，都清楚完整地回答，需要就补上下文，不要催它去实现。
+
+### 3. 评审任务
+
+按任务的评审是任务范围的门。宽评审只在最后的整分支评审做一次。绝不跳过任务评审，也绝不接受缺了任一判决的报告。规格符合和任务质量都要。实现者的自审永远不能代替任务评审；两件都要。
+
+- 把 diff 以文件交给评审者：运行本技能的 `scripts/review-package PLAN_FILE BASE HEAD`，把打印出的文件路径交给评审者（没有 bash 时：`git log --oneline`、`git diff --stat` 和该范围的 `git diff -U10`，重定向到一个唯一命名的文件）。输出绝不进入你自己的上下文。评审者一次 Read 就看到提交列表、统计摘要和带上下文的完整 diff。用你在派实现者之前记录的 BASE，绝不用 `HEAD~1`。`HEAD~1` 会悄悄截断多提交的任务。被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。
+- **评审者的输入：** 评审用 code-review。被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。已经决定派授权只读子代理时，它读三条路径：同一份简报文件、报告文件和评审包，加上约束这个任务的全局约束。
+- 你交给评审者的全局约束块是它的注意力透镜。从计划的 Global Constraints 一节或规格里原样抄下有约束力的要求：精确值、精确格式，以及组件之间写明的关系（「和 X 同一布局」「匹配 Y」）。评审者的模板已经带了过程规则（YAGNI、测试卫生、评审方法）。约束块是给这份项目规格所要求的东西。
+- 不要加开放式指令，例如「检查所有用法」或「有用就跑竞态测试」，除非有具体的、针对这个任务的理由
+- 不要让评审者重跑实现者已经在同一份代码上跑过的测试。实现者的报告带着测试证据
+- 不要替评审者预先判断发现。绝不指示评审者忽略或不标某个具体问题。你认为某条发现会是误报，就让评审者提出来，在评审环里裁决。你正在写的提示里出现「不要标」「不要把 X 当成缺陷」「最多 Minor」或「计划选择了」，就停：你在预先判断，通常是为了省掉自己的一轮评审
+
+被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。评审可以报告「无法从 diff 验证」的项：需求活在没改的代码里，或跨了任务。这些不挡住评审的其余部分，但你必须在把任务标完成之前自己解决每一项。你拿着计划，以及评审者没有的跨任务上下文。你确认某一项是真缺口，就把它当成失败的规格评审，和其他发现一起进入修复环。
 
 被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。
 
-### 4. The fix loop
+### 4. 修复环
 
-The loop triggers when the review reports spec ❌, any Critical or Important
-finding, or a ⚠️ item you confirmed as a real gap.
+评审报告规格未通过、任何 Critical 或 Important 发现，或你确认是真缺口的「无法从 diff 验证」项时，环启动。
 
-Before the loop starts, two routes leave it immediately:
+环开始之前，两条路立刻离开它：
 
-- Record Minor findings in the progress ledger as you go
-  (`Task <N>: minor (deferred): <one-liner>`), and point the final
-  whole-branch review at that list so it can triage which must be fixed
-  before merge. A roll-up nobody reads is a silent discard. Minor findings
-  never enter the loop.
-- A finding labeled plan-mandated — or any finding that conflicts with
-  what the plan's text requires — is yours to rule on: weigh the finding
-  against the plan text, decide with the spec as the binding authority, and
-  ledger the ruling before you act on it. Do not dismiss the finding because
-  the plan mandates it, and do not dispatch a fix that contradicts the plan
-  without a recorded ruling.
-Everything else enters the loop. A fix round is one fix dispatch plus one
-scoped re-review. Five rounds maximum per task:
+- 边走边把 Minor 发现记进进度账本（`Task <N>: minor (deferred): <one-liner>`），并让最终的整分支评审看到这份清单，以便分拣哪些必须在合并前修。没人读的汇总就是默默丢掉。Minor 发现绝不进入环。
+- 标成计划所要求的发现，或任何与计划正文所要求的东西冲突的发现，由你裁决：拿发现对照计划正文，以规格为有约束力的权威来决定，并在据此行动之前把裁决记入账本。不要因为计划要求它就驳回发现，也不要在没有记录裁决的情况下派一个与计划矛盾的修复。
 
-**Rounds 1-3 — resume the original implementer.** Send it the open findings
-verbatim. Its context is intact: it knows the task, the code, and its own
-choices. If your harness cannot send another message to a live subagent,
-dispatch a fresh implementer carrying the brief path, the report-file path,
-and the findings — the report file is the persistent memory either way.
+其余的都进入环。一轮修复是一次修复派发加一次限定范围的再评审。每个任务最多五轮：
 
-**Rounds 4-5 — dispatch a fresh implementer on a more capable model** (per
-Model Selection), with the brief path, the report-file path, the open
-findings, and this framing: "A prior implementer attempted this task
-[N] times; you own it now. Read the report file for what was tried." A loop
-that survives three resumes usually means the implementer cannot see its
-own problem — fresh eyes and a capability bump in one move.
+**第 1 到 3 轮：恢复原来的实现者。** 把未关闭的发现原样发给它。它的上下文还在：它知道任务、代码和自己的选择。你的运行器不能再给一个活着的子代理发消息时，派一个新的实现者，带上简报路径、报告文件路径和发现。报告文件无论哪种都是持久记忆。
 
-**Every round, either way:** the implementer fixes, re-runs the tests
-covering the amended code, appends its fix report to the same report file,
-and returns the short contract. Before re-dispatching the reviewer, confirm
-the fix report contains the covering tests, the command run, and the
-output; dispatch the re-review once all three are present. Name the
-covering test files in the fix message — a one-line fix does not need the
-whole suite.
+**第 4 到 5 轮：在更强的模型上派一个新的实现者**（按模型选择），带上简报路径、报告文件路径、未关闭的发现，以及这个框定：「先前的实现者试过这个任务 N 次；现在归你。读报告文件，看试过什么。」循环撑过三次恢复，通常意味着实现者看不见自己的问题。换一双眼睛，同时升一档能力。
 
-**The re-review is scoped.** Run `scripts/review-package PLAN_FILE FIX_BASE HEAD`
-where FIX_BASE is the head the previous review saw, and dispatch
-[re-review-prompt.md](re-review-prompt.md) with the findings list, the
-brief, the report file, and the printed diff path. The re-reviewer verdicts
-each finding ADDRESSED or NOT ADDRESSED and flags new breakage in the fix
-diff only. New Critical/Important breakage in the fix diff joins the open
-findings list. Out-of-scope observations go to the ledger as deferred
-minors — they never extend the loop.
+**每一轮，无论哪种：** 实现者修复，重跑覆盖改过代码的测试，把修复报告追加到同一份报告文件，并返回短契约。再派评审者之前，确认修复报告里有覆盖测试、跑过的命令和输出；三样都在，才派再评审。在修复消息里点名覆盖测试的文件。一行修复不需要整套测试。
 
-**After each round,** append to the ledger:
+**再评审是限定范围的。** 运行 `scripts/review-package PLAN_FILE FIX_BASE HEAD`，FIX_BASE 是上一次评审看到的头，并派 [re-review-prompt.md](re-review-prompt.md)，带上发现清单、简报、报告文件和打印出的 diff 路径。再评审者对每条发现判决 ADDRESSED 或 NOT ADDRESSED，并且只在修复 diff 里标新的破损。修复 diff 里新的 Critical 或 Important 破损加入未关闭发现清单。范围外的观察作为推迟的 Minor 进账本。它们绝不延长这个环。
+
+**每一轮之后**追加到账本：
+
 `Task <N>: fix round <R>/5 (<X> addressed, <Y> open — <finding one-liners>; commits <a7>..<b7>)`
 
-Never fix findings yourself in the controller session — your context stays
-clean for coordination, and controller fixes skip review.
+绝不在控制器会话里自己改发现。你的上下文留给协调才干净，而且控制器自己改会跳过评审。
 
-**The breaker.** When round 5's re-review still leaves findings open, stop
-dispatching. Adjudicate each open finding yourself — you hold the plan and
-the cross-task context the reviewer lacks:
+**断路器。** 第 5 轮的再评审仍留下未关闭的发现时，停止派发。你自己逐条裁决未关闭的发现。你拿着计划，以及评审者没有的跨任务上下文：
 
-- **The reviewer is wrong, or the point is contestable:** park it —
-  `Task <N>: parked — <finding> — Ruling: <why the code stands>`. The final
-  review sees both sides.
-- **Real, but nothing downstream builds on it:** park it the same way, with
-  a ruling that says it's real and deferred.
-- **Real and load-bearing** — a later task builds on it, or it reveals a
-  plan defect: rule on the smallest change that unblocks the dependent work,
-  ledger it as `Task <N>: Ruling: <finding> — <what you decided and why>`,
-  and carry it into the next task's dispatch. Parking a structural failure
-  silently lets every dependent task build on it. Stop only when the defect
-  leaves every path forward a guess.
+- **评审者错了，或这一点可以争：** 停放它。`Task <N>: parked — <finding> — Ruling: <代码为什么成立>`。最终评审两边都看。
+- **是真的，但下游没有东西建在它上面：** 同样停放，裁决写明它是真的、并且推迟。
+- **是真的并且承重**：后面的任务建在它上面，或它暴露了计划缺陷。对能解开依赖工作的最小改动作出裁决，记成 `Task <N>: Ruling: <finding> — <你决定了什么以及为什么>`，并带进下一个任务的派发。把结构性失败默默停放，会让每个依赖任务都建在它上面。只有缺陷让每条前进的路都是猜时，才停。
 
-Adjudicate only at the cap. Adjudicating earlier to end a loop is
-pre-judging with a different name. Every adjudication is a ledger entry —
-a silent discard is forbidden.
+只在上限处裁决。更早裁决来结束循环，是换了名字的预先判断。每次裁决都是一条账本记录。默默丢掉是禁止的。
 
-### 5. Complete the task
+### 5. 完成任务
 
-When the review comes back clean — or every open finding is parked with a
-ruling at the cap — append the completion line to the ledger in the same
-message as your other bookkeeping:
+评审回来是干净的，或每条未关闭的发现都在上限处带裁决停放了，就在同一条消息里和其他记账一起，把完成行追加到账本：
 
 - `Task <N>: complete (commits <base7>..<head7>, review clean)`
-- `Task <N>: complete (commits <base7>..<head7>, <K> parked)` after a
-  tripped breaker
+- 断路器跳闸之后：`Task <N>: complete (commits <base7>..<head7>, <K> parked)`
 
-Then mark the todo complete and move on. Never move to the next task while
-the review has open Critical/Important issues that are neither fixed nor
-parked-with-ruling at the cap.
+然后把控制器自己的待办标完，继续下一条。评审还有未关闭的 Critical 或 Important，既没修好、也没在上限处带裁决停放时，绝不进入下一个任务。tasks.md 的 `- [ ]` 不在这里改成 `- [x]`。勾选仍等该切片 TASK_VERIFIED。
 
-## Final Review
+## 最终评审
 
-The final whole-branch review gets a package too: run
-`scripts/review-package PLAN_FILE MERGE_BASE HEAD` (MERGE_BASE = the commit the
-branch started from, e.g. `git merge-base main HEAD`) and include the
-printed path in the final review dispatch, so the final reviewer reads
-one file instead of re-deriving the branch diff with git commands. Dispatch
-on the most capable available model (see Model Selection), using
-superpowers:requesting-code-review's
-[code-reviewer.md](../requesting-code-review/code-reviewer.md). Point it at
-the ledger's deferred-minor and parked lines so it can triage which must be
-fixed before merge.
+最终的整分支评审也要一个包：运行 `scripts/review-package PLAN_FILE MERGE_BASE HEAD`（MERGE_BASE 是分支开始的那个提交，例如 `git merge-base main HEAD`），把打印出的路径放进最终评审的派发，让最终评审者读一个文件，而不是用 git 命令重新推导分支 diff。派到可用的最强模型（见模型选择），使用 superpowers:requesting-code-review 的 [code-reviewer.md](../requesting-code-review/code-reviewer.md)。让它看到账本里推迟的 Minor 和停放行，以便分拣哪些必须在合并前修。
 
-If the final whole-branch review returns findings, dispatch ONE fix subagent
-with the complete findings list — not one fixer per finding.
-Per-finding fixers each rebuild context and re-run suites; a real
-session's final-review fix wave cost more than all its tasks combined.
-Then run exactly one scoped re-review of the fix wave
-(`scripts/review-package PLAN_FILE FIX_BASE HEAD` over the fix range,
-[re-review-prompt.md](re-review-prompt.md)).
-Adjudicate any residual findings as in the task loop's breaker: park with
-rulings, or rule on the load-bearing ones and ledger what you decided. Only
-the four classes above stop you here. There is no second fix wave —
-residual load-bearing findings surface to your human partner when
-被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。
+最终整分支评审返回发现时，派**一个**修复子代理，带上完整的发现清单，不是每条发现一个修复者。按发现拆的修复者各自重建上下文、重跑套件。真实会话里，最终评审的修复波比全部任务加起来还贵。然后对这次修复波正好跑一次限定范围的再评审（对修复范围运行 `scripts/review-package PLAN_FILE FIX_BASE HEAD`，用 [re-review-prompt.md](re-review-prompt.md)）。剩余发现按任务环的断路器裁决：带裁决停放，或对承重的作出裁决并记入账本。这里仍然只有上面那四类才让你停。没有第二波修复。剩余的承重发现在下面这句生效时交给合作人：被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。
 
-## Finish
+## 结束
 
-Before you delete anything, collect every ledger line containing `Ruling:` —
-preflight rulings, parked findings, breaker adjudications, all of them — into
-your final message under "Rulings I made", in the order you made them, each
-with what it costs if wrong. The list is exhaustive: if the ledger holds a
-ruling, the list holds it. That list is the only place the decisions you
-took on your human partner's behalf reach them — they read it and rework
-whatever you got wrong. A ruling that dies with the workspace was a decision
-made in secret.
+删除任何东西之前，把账本里每一条含 `Ruling:` 的行收齐。起飞前裁决、停放的发现、断路器裁决，全部收进最终消息的「我作出的裁决」下，按你作出的顺序，每条写明错了要付出什么。清单是穷尽的：账本里有的裁决，清单里就有。这份清单是你替合作人作的决定到达他们的唯一地方。他们读它，并返工你弄错的。裁决跟着工作区一起消失，等于秘密做了决定。
 
-When the final whole-branch review is clean and its fixes are merged,
-delete this plan's workspace (`rm -rf <workspace>`) — the git history is
-the record now. Sibling directories belong to other plans; leave them
-alone.
+最终整分支评审干净、修复已经落在这条分支上之后，删除这份计划的草稿目录（`rm -rf <workspace>`）。那是 `.superpowers/sdd/` 下这份计划的目录，不是 `git worktree remove`。记录现在在 git 历史里。兄弟目录属于其他计划，别动。提交、推送、合并仍等用户当次选择。
 
 被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。
 
-## Common Rationalizations
+## 常见借口
 
-| Excuse | Reality |
+| 借口 | 事实 |
 |--------|---------|
-| "Close enough on spec compliance" | Reviewer found spec gaps = not done. Fix or hit the cap and adjudicate — those are the only exits. |
-| "I'll fix it myself, dispatching is overhead" | Controller fixes pollute your context and skip review. Resume the implementer. |
-| "One more round will converge" | Past the cap, rounds don't converge — the failure is structural. Adjudicate and route. |
-| "The reviewer will just find something new anyway" | Scoped re-reviews verify fixes; they cannot wander. New findings on untouched code go to the ledger, not the loop. |
-| "This finding is obviously wrong, I'll drop it" | You adjudicate only at the cap, and every ruling is a ledger entry. Silent discards are forbidden. |
-| "The fix was small, skip the re-review" | Unreviewed fixes are how regressions land. Every round ends with a scoped re-review. |
-| "Reviews slow the loop down" | The loop without reviews is just unverified churn. Reviews are the loop's brakes and steering. |
-| "Ledger bookkeeping is overhead" | The ledger is what survives compaction. Controllers without one have re-dispatched entire completed task sequences. |
-| "The implementer spawned its own reviewer — free extra assurance" | It's a duplicate seat reviewing the same diff; the task review is the gate. A worker-spawned reviewer is a defect to flag, not rigor. |
+| 「规格符合差不多就行」 | 评审者找到规格缺口，就没做完。修复，或顶到上限再裁决。只有这两条出口。 |
+| 「我自己改，派发是开销」 | 控制器自己改会污染上下文，并且跳过评审。回到实现者。 |
+| 「再一轮就会收敛」 | 过了上限，轮次不会收敛。失败是结构性的。裁决并分流。 |
+| 「评审者反正会再找出新东西」 | 限定再评审核对修复；它们不能闲逛。没碰到的代码上的新发现进账本，不进环。 |
+| 「这条发现显然是错的，我丢掉」 | 你只在上限处裁决，而且每条裁决都是账本记录。默默丢掉是禁止的。 |
+| 「修复很小，跳过再评审」 | 没评审的修复是回归落地的方式。每一轮都以限定再评审结束。 |
+| 「评审拖慢循环」 | 没有评审的循环只是未验证的翻搅。评审是循环的刹车和方向盘。 |
+| 「账本记账是开销」 | 账本是压缩之后还在的东西。没有它的控制器会把已经做完的整段任务重新派发。 |
+| 「实现者自己生了评审者，等于免费多一层保证」 | 那是看同一份 diff 的重复席位。任务评审才是门。工作者生出来的评审者是要标出的缺陷，不是严谨。 |
 
-## Example Workflow
+## 示例
 
 ```
-You: I'm using Subagent-Driven Development to execute this plan.
+你：我用子代理驱动的开发来执行这份计划。
 
-[Setup: worktree verified]
-[Read the plan file once: the plan document for this change]
-[Resolve workspace: scripts/sdd-workspace <plan file> — no ledger inside, fresh start]
-[Create todos for all tasks]
+[搭建：工作区已核对]
+[把计划文件读一遍：这次改动的计划文档]
+[解析工作区：scripts/sdd-workspace <plan file>，里面没有账本，重新开始]
+[为全部任务建待办]
 
-Task 1: Hook installation script
+任务 1：钩子安装脚本
 
-[Run task-brief for Task 1; dispatch implementer with brief + report paths + context]
+[为任务 1 运行 task-brief；带简报、报告路径和上下文派实现者]
 
-Implementer: "Before I begin - should the hook be installed at user or system level?"
+实现者：「开始之前，钩子该装在用户级还是系统级？」
 
-You: "User level (~/.config/superpowers/hooks/)"
+你：「用户级（~/.config/superpowers/hooks/）」
 
-Implementer: [Later]
-  - Implemented install-hook command
-  - Added tests, 5/5 passing
-  - Self-review: Found I missed --force flag, added it
+实现者：[稍后]
+  - 实现了 install-hook 命令
+  - 加了测试，5/5 通过
+  - 自审：发现漏了 --force 标志，补上了
   - 报告改动和测试结果，不提交。被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。
 
 [被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。]
-Task reviewer: Spec ✅ - all requirements met, nothing extra.
-  Strengths: Good test coverage, clean. Issues: None. Task quality: Approved.
+任务评审：规格通过，需求都满足，没有多余的。
+  优点：测试覆盖好，干净。问题：无。任务质量：批准。
 
-[Ledger: Task 1: complete (commits a1b2c3d..d4e5f6a, review clean)]
+[账本：Task 1: complete (commits a1b2c3d..d4e5f6a, review clean)]
 
-Task 2: Recovery modes
+任务 2：恢复模式
 
-[Run task-brief for Task 2; dispatch implementer with brief + report paths + context]
+[为任务 2 运行 task-brief；带简报、报告路径和上下文派实现者]
 
-Implementer: [No questions]
-  - Added verify/repair modes
-  - 8/8 tests passing
+实现者：[没有问题]
+  - 加了校验和修复模式
+  - 8/8 测试通过
   - 报告改动和测试结果，不提交。被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。
 
 [被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。]
-Task reviewer: Spec ❌:
-  - Missing: Progress reporting (spec says "report every 100 items")
-  Issues (Important): Magic number (100)
+任务评审：规格未通过：
+  - 缺失：进度报告（规格说「每 100 项报告一次」）
+  问题（Important）：魔数（100）
 
-[Fix round 1: resume the implementer with both findings]
-Implementer: Added progress reporting, extracted PROGRESS_INTERVAL constant.
-  Re-ran test/recovery.test.js — 10/10 passing. Fix report appended.
+[修复第 1 轮：把两条发现发给原来的实现者]
+实现者：加了进度报告，抽出 PROGRESS_INTERVAL 常量。
+  重跑 test/recovery.test.js，10/10 通过。修复报告已追加。
 
-[Run review-package PLAN_FILE FIX_BASE HEAD; dispatch scoped re-review]
-Re-reviewer: Missing progress reporting — ADDRESSED (src/recovery.js:41).
-  Magic number — ADDRESSED (src/recovery.js:7). New breakage: none.
-  Verdict: all findings addressed.
+[运行 review-package PLAN_FILE FIX_BASE HEAD；派限定再评审]
+再评审：缺失的进度报告，ADDRESSED（src/recovery.js:41）。
+  魔数，ADDRESSED（src/recovery.js:7）。新破损：无。
+  判决：发现都已处理。
 
-[Ledger: Task 2: fix round 1/5 (2 addressed, 0 open; commits d4e5f6a..b7c8d9e)]
-[Ledger: Task 2: complete (commits d4e5f6a..b7c8d9e, review clean)]
+[账本：Task 2: fix round 1/5 (2 addressed, 0 open; commits d4e5f6a..b7c8d9e)]
+[账本：Task 2: complete (commits d4e5f6a..b7c8d9e, review clean)]
 
 ...
 
-[After all tasks]
-[Run review-package PLAN_FILE MERGE_BASE HEAD; dispatch final code-reviewer, most capable model]
-Final reviewer: All requirements met. Deferred minors triaged: none block merge.
+[全部任务之后]
+[运行 review-package PLAN_FILE MERGE_BASE HEAD；派最终代码评审，最强模型]
+最终评审：需求都满足。推迟的 Minor 已分拣：没有挡住合并的。
 
-[Delete this plan's workspace — the record now lives in git]
+[删除这份计划的草稿目录。记录现在在 git 里。不执行 git worktree remove。]
 
 被委派者仍用 tdd，实现者不提交；不派上游任务评审，评审用 code-review；本技能结束时不自己提示下一个技能。提交仍等用户当次选择。
 ```

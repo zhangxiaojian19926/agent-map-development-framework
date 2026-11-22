@@ -1,100 +1,109 @@
 ---
 name: requesting-code-review
-description: Use when completing tasks, implementing major features, or before merging to verify work meets requirements
+description: 任务做完、大功能实现之后，或合并之前，用来核对工作是否满足需求。合并仍等用户当次选择。
 ---
 
-# Requesting Code Review
+# 请求代码评审
 
-Dispatch a code reviewer subagent to catch issues before they cascade. The reviewer gets precisely crafted context for evaluation — never your session's history.
+派一个代码评审子代理，在问题蔓延之前抓住它们。评审者得到为评估精确写好的上下文，绝不是你这次会话的历史。
 
-**Core principle:** Review early, review often.
+**核心原则：** 早评审，常评审。
 
-## When to Request Review
+低风险不派独立上下文。高风险只在已有授权的只读子代理时派。没有时报告标明自审。评审不改业务源码。发现写入交付报告，不往 tasks.md 追加切片。要改源码回到 tdd。
 
-**Mandatory:**
-- After each task in subagent-driven development
-- After completing major feature
-- Before merge to main
+## 何时请求评审
 
-**Optional but valuable:**
-- When stuck (fresh perspective)
-- Before refactoring (baseline check)
-- After fixing complex bug
+**活动 flow 已经把评审写成下一步时：**
 
-## How to Request
+- 子代理驱动开发里每个任务之后
+- 大功能做完之后
+- 合并到主干之前。合并本身仍等用户当次选择
 
-**1. Get git SHAs:**
+**有价值但不是下一项：**
+
+- 卡住时（换一双眼睛）
+- 重构之前（基线核对）
+- 复杂缺陷修好之后
+
+## 怎么请求
+
+**1. 取得 git SHA：**
+
 ```bash
 BASE_SHA=$(git rev-parse HEAD~1)  # or origin/main
 HEAD_SHA=$(git rev-parse HEAD)
 ```
 
-**2. Dispatch code reviewer subagent:**
+多提交的任务不用 `HEAD~1`。用派发实现者之前记录的基线。`HEAD~1` 会截断。
 
-Dispatch a `general-purpose` subagent, filling the template at [code-reviewer.md](code-reviewer.md)
+**2. 派代码评审子代理：**
 
-**Placeholders:**
-- `{DESCRIPTION}` - Brief summary of what you built
-- `{PLAN_OR_REQUIREMENTS}` - What it should do
-- `{BASE_SHA}` - Starting commit
-- `{HEAD_SHA}` - Ending commit
+已经决定派授权只读子代理时，派一个 `general-purpose` 子代理，填 [code-reviewer.md](code-reviewer.md) 的模板。低风险不派。
 
-> **When the review must check conventions and spec conformance as separate
-> axes**, use `matt-pocock:code-review`. This template covers dispatching a
-> single reviewer for a per-task review; the two-axis method covers reviewing
-> a whole change against its standards and its originating specification.
+**占位符：**
 
-**3. Act on feedback:**
-- Fix Critical issues immediately
-- Fix Important issues before proceeding
-- Note Minor issues for later
-- Push back if reviewer is wrong (with reasoning)
+- `{DESCRIPTION}`：你建成了什么的简短摘要
+- `{PLAN_OR_REQUIREMENTS}`：它应该做什么
+- `{BASE_SHA}`：起始提交
+- `{HEAD_SHA}`：结束提交
 
-## Example
+> **评审必须把约定和规格符合分成两轴时**，用 `matt-pocock:code-review`。这份模板是按任务派一个评审者。两轴方法用来把整个 change 对照它的标准和来源规格。
+
+**3. 处理反馈：**
+
+- Critical 写入交付报告。活动路由把 tdd 写成下一项时，修改回到 tdd
+- Important 在继续之前写入交付报告。要改源码回到 tdd
+- Minor 记下来，供以后看。不往 tasks.md 追加切片
+- 评审者错了就反驳，并给出理由
+
+flow-04 与 flow-09 没有「回到 tdd」这句，评审到报告为止。
+
+## 示例
 
 ```
-[Just completed Task 2: Add verification function]
+[刚做完任务 2：加校验函数]
 
-You: Let me request code review before proceeding.
+你：继续之前我请求代码评审。
 
 BASE_SHA=$(git log --oneline | grep "Task 1" | head -1 | awk '{print $1}')
 HEAD_SHA=$(git rev-parse HEAD)
 
-[Dispatch code reviewer subagent]
-  DESCRIPTION: Added verifyIndex() and repairIndex() with 4 issue types
-  PLAN_OR_REQUIREMENTS: Task 2 from the plan document for this change
-  BASE_SHA: a7981ec
-  HEAD_SHA: 3df7661
+[已决定派授权只读子代理时，派代码评审子代理]
+  DESCRIPTION：加了 verifyIndex() 和 repairIndex()，四种问题
+  PLAN_OR_REQUIREMENTS：这次改动的计划文档里的任务 2
+  BASE_SHA：a7981ec
+  HEAD_SHA：3df7661
 
-[Subagent returns]:
-  Strengths: Clean architecture, real tests
-  Issues:
-    Important: Missing progress indicators
-    Minor: Magic number (100) for reporting interval
-  Assessment: Ready to proceed
+[子代理返回]：
+  优点：架构干净，测试是真的
+  问题：
+    Important：缺进度指示
+    Minor：报告间隔的魔数（100）
+  评估：发现写入交付报告
 
-You: [Fix progress indicators]
-[Continue to Task 3]
+你：要改源码回到 tdd。不在评审里改业务源码。
 ```
 
-## Common Rationalizations
+## 常见借口
 
-| Excuse | Reality |
+| 借口 | 事实 |
 |--------|---------|
-| "I'll just review the diff myself instead of dispatching a reviewer" | You're the coordinator — reviewing the diff inline burns the context window you need to keep driving the work. Dispatch a reviewer subagent: the diff and the evaluation live in its context, and only the findings come back to you. |
-| "The reviewer needs my whole session history to understand the change" | Hand it precisely crafted context, never your session's history. That keeps the reviewer on the work product, not your thought process. |
+| 「我自己看 diff，不派评审者」 | 低风险本来就不派独立上下文，报告标明自审。高风险且已有授权的只读子代理时才派。你是协调者。在自己的上下文里评 diff，会烧掉你继续推动工作所需的窗口。 |
+| 「评审者需要我整段会话历史才懂这次改动」 | 交给它精确写好的上下文，绝不是你的会话历史。这样评审者盯的是工作产物，不是你的思路。 |
 
-## Red Flags
+## 红旗
 
-**Never:**
-- Skip review because "it's simple"
-- Ignore Critical issues
-- Proceed with unfixed Important issues
-- Argue with valid technical feedback
+**绝不：**
 
-**If reviewer wrong:**
-- Push back with technical reasoning
-- Show code/tests that prove it works
-- Request clarification
+- 因为「很简单」就跳过活动 flow 已经点名的评审
+- 忽视 Critical
+- 带着没处理的 Important 往下走
+- 和有效的技术反馈抬杠
 
-See template at: [code-reviewer.md](code-reviewer.md)
+**评审者错了：**
+
+- 用技术理由反驳
+- 出示证明它能工作的代码或测试
+- 要求澄清
+
+模板见 [code-reviewer.md](code-reviewer.md)。

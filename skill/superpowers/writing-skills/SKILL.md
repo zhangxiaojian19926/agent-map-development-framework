@@ -1,681 +1,733 @@
 ---
 name: writing-skills
-description: Use when creating new skills, editing existing skills, or verifying skills work before deployment
+description: 创建新技能、编辑已有技能，或在分发前验证技能是否生效时使用。
 ---
 
-# Writing Skills
+# 写技能
 
-## Overview
+## 概述
 
-**Writing skills IS Test-Driven Development applied to process documentation.**
+**写技能，就是把测试驱动开发用在过程文档上。**
 
-**Personal skills live in your runtime's skills directory** (`~/.claude/skills/` on Claude Code) — see [codex-tools.md](../using-superpowers/references/codex-tools.md) or [gemini-tools.md](../using-superpowers/references/gemini-tools.md) for the path on those runtimes. Codex, Copilot CLI, and Gemini CLI all also recognize `~/.agents/skills/` as a cross-runtime alias.
+**个人技能住在你的运行时的技能目录里**（Claude Code 上是 `~/.claude/skills/`）。那些运行时的路径见 [codex-tools.md](../using-superpowers/references/codex-tools.md) 和 [gemini-tools.md](../using-superpowers/references/gemini-tools.md)。Codex、Copilot CLI 和 Gemini CLI 也都把 `~/.agents/skills/` 认成跨运行时的别名。
 
-In this framework, skills are not personal: they are authored under `skill/<group>/<name>/` in the framework distribution, registered in `framework-manifest.json`, and shipped into a target project at `.agent-framework/skill/`. A skill created here is placed in the distribution repository and registered in the manifest — not in a user skills directory.
+在本框架里，技能不是个人的。它们写在分发仓库的 `skill/<group>/<name>/` 下，登记在 `framework-manifest.json` 里，再装进目标项目的 `.agent-framework/skill/`。在这里创建的技能放进分发仓库并登记到清单，不放进用户技能目录。
 
-You write test cases (pressure scenarios with subagents), watch them fail (baseline behavior), write the skill (documentation), watch tests pass (agents comply), and refactor (close loopholes).
+你写测试用例（带子代理的压力场景），看着它们失败（基线行为），写技能（文档），看着测试通过（代理遵从），然后重构（堵住漏洞）。
 
-**Core principle:** If you didn't watch an agent fail without the skill, you don't know if the skill teaches the right thing.
+**核心原则：** 你没有看着一个代理在没有这份技能时失败，你就不知道这份技能教的是不是对的东西。
 
-**REQUIRED BACKGROUND:** You MUST understand matt-pocock:tdd before using this skill. That skill defines the fundamental RED-GREEN-REFACTOR cycle. This skill adapts TDD to documentation.
+**必须先读的背景：** 使用本技能之前，必须理解 matt-pocock:tdd。那个技能定义 RED、GREEN、REFACTOR 循环。本技能把 TDD 改编到文档上。技能文档的「变绿」是代理在压力场景里遵从。它不是生产代码的全量、端到端或打包。生产代码的变绿仍只看刚写的那条测试和关联局部快测。
 
-**Official guidance:** For Anthropic's official skill authoring best practices, see anthropic-best-practices.md. This document provides additional patterns and guidelines that complement the TDD-focused approach in this skill.
+**官方指导：** Anthropic 的官方技能编写最佳实践见 anthropic-best-practices.md。本文补充那套以 TDD 为中心的做法。
 
-## What is a Skill?
+## 什么是技能
 
-A **skill** is a reference guide for proven techniques, patterns, or tools. Skills help future agents find and apply effective approaches.
+**技能**是经过验证的技法、模式或工具的参考。技能帮助以后的代理找到并使用有效做法。
 
-**Skills are:** Reusable techniques, patterns, tools, reference guides
+**技能是：** 可复用的技法、模式、工具、参考指南。
 
-**Skills are NOT:** Narratives about how you solved a problem once
+**技能不是：** 你某一次怎样解决一个问题的叙述。
 
-## TDD Mapping for Skills
+## 技能的 TDD 对照
 
-| TDD Concept | Skill Creation |
+| TDD 概念 | 创建技能 |
 |-------------|----------------|
-| **Test case** | Pressure scenario with subagent |
-| **Production code** | Skill document (SKILL.md) |
-| **Test fails (RED)** | Agent violates rule without skill (baseline) |
-| **Test passes (GREEN)** | Agent complies with skill present |
-| **Refactor** | Close loopholes while maintaining compliance |
-| **Write test first** | Run baseline scenario BEFORE writing skill |
-| **Watch it fail** | Document exact rationalizations agent uses |
-| **Minimal code** | Write skill addressing those specific violations |
-| **Watch it pass** | Verify agent now complies |
-| **Refactor cycle** | Find new rationalizations → plug → re-verify |
+| **测试用例** | 带子代理的压力场景 |
+| **生产代码** | 技能文档（SKILL.md） |
+| **测试失败（RED）** | 没有技能时代理违反规则（基线） |
+| **测试通过（GREEN）** | 技能在场时代理遵从 |
+| **重构** | 保持遵从的同时堵住漏洞 |
+| **先写测试** | 写技能之前先跑基线场景 |
+| **看着它失败** | 记下代理使用的合理化原话 |
+| **最小代码** | 写技能，针对那些具体违反 |
+| **看着它通过** | 核对代理现在遵从 |
+| **重构循环** | 找到新的合理化，堵住，再验证 |
 
-The entire skill creation process follows RED-GREEN-REFACTOR.
+整个创建过程遵循 RED、GREEN、REFACTOR。
 
-## When to Create a Skill
+## 何时创建技能
 
-**Create when:**
-- Technique wasn't intuitively obvious to you
-- You'd reference this again across projects
-- Pattern applies broadly (not project-specific)
-- Others would benefit
+**在这些时候创建：**
 
-**Don't create for:**
-- One-off solutions
-- Standard practices well-documented elsewhere
-- Project-specific conventions (put in your instructions file)
-- Mechanical constraints (if it's enforceable with regex/validation, automate it—save documentation for judgment calls)
+- 技法对你来说不是直觉上就明显的
+- 你会在多个项目里再次引用它
+- 模式适用面广（不是项目专属）
+- 别人会受益
 
-## Skill Types
+**不要为这些创建：**
 
-### Technique
-Concrete method with steps to follow (condition-based-waiting, root-cause-tracing)
+- 一次性方案
+- 别处已经写清楚的标准做法
+- 项目专属约定（放进你的指令文件）
+- 机械约束（正则或校验能强制的，就自动化。文档留给需要判断的地方）
 
-### Pattern
-Way of thinking about problems (flatten-with-flags, test-invariants)
+## 技能类型
 
-### Reference
-API docs, syntax guides, tool documentation (office docs)
+### 技法
 
-## Directory Structure
+带步骤、可以照着做的具体方法（condition-based-waiting、root-cause-tracing）。
 
+### 模式
+
+思考问题的方式（flatten-with-flags、test-invariants）。
+
+### 参考
+
+接口文档、语法指南、工具文档（办公文档）。
+
+## 目录结构
 
 ```
 skills/
   skill-name/
-    SKILL.md              # Main reference (required)
-    supporting-file.*     # Only if needed
+    SKILL.md              # 主参考（必需）
+    supporting-file.*     # 只有需要时才有
 ```
 
-**Flat namespace** - all skills in one searchable namespace
+**扁平命名空间。** 全部技能在一个可搜索的命名空间里。
 
-**Separate files for:**
-1. **Heavy reference** (100+ lines) - API docs, comprehensive syntax
-2. **Reusable tools** - Scripts, utilities, templates
+**这些才拆成单独文件：**
 
-**Keep inline:**
-- Principles and concepts
-- Code patterns (< 50 lines)
-- Everything else
+1. **重参考**（一百行以上）：接口文档、完整语法
+2. **可复用工具：** 脚本、工具、模板
 
-## SKILL.md Structure
+**留在正文里：**
 
-**Frontmatter (YAML):**
-- Two required fields: `name` and `description` (see [agentskills.io/specification](https://agentskills.io/specification) for all supported fields)
-- Max 1024 characters total
-- `name`: Use letters, numbers, and hyphens only (no parentheses, special chars)
-- `description`: Third-person, describes ONLY when to use (NOT what it does)
-  - Start with "Use when..." to focus on triggering conditions
-  - Include specific symptoms, situations, and contexts
-  - **NEVER summarize the skill's process or workflow** (see SDO section for why)
-  - Keep under 500 characters if possible
+- 原则和概念
+- 代码模式（少于五十行）
+- 其余一切
+
+## SKILL.md 结构
+
+**前置（YAML）：**
+
+- 两个必需字段：`name` 和 `description`（全部支持的字段见 [agentskills.io/specification](https://agentskills.io/specification)）
+- 总共最多 1024 个字符
+- `name`：只用字母、数字和连字符（不要括号和特殊字符）
+- `description`：第三人称，只描述何时使用（不描述它做什么）
+  - 以触发条件开头，聚焦何时该加载
+  - 写上具体症状、情境和上下文
+  - **绝不在描述里总结技能的过程或流程**（原因见下面的发现优化）
+  - 可能的话保持在 500 个字符以内
 
 ```markdown
 ---
 name: Skill-Name-With-Hyphens
-description: Use when [specific triggering conditions and symptoms]
+description: 在 [具体触发条件和症状] 时使用
 ---
 
-# Skill Name
+# 技能名
 
-## Overview
-What is this? Core principle in 1-2 sentences.
+## 概述
+这是什么？用一两句写出核心原则。
 
-## When to Use
-[Small inline flowchart IF decision non-obvious]
+## 何时使用
+[决定不明显时，放一个小的内联流程图]
 
-Bullet list with SYMPTOMS and use cases
-When NOT to use
+带症状和用例的列表
+何时不用
 
-## Core Pattern (for techniques/patterns)
-Before/after code comparison
+## 核心模式（技法和模式用）
+改前和改后的代码对比
 
-## Quick Reference
-Table or bullets for scanning common operations
+## 速查
+表格或列表，用来扫读常见操作
 
-## Implementation
-Inline code for simple patterns
-Link to file for heavy reference or reusable tools
+## 实现
+简单模式用内联代码
+重参考或可复用工具用链接指向文件
 
-## Common Mistakes
-What goes wrong + fixes
+## 常见错误
+什么会出错，以及怎样处理
 
-## Real-World Impact (optional)
-Concrete results
+## 真实影响（可选）
+具体结果
 ```
 
+## 技能发现优化
 
-## Skill Discovery Optimization (SDO)
+**对发现至关重要：** 以后的代理需要找到你的技能。
 
-**Critical for discovery:** Future agents need to FIND your skill
+### 1. 丰富的描述字段
 
-### 1. Rich Description Field
+**目的：** 代理读描述，决定为当前任务加载哪些技能。让它回答：「我现在该读这份技能吗？」
 
-**Purpose:** Your agent reads the description to decide which skills to load for a given task. Make it answer: "Should I read this skill right now?"
+**格式：** 以触发条件开头，聚焦何时该加载。
 
-**Format:** Start with "Use when..." to focus on triggering conditions
+**关键：描述等于何时使用，不是技能做什么。**
 
-**CRITICAL: Description = When to Use, NOT What the Skill Does**
+描述只写触发条件。不要在描述里总结技能的过程或流程。
 
-The description should ONLY describe triggering conditions. Do NOT summarize the skill's process or workflow in the description.
+**为什么要紧：** 测试发现，描述总结了流程时，代理可能照描述做，而不去读完整技能。一条写着「任务之间做代码评审」的描述，让代理只做了一次评审，尽管技能的流程图明确写了两次（先规格符合，再代码质量）。
 
-**Why this matters:** Testing revealed that when a description summarizes the skill's workflow, an agent may follow the description instead of reading the full skill content. A description saying "code review between tasks" caused an agent to do ONE review, even though the skill's flowchart clearly showed TWO reviews (spec compliance then code quality).
+描述改成只写「在当前会话里执行带独立任务的实现计划时使用」（没有流程摘要）之后，代理正确读了流程图，并走了两阶段评审。
 
-When the description was changed to just "Use when executing implementation plans with independent tasks" (no workflow summary), the agent correctly read the flowchart and followed the two-stage review process.
-
-**The trap:** Descriptions that summarize workflow create a shortcut agents will take. The skill body becomes documentation agents skip.
+**陷阱：** 总结流程的描述造出一条代理会走的捷径。技能正文变成代理跳过的文档。
 
 ```yaml
-# ❌ BAD: Summarizes workflow - agents may follow this instead of reading skill
-description: Use when executing plans - dispatches subagent per task with code review between tasks
+# 坏：总结了流程。代理可能照这个做，而不读技能
+description: 执行计划时使用。每个任务派一个子代理，任务之间做代码评审
 
-# ❌ BAD: Too much process detail
-description: Use for TDD - write test first, watch it fail, write minimal code, refactor
+# 坏：过程细节太多
+description: 做 TDD 时使用。先写测试，看着它失败，写最小代码，再重构
 
-# ✅ GOOD: Just triggering conditions, no workflow summary
-description: Use when executing implementation plans with independent tasks in the current session
+# 好：只有触发条件，没有流程摘要
+description: 在当前会话里执行带独立任务的实现计划时使用
 
-# ✅ GOOD: Triggering conditions only
-description: Use when implementing any feature or bugfix, before writing implementation code
+# 好：只有触发条件
+description: 实现任何功能或缺陷修复、写下实现代码之前使用
 ```
 
-**Content:**
-- Use concrete triggers, symptoms, and situations that signal this skill applies
-- Describe the *problem* (race conditions, inconsistent behavior) not *language-specific symptoms* (setTimeout, sleep)
-- Keep triggers technology-agnostic unless the skill itself is technology-specific
-- If skill is technology-specific, make that explicit in the trigger
-- Write in third person (injected into system prompt)
-- **NEVER summarize the skill's process or workflow**
+**内容：**
+
+- 用具体触发、症状和情境，标出这份技能适用
+- 描述问题（竞态、行为不一致），不描述语言专属的症状（setTimeout、sleep）
+- 除非技能本身是技术专属的，触发保持与技术无关
+- 技能是技术专属的，就在触发里写明
+- 用第三人称（它会被注入系统提示）
+- **绝不总结技能的过程或流程**
 
 ```yaml
-# ❌ BAD: Too abstract, vague, doesn't include when to use
-description: For async testing
+# 坏：太抽象、含糊，没有何时使用
+description: 用于异步测试
 
-# ❌ BAD: First person
-description: I can help you with async tests when they're flaky
+# 坏：第一人称
+description: 测试闪烁时我可以帮你做异步测试
 
-# ❌ BAD: Mentions technology but skill isn't specific to it
-description: Use when tests use setTimeout/sleep and are flaky
+# 坏：提到了技术，但技能并不专属于它
+description: 测试使用 setTimeout 或 sleep 并且闪烁时使用
 
-# ✅ GOOD: Starts with "Use when", describes problem, no workflow
-description: Use when tests have race conditions, timing dependencies, or pass/fail inconsistently
+# 好：写明何时使用，描述问题，没有流程
+description: 测试有竞态、时间依赖，或通过与失败不稳定时使用
 
-# ✅ GOOD: Technology-specific skill with explicit trigger
-description: Use when using React Router and handling authentication redirects
+# 好：技术专属的技能，触发写明了
+description: 使用 React Router 并处理认证重定向时使用
 ```
 
-### 2. Keyword Coverage
+### 2. 关键词覆盖
 
-Use words an agent would search for:
-- Error messages: "Hook timed out", "ENOTEMPTY", "race condition"
-- Symptoms: "flaky", "hanging", "zombie", "pollution"
-- Synonyms: "timeout/hang/freeze", "cleanup/teardown/afterEach"
-- Tools: Actual commands, library names, file types
+用代理会搜索的词：
 
-### 3. Descriptive Naming
+- 错误信息：「Hook timed out」「ENOTEMPTY」「race condition」
+- 症状：flaky、hanging、zombie、pollution
+- 同义词：timeout、hang、freeze；cleanup、teardown、afterEach
+- 工具：真实命令、库名、文件类型
 
-**Use active voice, verb-first:**
-- ✅ `creating-skills` not `skill-creation`
-- ✅ `condition-based-waiting` not `async-test-helpers`
+### 3. 有描述性的命名
 
-### 4. Token Efficiency (Critical)
+**用主动语态，动词在前：**
 
-**Problem:** getting-started and frequently-referenced skills load into EVERY conversation. Every token counts.
+- `creating-skills`，不要 `skill-creation`
+- `condition-based-waiting`，不要 `async-test-helpers`
 
-**Target word counts:**
-- getting-started workflows: <150 words each
-- Frequently-loaded skills: <200 words total
-- Other skills: <500 words (still be concise)
+### 4. 词元效率（关键）
 
-**Techniques:**
+**问题：** 入门和被频繁引用的技能会加载进每一次对话。每个词元都算数。
 
-**Move details to tool help:**
+**目标词数：**
+
+- 入门流程：每个少于 150 词
+- 频繁加载的技能：总共少于 200 词
+- 其他技能：少于 500 词（仍然要简练）
+
+**技法：**
+
+**把细节挪到工具帮助里：**
+
 ```bash
-# ❌ BAD: Document all flags in SKILL.md
+# 坏：在 SKILL.md 里写下全部标志
 search-conversations supports --text, --both, --after DATE, --before DATE, --limit N
 
-# ✅ GOOD: Reference --help
-search-conversations supports multiple modes and filters. Run --help for details.
+# 好：指向 --help
+search-conversations 支持多种模式和过滤。细节跑 --help。
 ```
 
-**Use cross-references:**
+**用交叉引用：**
+
 ```markdown
-# ❌ BAD: Repeat workflow details
-When searching, dispatch subagent with template...
-[20 lines of repeated instructions]
+# 坏：重复流程细节
+搜索时，用模板派子代理……
+[二十行重复的指令]
 
-# ✅ GOOD: Reference other skill
-Always use subagents (50-100x context savings). REQUIRED: Use [other-skill-name] for workflow.
+# 好：指向另一个技能
+始终使用子代理（上下文节省五十到一百倍）。必须使用 [其他技能名] 的流程。
 ```
 
-**Compress examples:**
+**压缩例子：**
+
 ```markdown
-# ❌ BAD: Verbose example (42 words)
-your human partner: "How did we handle authentication errors in React Router before?"
-You: I'll search past conversations for React Router authentication patterns.
-[Dispatch subagent with search query: "React Router authentication error handling 401"]
+# 坏：啰嗦的例子
+搭档：「我们以前在 React Router 里怎样处理认证错误？」
+你：我会搜索过去的对话，找 React Router 的认证模式。
+[派子代理，查询：「React Router authentication error handling 401」]
 
-# ✅ GOOD: Minimal example (20 words)
-Partner: "How did we handle auth errors in React Router?"
-You: Searching...
-[Dispatch subagent → synthesis]
+# 好：最小例子
+搭档：「我们以前怎样处理 React Router 的认证错误？」
+你：正在搜索……
+[派子代理，然后综合]
 ```
 
-**Eliminate redundancy:**
-- Don't repeat what's in cross-referenced skills
-- Don't explain what's obvious from command
-- Don't include multiple examples of same pattern
+**去掉冗余：**
 
-**Verification:**
+- 不要重复交叉引用的技能里已经有的
+- 不要解释命令本身已经明显的东西
+- 不要给同一模式放多个例子
+
+**核对：**
+
 ```bash
 wc -w skills/path/SKILL.md
-# getting-started workflows: aim for <150 each
-# Other frequently-loaded: aim for <200 total
+# 入门流程：每个争取少于 150
+# 其他频繁加载的：总共争取少于 200
 ```
 
-**Name by what you DO or core insight:**
-- ✅ `condition-based-waiting` > `async-test-helpers`
-- ✅ `using-skills` not `skill-usage`
-- ✅ `flatten-with-flags` > `data-structure-refactoring`
-- ✅ `root-cause-tracing` > `debugging-techniques`
+**按你做的事或核心认识来命名：**
 
-**Gerunds (-ing) work well for processes:**
-- `creating-skills`, `testing-skills`, `debugging-with-logs`
-- Active, describes the action you're taking
+- `condition-based-waiting` 优于 `async-test-helpers`
+- `using-skills`，不要 `skill-usage`
+- `flatten-with-flags` 优于 `data-structure-refactoring`
+- `root-cause-tracing` 优于 `debugging-techniques`
 
-### 5. Cross-Referencing Other Skills
+**动名词（-ing）适合过程：**
 
-**When writing documentation that references other skills:**
+- `creating-skills`、`testing-skills`、`debugging-with-logs`
+- 主动，描述你正在做的动作
 
-Use skill name only, with explicit requirement markers:
-- ✅ Good: `**REQUIRED SUB-SKILL:** Use matt-pocock:tdd`
-- ✅ Good: `**REQUIRED BACKGROUND:** You MUST understand matt-pocock:diagnosing-bugs`
-- ❌ Bad: `See skills/engineering/tdd` (unclear if required)
-- ❌ Bad: `@skills/matt-pocock/tdd/SKILL.md` (force-loads, burns context)
+### 5. 交叉引用其他技能
 
-**Why no @ links:** `@` syntax force-loads files immediately, consuming 200k+ context before you need them.
+**写文档、引用其他技能时：**
 
-## Flowchart Usage
+只用技能名，并标出是否必须：
+
+- 好：`**必须先读的子技能：** 使用 matt-pocock:tdd`
+- 好：`**必须先读的背景：** 你必须理解 matt-pocock:diagnosing-bugs`
+- 坏：`见 skills/engineering/tdd`（看不出是否必须）
+- 坏：`@skills/matt-pocock/tdd/SKILL.md`（强制加载，烧掉上下文）
+
+**为什么不用 @ 链接：** `@` 语法会立刻强制加载文件，在你需要之前就吃掉二十万以上的上下文。
+
+## 流程图的使用
 
 ```dot
 digraph when_flowchart {
-    "Need to show information?" [shape=diamond];
-    "Decision where I might go wrong?" [shape=diamond];
-    "Use markdown" [shape=box];
-    "Small inline flowchart" [shape=box];
+    "需要展示信息？" [shape=diamond];
+    "是我可能走错的决定吗？" [shape=diamond];
+    "用 Markdown" [shape=box];
+    "小的内联流程图" [shape=box];
 
-    "Need to show information?" -> "Decision where I might go wrong?" [label="yes"];
-    "Decision where I might go wrong?" -> "Small inline flowchart" [label="yes"];
-    "Decision where I might go wrong?" -> "Use markdown" [label="no"];
+    "需要展示信息？" -> "是我可能走错的决定吗？" [label="是"];
+    "是我可能走错的决定吗？" -> "小的内联流程图" [label="是"];
+    "是我可能走错的决定吗？" -> "用 Markdown" [label="否"];
 }
 ```
 
-**Use flowcharts ONLY for:**
-- Non-obvious decision points
-- Process loops where you might stop too early
-- "When to use A vs B" decisions
+**流程图只用于：**
 
-**Never use flowcharts for:**
-- Reference material → Tables, lists
-- Code examples → Markdown blocks
-- Linear instructions → Numbered lists
-- Labels without semantic meaning (step1, helper2)
+- 不明显的决定点
+- 你可能停得太早的过程循环
+- 「何时用 A、何时用 B」的决定
 
-See `graphviz-conventions.dot` in this directory for graphviz style rules.
+**流程图不用于：**
 
-**Visualizing for your human partner:** Use `render-graphs.js` in this directory to render a skill's flowcharts to SVG:
+- 参考材料：用表格和列表
+- 代码例子：用 Markdown 代码块
+- 线性指令：用编号列表
+- 没有语义的标签（step1、helper2）
+
+Graphviz 风格规则见本目录的 `graphviz-conventions.dot`。
+
+**给人看的可视化：** 用本目录的 `render-graphs.js` 把技能的流程图渲染成 SVG：
+
 ```bash
-./render-graphs.js ../some-skill           # Each diagram separately
-./render-graphs.js ../some-skill --combine # All diagrams in one SVG
+./render-graphs.js ../some-skill           # 每张图分开
+./render-graphs.js ../some-skill --combine # 全部图合成一张 SVG
 ```
 
-## Code Examples
+## 代码例子
 
-**One excellent example beats many mediocre ones**
+**一个出色的例子胜过许多平庸的。**
 
-Choose most relevant language:
-- Testing techniques → TypeScript/JavaScript
-- System debugging → Shell/Python
-- Data processing → Python
+选最相关的语言：
 
-**Good example:**
-- Complete and runnable
-- Well-commented explaining WHY
-- From real scenario
-- Shows pattern clearly
-- Ready to adapt (not generic template)
+- 测试技法：TypeScript 或 JavaScript
+- 系统调试：Shell 或 Python
+- 数据处理：Python
 
-**Don't:**
-- Implement in 5+ languages
-- Create fill-in-the-blank templates
-- Write contrived examples
+**好例子：**
 
-You're good at porting - one great example is enough.
+- 完整、可运行
+- 注释说明为什么
+- 来自真实场景
+- 把模式显示清楚
+- 可以改编（不是通用模板）
 
-## File Organization
+**不要：**
 
-### Self-Contained Skill
+- 用五种以上语言实现
+- 造填空模板
+- 写编造的例子
+
+你擅长移植。一个好例子就够。
+
+## 文件组织
+
+### 自包含的技能
+
 ```
 defense-in-depth/
-  SKILL.md    # Everything inline
+  SKILL.md    # 全部内联
 ```
-When: All content fits, no heavy reference needed
 
-### Skill with Reusable Tool
+何时：内容都放得下，不需要重参考。
+
+### 带可复用工具的技能
+
 ```
 condition-based-waiting/
-  SKILL.md    # Overview + patterns
-  example.ts  # Working helpers to adapt
+  SKILL.md    # 概述和模式
+  example.ts  # 可以改编的、能工作的辅助
 ```
-When: Tool is reusable code, not just narrative
 
-### Skill with Heavy Reference
+何时：工具是可复用的代码，不只是叙述。
+
+### 带重参考的技能
+
 ```
 pptx/
-  SKILL.md       # Overview + workflows
-  pptxgenjs.md   # 600 lines API reference
-  ooxml.md       # 500 lines XML structure
-  scripts/       # Executable tools
-```
-When: Reference material too large for inline
-
-## The Iron Law (Same as TDD)
-
-```
-NO SKILL WITHOUT A FAILING TEST FIRST
+  SKILL.md       # 概述和流程
+  pptxgenjs.md   # 六百行接口参考
+  ooxml.md       # 五百行 XML 结构
+  scripts/       # 可执行工具
 ```
 
-This applies to NEW skills AND EDITS to existing skills.
+何时：参考材料大到不能内联。
 
-Write skill before testing? Delete it. Start over.
-Edit skill without testing? Same violation.
+## 铁律（和 TDD 相同）
 
-**No exceptions:**
-- Not for "simple additions"
-- Not for "just adding a section"
-- Not for "documentation updates"
-- Don't keep untested changes as "reference"
-- Don't "adapt" while running tests
-- Delete means delete
+```
+没有一条先失败的测试，就不写技能
+```
 
-**REQUIRED BACKGROUND:** The matt-pocock:tdd skill explains why this matters. Same principles apply to documentation.
+这适用于新技能，也适用于对已有技能的编辑。
 
-## Testing All Skill Types
+先写了技能再测试？删掉它。从头来。
+没测试就改技能？同样的违反。
 
-Different skill types need different test approaches:
+**没有例外：**
 
-### Discipline-Enforcing Skills (rules/requirements)
+- 不为「简单的添加」破例
+- 不为「只加一节」破例
+- 不为「文档更新」破例
+- 不要把没测过的改动留作「参考」
+- 不要在跑测试时「改编」
+- 删除就是删除
 
-**Examples:** TDD, verification-before-completion, designing-before-coding
+**必须先读的背景：** matt-pocock:tdd 解释为什么这要紧。同样的原则用在文档上。
 
-**Test with:**
-- Academic questions: Do they understand the rules?
-- Pressure scenarios: Do they comply under stress?
-- Multiple pressures combined: time + sunk cost + exhaustion
-- Identify rationalizations and add explicit counters
+## 测试全部技能类型
 
-**Success criteria:** Agent follows rule under maximum pressure
+不同类型需要不同的测试方式。
 
-### Technique Skills (how-to guides)
+### 执行纪律的技能（规则和要求）
 
-**Examples:** condition-based-waiting, root-cause-tracing, defensive-programming
+**例子：** TDD、verification-before-completion、设计先于编码。
 
-**Test with:**
-- Application scenarios: Can they apply the technique correctly?
-- Variation scenarios: Do they handle edge cases?
-- Missing information tests: Do instructions have gaps?
+**这样测：**
 
-**Success criteria:** Agent successfully applies technique to new scenario
+- 学术问题：他们理解规则吗？
+- 压力场景：压力下他们遵从吗？
+- 多种压力叠在一起：时间、沉没成本、疲惫
+- 认出合理化，并加上明确的反击
 
-### Pattern Skills (mental models)
+**成功标准：** 代理在最大压力下仍照规则做。
 
-**Examples:** reducing-complexity, information-hiding concepts
+### 技法技能（怎么做的指南）
 
-**Test with:**
-- Recognition scenarios: Do they recognize when pattern applies?
-- Application scenarios: Can they use the mental model?
-- Counter-examples: Do they know when NOT to apply?
+**例子：** condition-based-waiting、root-cause-tracing、防御式编程。
 
-**Success criteria:** Agent correctly identifies when/how to apply pattern
+**这样测：**
 
-### Reference Skills (documentation/APIs)
+- 应用场景：他们能正确使用技法吗？
+- 变体场景：他们处理边界吗？
+- 信息缺失测试：指令有缺口吗？
 
-**Examples:** API documentation, command references, library guides
+**成功标准：** 代理把技法成功用到新场景上。
 
-**Test with:**
-- Retrieval scenarios: Can they find the right information?
-- Application scenarios: Can they use what they found correctly?
-- Gap testing: Are common use cases covered?
+### 模式技能（心智模型）
 
-**Success criteria:** Agent finds and correctly applies reference information
+**例子：** 降低复杂度、信息隐藏。
 
-## Common Rationalizations for Skipping Testing
+**这样测：**
 
-| Excuse | Reality |
+- 识别场景：他们认出模式何时适用吗？
+- 应用场景：他们能使用这个心智模型吗？
+- 反例：他们知道何时不用吗？
+
+**成功标准：** 代理正确认出何时以及怎样使用模式。
+
+### 参考技能（文档和接口）
+
+**例子：** 接口文档、命令参考、库指南。
+
+**这样测：**
+
+- 检索场景：他们能找到对的信息吗？
+- 应用场景：他们能正确使用找到的东西吗？
+- 缺口测试：常见用例被覆盖了吗？
+
+**成功标准：** 代理找到并正确使用参考信息。
+
+## 跳过测试的常见合理化
+
+| 借口 | 事实 |
 |--------|---------|
-| "Skill is obviously clear" | Clear to you ≠ clear to other agents. Test it. |
-| "It's just a reference" | References can have gaps, unclear sections. Test retrieval. |
-| "Testing is overkill" | Untested skills have issues. Always. 15 min testing saves hours. |
-| "I'll test if problems emerge" | Problems = agents can't use skill. Test BEFORE deploying. |
-| "Too tedious to test" | Testing is less tedious than debugging bad skill in production. |
-| "I'm confident it's good" | Overconfidence guarantees issues. Test anyway. |
-| "Academic review is enough" | Reading ≠ using. Test application scenarios. |
-| "No time to test" | Deploying untested skill wastes more time fixing it later. |
+| 「技能显然清楚」 | 对你清楚不等于对其他代理清楚。测它。 |
+| 「它只是参考」 | 参考可以有缺口和不清楚的节。测检索。 |
+| 「测试是过度」 | 没测过的技能有问题。始终如此。十五分钟测试省下几小时。 |
+| 「出了问题我再测」 | 问题等于代理用不了技能。分发之前测。 |
+| 「测试太烦」 | 测试比在生产里调试坏技能更不烦。 |
+| 「我有信心它是好的」 | 过度自信保证出问题。照样测。 |
+| 「学术审阅就够了」 | 读不等于用。测应用场景。 |
+| 「没时间测」 | 分发没测过的技能，以后修它浪费更多时间。 |
 
-**All of these mean: Test before deploying. No exceptions.**
+**这些全部意味着：分发之前测。没有例外。**
 
-## Match the Form to the Failure
+## 形式配失败
 
-Before writing guidance, classify the baseline failure. The form that bulletproofs one failure type measurably backfires on another.
+写指导之前，先给基线失败分类。能加固一种失败的形式，用在另一种上会明显适得其反。
 
-| Baseline failure | Right form | Wrong form |
+| 基线失败 | 对的形式 | 错的形式 |
 |---|---|---|
-| Skips/violates a rule under pressure (knows better, does it anyway) | Prohibition + rationalization table + red flags (see Bulletproofing below) | Soft guidance ("prefer...", "consider...") |
-| Complies, but output has the wrong shape (bloated prompt, buried verdict, restated spec) | Positive recipe or contract: state what the output IS — its parts, in order | Prohibition list ("don't restate", "never narrate") |
-| Omits a required element from something they already produce | Structural: REQUIRED field or slot in the template they fill in | Prose reminders near the template |
-| Behavior should depend on a condition | Conditional keyed to an observable predicate ("if the brief exists, reference it") | Unconditional rule + exemption clauses |
+| 压力下跳过或违反规则（知道不该，还是做了） | 禁止加上合理化表加上红旗（见下面的加固） | 软指导（「最好……」「考虑……」） |
+| 遵从了，但产出形状错了（提示膨胀、结论被埋、复述规格） | 肯定的配方或契约：说明产出是什么，有哪些部分，按什么顺序 | 禁止清单（「不要复述」「绝不叙述」） |
+| 从他们已经在产出的东西里漏掉一个必需元素 | 结构：他们要填的模板里有必需字段或槽 | 模板旁边的散文提醒 |
+| 行为应该依赖一个条件 | 绑在可观察谓词上的条件（「简报存在就引用它」） | 无条件规则加上豁免条款 |
 
-**Why prohibitions backfire on shaping problems:** under a competing incentive ("make the prompt self-contained"), agents negotiate with "don't X". In head-to-head wording tests on dispatch-prompt guidance, the prohibition arm produced clearly more of the unwanted content than the recipe arm (fully separated distributions), and trended worse than even the no-guidance control — micro-test your own case rather than assuming, but never reach for the prohibition by default. A recipe leaves nothing to negotiate: the output matches the stated shape or it doesn't.
+**为什么禁止在塑形问题上适得其反：** 在竞争激励下（「让提示自包含」），代理会和「不要 X」谈判。在派发提示指导的对照措辞测试里，禁止那一臂产出的不想要内容明显多于配方那一臂（分布完全分开），甚至比没有指导的对照更差。用微测试看你自己的情况，不要假设。也不要默认伸手去拿禁止。配方没有可谈判的东西：产出符合写明的形状，或者不符合。
 
-**Rules for whichever form you pick:**
-- **No nuance clauses.** "Don't X unless it matters" reopens the negotiation — appending a single nuance clause to a winning recipe degraded it from consistent to noisy in the same wording tests. Express a real exception as its own conditional on an observable predicate.
-- **Exemption clauses don't scope.** "This limit doesn't apply to code blocks" still suppresses code blocks. If part of the output must be exempt, restructure so the rule can't reach it.
+**无论选哪种形式：**
 
-## Bulletproofing Skills Against Rationalization
+- **不要细微差别条款。** 「除非要紧，否则不要 X」重新打开谈判。在同样的措辞测试里，给一条赢的配方追加一条细微差别，把它从稳定变成嘈杂。真正的例外写成它自己的、绑在可观察谓词上的条件。
+- **豁免条款圈不住范围。** 「这个限制不适用于代码块」仍然会压掉代码块。产出的一部分必须豁免时，改结构，让规则够不着它。
 
-Skills that enforce discipline (like TDD) need to resist rationalization. Agents are smart and will find loopholes when under pressure.
+## 针对合理化加固技能
 
-**Scope:** this toolkit is for discipline failures — an agent that knows the rule and skips it under pressure. For wrong-shaped output or omitted elements, prohibition-based bulletproofing backfires; use the forms in Match the Form to the Failure instead.
+执行纪律的技能（例如 TDD）需要抵抗合理化。代理很聪明，压力下会找到漏洞。
 
-**Psychology note:** Understanding WHY persuasion techniques work helps you apply them systematically. See persuasion-principles.md for research foundation (Cialdini, 2021; Meincke et al., 2025) on authority, commitment, scarcity, social proof, and unity principles.
+**范围：** 这套工具用于纪律失败：代理知道规则，压力下却跳过。产出形状错了或漏了元素时，基于禁止的加固会适得其反。用上面「形式配失败」里的形式。
 
-### Close Every Loophole Explicitly
+**心理说明：** 理解说服手法为什么有效，帮助你系统地用它们。权威、承诺、稀缺、社会证明和一体的研究基础见 persuasion-principles.md（Cialdini，2021；Meincke 等人，2025）。
 
-Don't just state the rule - forbid specific workarounds:
+### 明确堵住每一个漏洞
+
+不要只陈述规则。禁止具体的变通：
 
 <Bad>
 ```markdown
-Write code before test? Delete it.
+先写了代码再写测试？删掉它。
 ```
 </Bad>
 
 <Good>
 ```markdown
-Write code before test? Delete it. Start over.
+先写了代码再写测试？删掉它。从头来。
 
-**No exceptions:**
-- Don't keep it as "reference"
-- Don't "adapt" it while writing tests
-- Don't look at it
-- Delete means delete
+**没有例外：**
+- 不要留作「参考」
+- 不要在写测试时「改编」它
+- 不要看它
+- 删除就是删除
 ```
 </Good>
 
-### Address "Spirit vs Letter" Arguments
+### 处理「精神对字面」的争论
 
-Add foundational principle early:
+早早加上基础原则：
 
 ```markdown
-**Violating the letter of the rules is violating the spirit of the rules.**
+**违反规则的字面，就是违反规则的精神。**
 ```
 
-This cuts off entire class of "I'm following the spirit" rationalizations.
+这切断一整类「我在遵循精神」的合理化。
 
-### Build Rationalization Table
+### 建合理化表
 
-Capture rationalizations from baseline testing (see Testing section below). Every excuse agents make goes in the table:
+从基线测试里抓住合理化（见下面的测试一节）。代理的每一个借口都进表：
 
 ```markdown
-| Excuse | Reality |
+| 借口 | 事实 |
 |--------|---------|
-| "Too simple to test" | Simple code breaks. Test takes 30 seconds. |
-| "I'll test after" | Tests passing immediately prove nothing. |
-| "Tests after achieve same goals" | Tests-after = "what does this do?" Tests-first = "what should this do?" |
+| 「太简单，不用测」 | 简单代码也会坏。测试花三十秒。 |
+| 「我以后再测」 | 写完立刻通过的测试什么也没证明。 |
+| 「事后测试达到同样目标」 | 事后测试问「这在做什么」。先写测试问「这应该做什么」。 |
 ```
 
-### Create Red Flags List
+### 建红旗清单
 
-Make it easy for agents to self-check when rationalizing:
+让代理在合理化时容易自查：
 
 ```markdown
-## Red Flags - STOP and Start Over
+## 红旗：停下，从头来
 
-- Code before test
-- "I already manually tested it"
-- "Tests after achieve the same purpose"
-- "It's about spirit not ritual"
-- "This is different because..."
+- 测试之前就有代码
+- 「我已经手工测过了」
+- 「事后测试达到同样目的」
+- 「这是精神，不是仪式」
+- 「这次不同，因为……」
 
-**All of these mean: Delete code. Start over with TDD.**
+**这些全部意味着：删掉代码。用 TDD 从头来。**
 ```
 
-### Update SDO for Violation Symptoms
+生产代码的变绿仍只看刚写的那条测试和这轮结束后的关联局部快测。全量、端到端和打包留到 verification-before-completion。
 
-Add to description: symptoms of when you're ABOUT to violate the rule:
+### 为违反症状更新发现描述
+
+在描述里加上：你正要违反规则时的症状。
 
 ```yaml
-description: use when implementing any feature or bugfix, before writing implementation code
+description: 实现任何功能或缺陷修复、写下实现代码之前使用
 ```
 
-## RED-GREEN-REFACTOR for Skills
+## 技能的 RED、GREEN、REFACTOR
 
-Follow the TDD cycle:
+遵循 TDD 循环。
 
-### RED: Write Failing Test (Baseline)
+### RED：写失败的测试（基线）
 
-Run pressure scenario with subagent WITHOUT the skill. Document exact behavior:
-- What choices did they make?
-- What rationalizations did they use (verbatim)?
-- Which pressures triggered violations?
+在没有技能的情况下，用子代理跑压力场景。记下确切行为：
 
-This is "watch the test fail" - you must see what agents naturally do before writing the skill.
+- 他们做了什么选择？
+- 他们用了什么合理化（原话）？
+- 哪种压力触发了违反？
 
-### GREEN: Write Minimal Skill
+这就是「看着测试失败」。写技能之前，你必须看见代理自然会做什么。
 
-Write skill that addresses those specific rationalizations. Don't add extra content for hypothetical cases.
+### GREEN：写最小技能
 
-Run same scenarios WITH skill. Agent should now comply.
+写技能，针对那些具体合理化。不要为假设的情况加额外内容。
 
-### REFACTOR: Close Loopholes
+带着技能跑同样的场景。代理现在应该遵从。
 
-Agent found new rationalization? Add explicit counter. Re-test until bulletproof.
+### REFACTOR：堵住漏洞
 
-### Micro-Test Wording Before Full Scenarios
+代理找到了新的合理化？加上明确的反击。重测，直到加固。
 
-Full pressure-scenario runs are the final gate, but they are slow and expensive per iteration. Verify the wording itself first with micro-tests:
+### 完整场景之前先微测试措辞
 
-1. **One fresh-context sample per call** — a raw API call, or a single-shot subagent if you don't have API access. System prompt = the realistic context the guidance will live in (the full skill or prompt template, not the guidance in isolation); user message = a task that tempts the failure.
-2. **Always include a no-guidance control.** If the control doesn't exhibit the failure, there is nothing to fix — stop, don't author the guidance.
-3. **5+ reps per variant.** Single samples lie.
-4. **Manually read every flagged match.** Score programmatically if you like, but template echoes and quoted counter-examples masquerade as hits; automated counts alone overstate both failure and success.
-5. **Variance is a metric.** When guidance lands, reps converge on the same shape. Five different interpretations across five reps means the wording isn't binding — tighten the form before adding words.
+完整的压力场景是最终闸门，但每一轮又慢又贵。先用微测试核对措辞本身：
 
-Micro-tests verify wording; they do not replace pressure scenarios for discipline skills.
+1. **每次调用一个新上下文样本。** 一次原始接口调用，或没有接口时一个单次子代理。系统提示等于指导将要住进去的真实上下文（完整技能或提示模板，不是孤立的那句指导）。用户消息是一个引诱失败的任务。
+2. **始终包含没有指导的对照。** 对照没有表现出失败，就没有东西要修。停下，不要写这条指导。
+3. **每个变体五次以上。** 单次样本会骗人。
+4. **亲手读每一个被标出的匹配。** 可以程序化打分，但模板回声和被引用的反例会伪装成命中。单靠自动计数会同时夸大失败和成功。
+5. **方差是指标。** 指导落地时，多次重复收敛到同一形状。五次重复有五种解释，说明措辞没有约束力。加词之前先收紧形式。
 
-**Testing methodology:** See [testing-skills-with-subagents.md](testing-skills-with-subagents.md) for the complete testing methodology:
-- How to write pressure scenarios
-- Pressure types (time, sunk cost, authority, exhaustion)
-- Plugging holes systematically
-- Meta-testing techniques
+微测试核对措辞。对纪律技能，它们不代替压力场景。
 
-## Anti-Patterns
+**测试方法：** 完整方法见 [testing-skills-with-subagents.md](testing-skills-with-subagents.md)：
 
-### ❌ Narrative Example
-"In session 2025-10-03, we found empty projectDir caused..."
-**Why bad:** Too specific, not reusable
+- 怎样写压力场景
+- 压力类型（时间、沉没成本、权威、疲惫）
+- 系统地堵洞
+- 元测试技法
 
-### ❌ Multi-Language Dilution
-example-js.js, example-py.py, example-go.go
-**Why bad:** Mediocre quality, maintenance burden
+## 反模式
 
-### ❌ Code in Flowcharts
+### 叙述性例子
+
+「在 2025-10-03 的会话里，我们发现空的 projectDir 造成了……」
+
+**为什么坏：** 太具体，不可复用。
+
+### 多语言稀释
+
+example-js.js、example-py.py、example-go.go
+
+**为什么坏：** 质量平庸，维护负担。
+
+### 流程图里写代码
+
 ```dot
 step1 [label="import fs"];
 step2 [label="read file"];
 ```
-**Why bad:** Can't copy-paste, hard to read
 
-### ❌ Generic Labels
-helper1, helper2, step3, pattern4
-**Why bad:** Labels should have semantic meaning
+**为什么坏：** 不能复制粘贴，难读。
 
-## STOP: Before Moving to Next Skill
+### 通用标签
 
-**After writing ANY skill, you MUST STOP and complete the deployment process.**
+helper1、helper2、step3、pattern4
 
-**Do NOT:**
-- Create multiple skills in batch without testing each
-- Move to next skill before current one is verified
-- Skip testing because "batching is more efficient"
+**为什么坏：** 标签应该有语义。
 
-**The deployment checklist below is MANDATORY for EACH skill.**
+## 停：进入下一个技能之前
 
-Deploying untested skills = deploying untested code. It's a violation of quality standards.
+写完任何一份技能之后，必须停下，完成下面的核对。不要因为「成批更高效」就跳过测试。
 
-## Skill Creation Checklist (TDD Adapted)
+**不要：**
 
-**IMPORTANT: Create a todo for EACH checklist item below.**
+- 每份都不测就成批创建多个技能
+- 当前这份还没验证就去做下一个
+- 因为「成批更高效」就跳过测试
 
-**RED Phase - Write Failing Test:**
-- [ ] Create pressure scenarios (3+ combined pressures for discipline skills)
-- [ ] Run scenarios WITHOUT skill - document baseline behavior verbatim
-- [ ] Identify patterns in rationalizations/failures
+分发没测过的技能，等于分发没测过的代码。
 
-**GREEN Phase - Write Minimal Skill:**
-- [ ] Name uses only letters, numbers, hyphens (no parentheses/special chars)
-- [ ] YAML frontmatter with required `name` and `description` fields (max 1024 chars; see [spec](https://agentskills.io/specification))
-- [ ] Description starts with "Use when..." and includes specific triggers/symptoms
-- [ ] Description written in third person
-- [ ] Keywords throughout for search (errors, symptoms, tools)
-- [ ] Clear overview with core principle
-- [ ] Address specific baseline failures identified in RED
-- [ ] Guidance form matches the failure type (see Match the Form to the Failure)
-- [ ] For behavior-shaping guidance: wording micro-tested against a no-guidance control (5+ reps, every flagged match read manually) — N/A for pure reference skills
-- [ ] Code inline OR link to separate file
-- [ ] One excellent example (not multi-language)
-- [ ] Run scenarios WITH skill - verify agents now comply
+## 创建技能清单（按 TDD 改编）
 
-**REFACTOR Phase - Close Loopholes:**
-- [ ] Identify NEW rationalizations from testing
-- [ ] Add explicit counters (if discipline skill)
-- [ ] Build rationalization table from all test iterations
-- [ ] Create red flags list
-- [ ] Re-test until bulletproof
+下面每一项是写这份技能时自己的清单，不是活动 change 的 tasks.md。活动 change 的勾选仍等该切片 TASK_VERIFIED。
 
-**Quality Checks:**
-- [ ] Small flowchart only if decision non-obvious
-- [ ] Quick reference table
-- [ ] Common mistakes section
-- [ ] No narrative storytelling
-- [ ] Supporting files only for tools or heavy reference
+**RED 阶段，写失败的测试：**
 
-**Deployment:**
-- [ ] Commit skill to git and push to your fork (if configured)
-- [ ] Consider contributing back via PR (if broadly useful)
+- [ ] 创建压力场景（纪律技能用三种以上叠在一起的压力）
+- [ ] 在没有技能时跑场景，用原话记下基线行为
+- [ ] 认出合理化和失败里的模式
 
-## Discovery Workflow
+**GREEN 阶段，写最小技能：**
 
-How future agents find your skill:
+- [ ] 名字只用字母、数字、连字符（不要括号和特殊字符）
+- [ ] YAML 前置有必需的 `name` 和 `description`（最多 1024 字符。见 [规格](https://agentskills.io/specification)）
+- [ ] 描述以触发条件开头，包含具体触发和症状
+- [ ] 描述用第三人称
+- [ ] 全文有供搜索的关键词（错误、症状、工具）
+- [ ] 概述清楚，有核心原则
+- [ ] 针对 RED 里认出的具体基线失败
+- [ ] 指导形式匹配失败类型（见「形式配失败」）
+- [ ] 塑形行为的指导：措辞对照没有指导的对照做过微测试（五次以上，每个被标出的匹配亲手读过）。纯参考技能记为不适用
+- [ ] 代码内联，或链接到单独文件
+- [ ] 一个出色的例子（不是多语言）
+- [ ] 带着技能跑场景，核对代理现在遵从
 
-1. **Encounters problem** ("tests are flaky")
-2. **Searches skills** (greps descriptions, browses categories)
-3. **Finds SKILL** (description matches)
-4. **Scans overview** (is this relevant?)
-5. **Reads patterns** (quick reference table)
-6. **Loads example** (only when implementing)
+**REFACTOR 阶段，堵住漏洞：**
 
-**Optimize for this flow** - put searchable terms early and often.
+- [ ] 从测试里认出新的合理化
+- [ ] 加上明确的反击（纪律技能）
+- [ ] 用全部测试迭代建合理化表
+- [ ] 建红旗清单
+- [ ] 重测，直到加固
+
+**质量核对：**
+
+- [ ] 只有决定不明显时才放小流程图
+- [ ] 速查表
+- [ ] 常见错误一节
+- [ ] 没有叙述性故事
+- [ ] 支持文件只用于工具或重参考
+
+**分发：**
+
+- [ ] 提交和推送仍等用户当次选择。不要在技能写完时自行提交或推送
+- [ ] 广泛有用时，可以考虑用 PR 贡献回去。开 PR 仍等用户当次选择
+
+## 发现流程
+
+以后的代理怎样找到你的技能：
+
+1. **遇到问题**（「测试闪烁」）
+2. **搜索技能**（grep 描述，浏览分类）
+3. **找到技能**（描述匹配）
+4. **扫读概述**（这相关吗？）
+5. **读模式**（速查表）
+6. **加载例子**（只在要实现时）
+
+**为这条流程优化。** 把可搜索的词放得早、放得勤。

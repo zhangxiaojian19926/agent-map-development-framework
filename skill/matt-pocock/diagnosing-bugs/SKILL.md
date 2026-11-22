@@ -1,134 +1,134 @@
 ---
 name: diagnosing-bugs
-description: Diagnosis loop for hard bugs and performance regressions. Use when the user says "diagnose"/"debug this", or reports something broken/throwing/failing/slow.
+description: 难缺陷和性能回归的诊断循环。用户说「诊断」或「调试这个」，或报告某样东西坏了、抛错、失败、变慢时使用。
 ---
 
-# Diagnosing Bugs
+# 诊断缺陷
 
-A discipline for hard bugs. Skip phases only when explicitly justified.
+难缺陷的纪律。只有明确给出理由时才跳过阶段。
 
-When exploring the codebase, read `GLOSSARY.md` (if it exists) to get a clear mental model of the relevant modules, and check ADRs in the area you're touching.
+探索代码库时，若有 `GLOSSARY.md` 就读它，建立相关模块的清晰模型，并核对你正在碰的区域里的 ADR。
 
-## Redact
+## 涂掉密钥
 
-This skill has you show commands, outputs and captured artifacts. **Redact every secret first**: write `<REDACTED>` in its place. Build loops against env vars, so the credential stays in the environment rather than in what you show. Captured artifacts carry auth headers: quote only the lines that carry the signal.
+本技能会让你展示命令、输出和抓到的产物。**先涂掉每个密钥**：写成 `<REDACTED>`。循环对着环境变量来建，让凭据留在环境里，不出现在你展示的内容里。抓到的产物会带认证头：只引用带信号的那些行。
 
-If the redacted output is not enough to diagnose the bug, say so and ask the user.
+涂掉之后的输出不够诊断，就说出来，问用户。
 
-## Phase 1: Build a feedback loop
+## Phase 1: 建一个反馈环
 
-**This is the skill.** Everything else is mechanical. If you have a **tight** pass/fail signal for the bug (one that goes red on _this_ bug), you will find the cause; bisection, hypothesis-testing, and instrumentation all just consume it. If you don't have one, no amount of staring at code will save you.
+**这就是本技能。** 其余都是机械步骤。如果你有一个**紧**的通过或失败信号（在这个缺陷上会变红），你就会找到原因；二分、检验假设和插桩都只是消费这个信号。没有它，盯着代码看也救不了你。
 
-Spend disproportionate effort here. **Be aggressive. Be creative. Refuse to give up.**
+把不成比例的力气花在这里。**要凶。要有办法。拒绝放弃。**
 
-### Ways to construct one, in roughly this order
+### 构造方式，大致按这个顺序
 
-1. **Failing test** at whatever seam reaches the bug: unit, integration, e2e.
-2. **Curl / HTTP script** against a running dev server.
-3. **CLI invocation** with a fixture input, diffing stdout against a known-good snapshot.
-4. **Headless browser script** (Playwright / Puppeteer) that drives the UI and asserts on DOM/console/network.
-5. **Replay a captured trace.** Save a real network request / payload / event log to disk; replay it through the code path in isolation.
-6. **Throwaway harness.** Spin up a minimal subset of the system (one service, mocked deps) that exercises the bug code path with a single function call.
-7. **Property / fuzz loop.** If the bug is "sometimes wrong output", run 1000 random inputs and look for the failure mode.
-8. **Bisection harness.** If the bug appeared between two known states (commit, dataset, version), automate "boot at state X, check, repeat" so you can `git bisect run` it. 提交多、范围看不出时，用 git worktree add --detach 在临时目录里 git bisect run。复现材料还没提交的，用新文件名拷进去。结束只 git worktree remove 这个临时目录。当前分支、工作区和暂存区不动。构建失败的版本用退出码 125 跳过。新 worktree 要装依赖或联网时先问。本技能仍不改生产代码。
-9. **Differential loop.** Run the same input through old-version vs new-version (or two configs) and diff outputs.
-10. **HITL bash script.** Last resort. If a human must click, drive _them_ with `scripts/hitl-loop.template.sh` so the loop is still structured. Captured output feeds back to you.
+1. **失败测试**，落在能碰到这个缺陷的 seam 上：单元、集成或端到端。
+2. **Curl 或 HTTP 脚本**，打到正在跑的开发服务器。
+3. **命令行调用**，用夹具输入，把标准输出和已知正确的快照做 diff。
+4. **无头浏览器脚本**（Playwright 或 Puppeteer），驱动界面，并对 DOM、控制台、网络做断言。
+5. **重放抓到的轨迹。** 把真实的网络请求、载荷或事件日志存到磁盘，再在隔离的代码路径里重放。
+6. **一次性支架。** 拉起系统的最小子集（一个服务，依赖用 mock），用一次函数调用走缺陷路径。
+7. **性质或模糊循环。** 缺陷是「有时输出错了」时，跑一千个随机输入，找失败模式。
+8. **二分支架。** 缺陷出现在两个已知状态之间（提交、数据集、版本）时，把「在状态 X 启动、检查、重复」自动化，以便 `git bisect run`。提交多、范围看不出时，用 git worktree add --detach 在临时目录里 git bisect run。复现材料还没提交的，用新文件名拷进去。结束只 git worktree remove 这个临时目录。当前分支、工作区和暂存区不动。构建失败的版本用退出码 125 跳过。新 worktree 要装依赖或联网时先问。本技能仍不改生产代码。
+9. **差分循环。** 同一输入分别跑旧版本和新版本（或两套配置），对输出做 diff。
+10. **人在环的 bash 脚本。** 最后一招。必须有人点击时，用 `scripts/hitl-loop.template.sh` 驱动他们，让循环仍然有结构。抓到的输出回到你这里。
 
-Build the right feedback loop, and the bug is 90% fixed.
+建对反馈环，缺陷就解决了九成。
 
-### Tighten the loop
+### 把环收紧
 
-Treat the loop as a product. Once you have _a_ loop, **tighten** it:
+把这个环当成一个产品。一旦有了一个环，就**收紧**它：
 
-- Can I make it faster? (Cache setup, skip unrelated init, narrow the test scope.)
-- Can I make the signal sharper? (Assert on the specific symptom, not "didn't crash".)
-- Can I make it more deterministic? (Pin time, seed RNG, isolate filesystem, freeze network.)
+- 能更快吗？（缓存搭建、跳过无关初始化、收窄测试范围。）
+- 信号能更尖吗？（断言具体症状，而不是「没崩溃」。）
+- 能更确定吗？（钉住时间、固定随机种子、隔离文件系统、冻住网络。）
 
-A 30-second flaky loop is barely better than no loop; a 2-second deterministic one is tight, a debugging superpower.
+三十秒还时好时坏的环，比没有环好不了多少；两秒且确定的环才紧，才是调试的利器。
 
-### Non-deterministic bugs
+### 不确定的缺陷
 
-The goal is not a clean repro but a **higher reproduction rate**. Loop the trigger 100×, parallelise, add stress, narrow timing windows, inject sleeps. A 50%-flake bug is debuggable; 1% is not, so keep raising the rate until it's debuggable.
+目标不是一份干净的复现，而是**更高的复现率**。把触发循环一百次，并行，加压，收窄时间窗，注入 sleep。百分之五十会闪的缺陷可以调试；百分之一不行。把比率抬到能调试为止。
 
-### When you genuinely cannot build a loop
+### 确实建不出环时
 
-Stop and say so explicitly. List what you tried. Ask the user for: (a) access to whatever environment reproduces it, (b) a redacted captured artifact (HAR file, log dump, core dump, screen recording with timestamps), or (c) permission to add temporary production instrumentation. Do **not** proceed to hypothesise without a loop.
+停下来，明确说出来。列出你试过什么。向用户要：（a）能复现的环境的访问；（b）涂掉密钥的抓取产物（HAR 文件、日志转储、核心转储、带时间戳的录屏）；（c）允许加临时的生产插桩。没有环，就**不要**继续去假设。
 
-### Completion criterion: a tight loop that goes red
+### 完成标准：一个能变红的紧环
 
-Phase 1 is done when the loop is **tight** and **red-capable**: you can name **one command** (a script path, a test invocation, a curl) that you have **already run at least once** (show the invocation and its output, redacted), and that is:
+Phase 1 完成的条件是环**紧**，并且**能够变红**：你能点名**一条命令**（脚本路径、测试调用或 curl），并且你**已经至少跑过一次**（展示调用和涂掉密钥的输出），同时它是：
 
-- [ ] **Red-capable**: it drives the actual bug code path and asserts the **user's exact symptom**, so it can go red on this bug and green once fixed. Not "runs without erroring"; it must be able to _catch this specific bug_.
-- [ ] **Deterministic**: same verdict every run (flaky bugs: a pinned, high reproduction rate, per above).
-- [ ] **Fast**: seconds, not minutes.
-- [ ] **Agent-runnable**: you can run it unattended; a human in the loop only via `scripts/hitl-loop.template.sh`.
+- [ ] **能够变红**：它走过实际的缺陷代码路径，并断言**用户描述的那个症状**，所以能在这个缺陷上变红。本技能不把循环跑绿。不是「跑起来不报错」；它必须能够抓住这个具体缺陷。
+- [ ] **确定**：每次运行判决相同（闪烁的缺陷：按上面钉住一个高复现率）。
+- [ ] **快**：以秒计，不是以分钟计。
+- [ ] **代理能自己跑**：你可以无人值守地跑它；人在环里只通过 `scripts/hitl-loop.template.sh`。
 
-If you catch yourself reading code to build a theory before this command exists, **stop: jumping straight to a hypothesis is the exact failure this skill prevents.** No red-capable command, no Phase 2.
+如果你发现自己在这条命令存在之前就读代码、编理论，**停：直接跳到假设，正是本技能要防止的失败。** 没有能够变红的命令，就没有 Phase 2。
 
-## Phase 2: Reproduce + minimise
+## Phase 2: 复现并缩小
 
-Run the loop. Watch it go red as the bug appears.
+跑这个环。看着它在缺陷出现时变红。
 
-Confirm:
+确认：
 
-- [ ] The loop produces the failure mode the **user** described, not a different failure that happens to be nearby. Wrong bug = wrong fix.
-- [ ] The failure is reproducible across multiple runs (or, for non-deterministic bugs, reproducible at a high enough rate to debug against).
-- [ ] You have captured the exact symptom (error message, wrong output, slow timing)。记下症状是为了后面核对根因能不能解释同一现象；本技能不因此应用修复，也不把循环跑绿。
+- [ ] 环产生的是**用户**描述的失败模式，不是附近碰巧的另一种失败。缺陷认错，后面就修错。
+- [ ] 失败在多次运行里可复现（不确定的缺陷，则复现率高到可以对着它调试）。
+- [ ] 你抓住了确切症状（错误信息、错误输出、慢的计时）。记下症状是为了后面核对根因能不能解释同一现象；本技能不因此应用修复，也不把循环跑绿。
 
-### Minimise
+### 缩小
 
-Once it's red, shrink the repro to the **smallest scenario that still goes red**. Cut inputs, callers, config, data, and steps **one at a time**, re-running the loop after each cut, and keep only what's load-bearing for the failure.
+一旦变红，把复现缩到**仍然变红的最小场景**。输入、调用者、配置、数据和步骤**一次砍一个**，每砍一次就重跑环，只留下对失败承重的部分。
 
-Why bother: a minimal repro shrinks the hypothesis space in Phase 3 (fewer moving parts left to suspect). This skill does not turn that repro into a regression test.
+为什么要这么做：最小复现缩小 Phase 3 的假设空间（剩下可怀疑的活动零件更少）。本技能不把那个复现写成回归测试。
 
-Done when **every remaining element is load-bearing**: removing any one of them makes the loop go green.
+完成的标准是**剩下的每个元素都承重**：拿掉任何一个，环就变绿。
 
-Do not proceed until you have reproduced **and** minimised.
+在你既复现了、又缩小了之前，不要往下走。
 
-## Phase 3: Hypothesise
+## Phase 3: 假设
 
-Generate **3–5 ranked hypotheses** before testing any of them. Single-hypothesis generation anchors on the first plausible idea.
+在检验任何一条之前，先产生 **3 到 5 条排好序的假设**。只产生一条假设，会锚在第一个看起来说得通的想法上。
 
-Each hypothesis must be **falsifiable**: state the prediction it makes.
+每条假设必须**可证伪**：写出它作出的预测。
 
-> Format: "If <X> is the cause, then <changing Y> will make the bug disappear / <changing Z> will make it worse."
+> 格式：「如果原因是 X，那么改变 Y 会让缺陷消失，改变 Z 会让它更糟。」
 
-If you cannot state the prediction, the hypothesis is a vibe: discard or sharpen it.
+说不出预测，这条假设就是感觉：丢掉，或磨尖。
 
-**Show the ranked list to the user before testing.** They often have domain knowledge that re-ranks instantly ("we just deployed a change to #3"), or know hypotheses they've already ruled out. Cheap checkpoint, big time saver. Don't block on it; proceed with your ranking if the user is AFK.
+**检验之前把排序后的清单给用户看。** 他们常常有领域知识，能立刻重排（「我们刚给第 3 条部署了改动」），或知道哪些假设已经排除。便宜的检查点，省很多时间。不要堵在这上面；用户不在时，按你的排序继续。
 
-## Phase 4: Instrument
+## Phase 4: 插桩
 
-Each probe must map to a specific prediction from Phase 3. **Change one variable at a time.**
+每个探针必须对应 Phase 3 的一条具体预测。**一次只改一个变量。**
 
-Tool preference:
+工具偏好：
 
-1. **Debugger / REPL inspection** if the env supports it. One breakpoint beats ten logs.
-2. **Targeted logs** at the boundaries that distinguish hypotheses.
-3. Never "log everything and grep".
+1. 环境支持时，用**调试器或 REPL 检查**。一个断点胜过十条日志。
+2. 在能区分假设的边界上打**有目标的日志**。
+3. 绝不「全部打日志再去搜」。
 
-**Tag every debug log** with a unique prefix, e.g. `[DEBUG-a4f2]`. Cleanup at the end becomes a single grep. Untagged logs survive; tagged logs die.
+**给每条调试日志打唯一前缀**，例如 `[DEBUG-a4f2]`。结束时一次 grep 就能清掉。没打标签的日志会留下来；打了标签的会死掉。
 
-**Perf branch.** For performance regressions, logs are usually wrong. Instead: establish a baseline measurement (timing harness, `performance.now()`, profiler, query plan), then bisect. Measure first. Do not change production code in this skill.
+**性能分支。** 性能回归上，日志通常是错的工具。改为：先建立基线测量（计时支架、`performance.now()`、分析器、查询计划），再二分。先测量。本技能不改生产代码。
 
-## Phase 5: Stop at the root cause
+## Phase 5: 停在根因
 
 本阶段不是实现器。不应用修复，也不写生产代码。
 
-State the root cause, the minimised repro, and the evidence that supports them. Then stop. Do not write a regression test in this phase, and do not change production code to make the loop go green.
+写出根因、最小复现和支持它们的证据，然后停。本阶段不写回归测试，也不改生产代码去把循环跑绿。
 
 根因陈述除了因果链和代码位置，还要能解释全部现象，包括为什么以前不出现、为什么只在某些输入或环境下出现。查过历史就写引入提交的短哈希；没查就写未验证，不凭提交说明下结论。
 
 回归测试和修复只在活动路由把 tdd 写成下一项时由 tdd 做。flow-01 与 flow-14 不把 tdd 写成下一项，所以这两条读完诊断就停。
 
-## Phase 6: Cleanup
+## Phase 6: 清理
 
-The diagnosis is done when the root cause is stated. Leaving this skill does not require the original repro to go green, and it does not require a regression test.
+根因写出来，诊断就完成了。离开本技能不要求原来的复现变绿，也不要求有回归测试。
 
-Required before leaving the diagnosis:
+离开诊断之前必须：
 
-- [ ] The root cause, the minimised repro, and the supporting evidence are stated
-- [ ] All `[DEBUG-...]` instrumentation removed (`grep` the prefix)
-- [ ] Throwaway prototypes deleted (or moved to a clearly-marked debug location)
+- [ ] 根因、最小复现和支持证据已经写明
+- [ ] 所有 `[DEBUG-...]` 插桩已去掉（用前缀做 `grep`）
+- [ ] 一次性原型已删除（或移到标明是调试用的位置）
 
-Do not open a fix commit from this skill.
+不要从本技能打开一个修复提交。

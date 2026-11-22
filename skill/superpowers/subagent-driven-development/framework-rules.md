@@ -1,66 +1,35 @@
-# Delegated Execution Rules in This Framework (local adaptation)
+# 本框架里的委派执行规则（本地改编）
 
-> **Layer note:** [SKILL.md](SKILL.md) is the unmodified upstream method. This
-> file states how that method applies inside this framework. **Where the two
-> disagree, this file wins.**
+> **层说明：** [SKILL.md](SKILL.md) 是上游方法。本文件说明该方法在本框架里怎么用。**两处不一致时，以本文件为准。**
 >
-> The upstream method runs a complete review loop inside the delegated task:
-> a per-task reviewer judges spec compliance and code quality, and the
-> implementer commits its own work. This framework already owns both of
-> those decisions, so the upstream versions of them are replaced here rather
-> than run in parallel.
+> 上游方法在委派任务内部跑完整评审环：每个任务有一名评审看规格符合度和代码质量，实现者还提交自己的工作。这两项决定本框架已经有了，所以这里替换上游版本，不并行再跑一套。
 
-## The review is the framework's, not the skill's
+## 评审用本框架的，不用本技能另起一套
 
-The framework's review contract is [`matt-pocock:code-review`](../../matt-pocock/code-review/SKILL.md):
-two axes, specification compliance sourced from the current ledger change,
-and code quality, plus an integration axis for cross-module work.
+本框架的评审契约是 [`matt-pocock:code-review`](../../matt-pocock/code-review/SKILL.md)：两轴，规格符合度来自当前账本 change，加上代码质量；跨模块工作再加集成轴。
 
-- **Do not dispatch the upstream `task-reviewer-prompt.md`.** It is a second
-  implementation of the same two axes, and two reviewers judging the same
-  diff by two different rules is exactly the competing completion judgement
-  this framework exists to prevent.
-- **Review the delegated task with `matt-pocock:code-review`**, against the
-  change's requirement and scenario IDs. The upstream "spec compliance" axis
-  takes its source from the change, not from an issue tracker, and the
-  upstream method assumes an issue tracker this framework does not have.
-- The upstream fix loop, its five-round cap and its rulings ledger are kept
-  as-is. They are about how a review round converges, not about what a review
-  decides, so they do not compete with the framework's review method.
-- A self-review by the implementer never replaces the review. Both are
-  needed, in that order.
+- **不要派上游的 `task-reviewer-prompt.md`。** 那是同一两轴的第二套实现。两个评审用两套规则看同一份 diff，正是本框架要避免的竞争完成判断。
+- **委派任务的评审用 `matt-pocock:code-review`**，对照该 change 的 Requirement 与 Scenario。上游的「规格符合」轴以来源为这个 change，不来自问题追踪器。上游方法假定有问题追踪器，本框架没有。
+- 上游的修复循环、五轮上限和裁决账本保持原样。它们说的是一轮评审怎么收敛，不是评审决定什么，所以不和本框架的评审方法竞争。
+- 实现者的自审永远不能代替评审。两件都要，顺序是先自审，再评审。
 
-## The implementer does not commit
+## 实现者不提交
 
-The framework's integration contract is: the implementer produces the change
-and the evidence; the user chooses merge, pull request, or keep, and nothing
-is committed, pushed, deployed or published without the authorisation for
-that specific action.
+本框架的集成契约是：实现者交出改动和证据；用户选择合并、拉取请求或保留。没有该动作的当次授权，就不提交、不推送、不部署、不发布。
 
-- **The implementer does not commit.** It reports the files it changed, the
-  tests it ran with their output, and the open findings. The controller
-  decides what to commit, and only after the user has been offered the
-  choices.
-- A delegated task that needs a commit in the middle asks for it explicitly,
-  with the same authorisation the framework asks for anywhere else.
-- The upstream "implements, tests, commits, self-reviews" line is read as
-  "implements, tests, reports, self-reviews".
+- **实现者不提交。** 它报告改了哪些文件、跑了哪些测试和输出、还有哪些未关闭的发现。控制器决定提交什么，而且只在已经把选择交给用户之后。
+- 委派任务中途需要提交时，要明确提出，授权方式和本框架其他地方一样。
+- 上游那句「实现、测试、提交、自审」改读成「实现、测试、报告、自审」。
 
-## The controller keeps its context clean
+## 控制器保持上下文干净
 
-The upstream method's core discipline holds and is worth keeping: the
-controller reads summaries and diff packages, never the full diff of every
-task, and never fixes a finding itself. Fixing findings in the controller
-session both pollutes the context and skips the review.
+上游方法的核心纪律仍然有效，值得保留：控制器读摘要和 diff 包，不读每个任务的完整 diff，也不自己改发现。在控制器会话里改发现，既污染上下文，也跳过评审。
 
-- Pass the reviewer a diff package built from the recorded base, never
-  `HEAD~1`, which silently truncates a multi-commit task.
-- Rulings are recorded in the ledger and surfaced in the final report. A
-  ruling that dies with the workspace was a decision made in secret.
+- 交给评审的 diff 包从记录的基线做出来，不用 `HEAD~1`。`HEAD~1` 会悄悄截断一个多提交的任务。
+- 裁决记在账本里，并出现在最终报告中。裁决跟着工作区一起消失，等于秘密做了决定。
 
-## What stays upstream
+## 仍留在上游的部分
 
-The method's judgement about when delegation is appropriate: tasks that are
-independent, each with a clear brief, a report file, and a review that can
-judge the result. The per-task brief, the report file, the scoped re-review
-and the final whole-branch review are all upstream text and all still apply.
+方法里关于何时适合委派的判断仍然适用：任务彼此独立，各自有清楚的简报、一份报告文件，以及能判断结果的评审。每个任务的简报、报告文件、限定范围的再评审，以及最后的整分支评审，都仍是上游正文，仍然适用。
+
+本技能不把 finishing-a-development-branch 写成下一项。被委派者仍用 tdd。提交、推送、合并仍等用户当次选择。

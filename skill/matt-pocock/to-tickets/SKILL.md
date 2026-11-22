@@ -1,101 +1,101 @@
 ---
 name: to-tickets
-description: Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges. 切片正文只写入当前 change 的 tasks.md；不写 .scratch，不要求安装命令，不发到外部 tracker。
+description: 把计划、规格或当前对话拆成一组示踪弹工单，每条声明自己的阻塞边。切片正文只写入当前 change 的 tasks.md；不写 .scratch，不要求安装命令，不发到外部 tracker。
 ---
 
-# To Tickets
+# 拆成工单
 
-Break a plan, spec, or conversation into a set of **tickets**: tracer-bullet vertical slices, each declaring the tickets that **block** it.
+把计划、规格或对话拆成一组**工单**：示踪弹式的垂直切片，每条声明**阻塞**它的其他工单。
 
 切片正文只写入当前 change 的 tasks.md；不写 .scratch，不要求安装命令，不发到外部 tracker。
 
-## Process
+## 过程
 
-### 1. Gather context
+### 1. 收集上下文
 
-Work from whatever is already in the conversation context. If the user passes a reference (a spec path, an issue number or URL) as an argument, fetch it and read its full body and comments.
+从对话上下文里已经有的东西开始。用户把引用（规格路径、问题编号或 URL）当作参数传进来时，取来并读完正文和评论。
 
-### 2. Explore the codebase (optional)
+### 2. 探索代码库（可选）
 
-If you have not already explored the codebase, do so to understand the current state of the code. Ticket titles and descriptions should use the project's domain glossary vocabulary, and respect ADRs in the area you're touching.
+还没探索过代码库，就去探索，理解代码的当前状态。工单标题和描述用项目的领域词汇，并尊重你正在碰的区域里的 ADR。
 
-Look for opportunities to prefactor the code to make the implementation easier. "Make the change easy, then make the easy change."
+寻找可以预先重构、让实现更容易的机会。「先让改动变容易，再做那个容易的改动。」
 
-### 3. Draft vertical slices
+### 3. 起草垂直切片
 
-Break the work into **tracer bullet** tickets.
+把工作拆成**示踪弹**工单。
 
 <vertical-slice-rules>
 
-- Each slice cuts a narrow but COMPLETE path through every layer (schema, API, UI, tests): vertical, NOT a horizontal slice of one layer
-- A completed slice is demoable or verifiable on its own
-- Each slice is sized to fit in a single fresh context window
-- Any prefactoring should be done first
+- 每条切片切出一条窄而完整的路径，穿过每一层（schema、API、UI、测试）：垂直的，不是只切一层的水平切片
+- 做完的切片可以单独演示或验证
+- 每条切片的大小能放进一个新的上下文窗口
+- 任何预先重构都应先做
 
 </vertical-slice-rules>
 
-Give each ticket its **blocking edges**: the other tickets that must complete before it can start. A ticket with no blockers can start immediately.
+给每条工单它的**阻塞边**：必须先完成、它才能开始的其他工单。没有阻塞者的工单可以立刻开始。
 
-**Wide refactors are the exception to vertical slicing.** A **wide refactor** is one mechanical change (rename a column, retype a shared symbol) whose **blast radius** fans across the whole codebase, so a single edit breaks thousands of call sites at once and no vertical slice can land green. Don't force it into a tracer bullet; sequence it as **expand–contract**. First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by blast radius (per package, per directory), each batch its own ticket blocked by the expand, keeping CI green batch to batch because the old form still exists. Finally contract: delete the old form once no caller remains, in a ticket blocked by every migrate batch. When even the batches can't stay green alone, keep the sequence but let them share an integration branch that all block a final integrate-and-verify ticket; green is promised only there.
+**宽重构是垂直切片的例外。** **宽重构**是一次机械改动（重命名一列、改一个共享符号的类型），**爆炸半径**扇过整个代码库，所以一次编辑会同时弄坏成千上万个调用点，没有任何垂直切片能落地为绿。不要硬塞进示踪弹；按**先扩展后收缩**来排。先扩展：在旧形式旁边加上新形式，什么都不弄坏。再按爆炸半径分批迁移调用点（按包、按目录），每批自己一条工单，阻塞于扩展那条，旧形式还在，所以批与批之间持续集成保持绿色。最后收缩：没有调用者之后删掉旧形式，这条工单阻塞于每一批迁移。连分批也无法单独保持绿色时，保留这个顺序，但让它们共用一条集成分支，全部阻塞最后一条「集成并验证」工单；绿色只承诺在那里。
 
-### 4. Quiz the user
+### 4. 问用户
 
-Present the proposed breakdown as a numbered list. For each ticket, show:
+把提议的分解列成编号清单。每条工单展示：
 
-- **Title**: short descriptive name
-- **Blocked by**: which other tickets (if any) must complete first
-- **What it delivers**: the end-to-end behaviour this ticket makes work
+- **标题**：短的描述性名字
+- **阻塞于**：哪些其他工单（如果有）必须先完成
+- **它交付什么**：这条工单打通的端到端行为
 
-Ask the user:
+问用户：
 
-- Does the granularity feel right? (too coarse / too fine)
-- Are the blocking edges correct: does each ticket only depend on tickets that genuinely gate it?
-- Should any tickets be merged or split further?
+- 粒度感觉对吗？（太粗还是太细）
+- 阻塞边对吗：每条工单是否只依赖真正挡住它的工单？
+- 有没有工单应该合并或再拆？
 
-Iterate until the user approves the breakdown.
+迭代到用户批准这次分解。
 
 ### 5. 写入当前 change
 
 切片正文只写入当前 change 的 tasks.md；不写 .scratch，不要求安装命令，不发到外部 tracker。
 
-Work the **frontier**: any ticket whose blockers are all done. For a purely linear chain that means top to bottom.
+做**前沿**：阻塞者都已完成的任何工单。纯线性的链就是从上到下。
 
 字段形状可以参考，落点只有当前 change 的 tasks.md。
 
 <local-ticket-template>
 
-# <NN>: <Ticket title>
+# <NN>：<工单标题>
 
-**What to build:** the end-to-end behaviour this ticket makes work, from the user's perspective, not a layer-by-layer implementation list.
+**要建成什么：** 这条工单从用户视角打通的端到端行为，不是按层罗列的实现清单。
 
-**Blocked by:** the numbers/titles of the tickets that gate this one, or "None (can start immediately)".
+**阻塞于：** 挡住这条的工单编号或标题，或「无（可以立刻开始）」。
 
-**Status:** ready-for-agent
+**状态：** ready-for-agent
 
-- [ ] Acceptance criterion 1
-- [ ] Acceptance criterion 2
+- [ ] 验收标准 1
+- [ ] 验收标准 2
 
 </local-ticket-template>
 
 <issue-template>
 
-## Parent
+## 父切片
 
-A reference to the parent slice in the current change's tasks.md. Omit this section when there is no parent. 字段形状可以参考，落点只有当前 change 的 tasks.md。
+指向当前 change 的 tasks.md 里的父切片。没有父切片时省掉这一节。字段形状可以参考，落点只有当前 change 的 tasks.md。
 
-## What to build
+## 要建成什么
 
-The end-to-end behaviour this ticket makes work, from the user's perspective, not layer-by-layer implementation.
+这条工单从用户视角打通的端到端行为，不是按层的实现。
 
-## Acceptance criteria
+## 验收标准
 
-- [ ] Criterion 1
-- [ ] Criterion 2
+- [ ] 标准 1
+- [ ] 标准 2
 
-## Blocked by
+## 阻塞于
 
-- A reference to each blocking ticket, or "None (can start immediately)". 字段形状可以参考，落点只有当前 change 的 tasks.md。
+- 指向每条阻塞工单，或「无（可以立刻开始）」。字段形状可以参考，落点只有当前 change 的 tasks.md。
 
 </issue-template>
 
-In either form, avoid specific file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
+两种形式都避免具体文件路径或代码片段：它们很快过时。例外：原型产出的片段比散文更精确地编码了一个决定（状态机、归约器、schema、类型形状）时，内联它，并简短注明来自原型。修剪到决定密集的部分，不是一份能跑的演示，只留重要的片段。

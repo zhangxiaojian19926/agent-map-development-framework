@@ -1,114 +1,116 @@
 ---
 name: codebase-design
-description: Shared vocabulary for designing deep modules. Use when the user wants to design or improve a module's interface, find deepening opportunities, decide where a seam goes, make code more testable or AI-navigable, or when another skill needs the deep-module vocabulary.
+description: 设计深模块的共享词汇。用户要设计或改进模块接口、找加深的机会、决定 seam 放哪、让代码更好测或更好被代理导航，或其他技能需要深模块词汇时使用。
 ---
 
-# Codebase Design
+# 代码库设计
 
-Design **deep modules**: a lot of behaviour behind a small interface, placed at a clean seam, testable through that interface. Use this language and these principles wherever code is being designed or restructured. The aim is leverage for callers, locality for maintainers, and testability for everyone.
+设计**深模块**：大量行为藏在一个小接口后面，放在干净的 seam 上，通过那个接口来测。凡是在设计或重组代码，就用这套语言和原则。目标是给调用者杠杆，给维护者局部性，给所有人可测试性。
 
-## Glossary
+本技能是参考。它不开始实现。要改接口或行为时，下一项由活动 flow 宣布。
 
-Use these terms exactly: don't substitute "component," "service," "API," or "boundary." Consistent language is the whole point.
+## 词汇
 
-**Module**: anything with an interface and an implementation. Deliberately scale-agnostic: a function, class, package, or tier-spanning slice. _Avoid_: unit, component, service.
+这些词按原文使用，不要换成「组件」「服务」「API」或「边界」。语言一致就是全部目的。
 
-**Interface**: everything a caller must know to use the module correctly: the type signature, but also invariants, ordering constraints, error modes, required configuration, and performance characteristics. _Avoid_: API, signature (too narrow, they refer only to the type-level surface).
+**Module**：有接口和实现的任何东西。故意与规模无关：一个函数、类、包，或跨层的切片。_Avoid_：单元、组件、服务。
 
-**Implementation**: what's inside a module, its body of code. Distinct from **Adapter**: a thing can be a small adapter with a large implementation (a Postgres repo) or a large adapter with a small implementation (an in-memory fake). Reach for "adapter" when the seam is the topic; "implementation" otherwise.
+**Interface**：调用者为了正确使用模块必须知道的一切：类型签名，还有不变量、顺序约束、错误模式、必需的配置和性能特征。_Avoid_：API、签名（太窄，它们只指类型层的表面）。
 
-**Depth**: leverage at the interface. The amount of behaviour a caller (or test) can exercise per unit of interface they have to learn. A module is **deep** when a large amount of behaviour sits behind a small interface, **shallow** when the interface is nearly as complex as the implementation.
+**Implementation**：模块里面的东西，它的代码体。与 **Adapter** 不同：一个东西可以是小适配器加大实现（一个 Postgres 仓库），或大适配器加小实现（一个内存假件）。话题是 seam 时用适配器，否则用实现。
 
-**Seam** _(Michael Feathers)_: a place where you can alter behaviour without editing in that place; the *location* at which a module's interface lives. Where to put the seam is its own design decision, distinct from what goes behind it. _Avoid_: boundary (overloaded with DDD's bounded context).
+**Depth**：接口上的杠杆。调用者（或测试）每学一个单位的接口，能行使多少行为。大量行为坐在小接口后面时，模块是**深的**。接口几乎和实现一样复杂时，是**浅的**。
 
-**Adapter**: a concrete thing that satisfies an interface at a seam. Describes *role* (what slot it fills), not substance (what's inside).
+**Seam**（Michael Feathers）：你可以不在那个地方编辑就改变行为的地方；模块接口所在的位置。seam 放哪是它自己的设计决定，不同于后面放什么。_Avoid_：边界（和领域驱动设计的限界上下文撞车）。
 
-**Leverage**: what callers get from depth. More capability per unit of interface they learn. One implementation pays back across N call sites and M tests.
+**Adapter**：在 seam 上满足一个接口的具体东西。描述角色（它填哪个槽），不描述实质（里面是什么）。
 
-**Locality**: what maintainers get from depth. Change, bugs, knowledge, and verification concentrate in one place rather than spreading across callers. Fix once, fixed everywhere.
+**Leverage**：调用者从深度得到的东西。每学一个单位的接口，得到更多能力。一份实现在 N 个调用点和 M 条测试上回本。
 
-## Deep vs shallow
+**Locality**：维护者从深度得到的东西。改动、缺陷、知识和验证集中在一处，而不是散到调用者。修一次，到处都修好。
 
-**Deep module** = small interface + lots of implementation:
+## 深与浅
+
+**深模块**等于小接口加上大量实现：
 
 ```
 ┌─────────────────────┐
-│   Small Interface   │  ← Few methods, simple params
+│      小接口         │  ← 方法少，参数简单
 ├─────────────────────┤
 │                     │
-│  Deep Implementation│  ← Complex logic hidden
+│      深实现         │  ← 复杂逻辑藏起来
 │                     │
 └─────────────────────┘
 ```
 
-**Shallow module** = large interface + little implementation (avoid):
+**浅模块**等于大接口加上很少实现（避开）：
 
 ```
 ┌─────────────────────────────────┐
-│       Large Interface           │  ← Many methods, complex params
+│            大接口               │  ← 方法多，参数复杂
 ├─────────────────────────────────┤
-│  Thin Implementation            │  ← Just passes through
+│            薄实现               │  ← 只是透传
 └─────────────────────────────────┘
 ```
 
-When designing an interface, ask:
+设计接口时问：
 
-- Can I reduce the number of methods?
-- Can I simplify the parameters?
-- Can I hide more complexity inside?
+- 我能减少方法数量吗？
+- 我能简化参数吗？
+- 我能把更多复杂度藏进去吗？
 
-## Principles
+## 原则
 
-- **Depth is a property of the interface, not the implementation.** A deep module can be internally composed of small, mockable, swappable parts; they just aren't part of the interface. A module can have **internal seams** (private to its implementation, used by its own tests) as well as the **external seam** at its interface.
-- **The deletion test.** Imagine deleting the module. If complexity vanishes, it was a pass-through. If complexity reappears across N callers, it was earning its keep.
-- **The interface is the test surface.** Callers and tests cross the same seam. If you want to test *past* the interface, the module is probably the wrong shape.
-- **One adapter means a hypothetical seam. Two adapters means a real one.** Don't introduce a seam unless something actually varies across it.
+- **深度是接口的性质，不是实现的性质。** 深模块内部可以由小的、可 mock 的、可替换的部分组成；它们只是不属于接口。模块可以有**内部 seam**（私有于实现，供它自己的测试用），也可以有接口上的**外部 seam**。
+- **删除检验。** 想象删掉这个模块。复杂度消失了，它就是透传。复杂度在 N 个调用者那里重新出现，它就在挣自己的位置。这是思想实验，不是去删测试。删除、skip 或放宽不能当成通过。
+- **接口就是测试面。** 调用者和测试穿过同一个 seam。你想测到接口的另一边，模块的形状大概就错了。
+- **一个适配器意味着假设的 seam。两个适配器意味着真的。** 除非真有东西跨过它变化，否则不要引入 seam。
 
-## Designing for testability
+## 为可测试性设计
 
-Good interfaces make testing natural:
+好接口让测试自然：
 
-1. **Accept dependencies, don't create them.**
+1. **接受依赖，不要创建它们。**
 
    ```typescript
-   // Testable
+   // 好测
    function processOrder(order, paymentGateway) {}
 
-   // Hard to test
+   // 难测
    function processOrder(order) {
      const gateway = new StripeGateway();
    }
    ```
 
-2. **Return results, don't produce side effects.**
+2. **返回结果，不要产生副作用。**
 
    ```typescript
-   // Testable
+   // 好测
    function calculateDiscount(cart): Discount {}
 
-   // Hard to test
+   // 难测
    function applyDiscount(cart): void {
      cart.total -= discount;
    }
    ```
 
-3. **Small surface area.** Fewer methods = fewer tests needed. Fewer params = simpler test setup.
+3. **表面小。** 方法更少，需要的测试更少。参数更少，测试搭建更简单。
 
-## Relationships
+## 关系
 
-- A **Module** has exactly one **Interface** (the surface it presents to callers and tests).
-- **Depth** is a property of a **Module**, measured against its **Interface**.
-- A **Seam** is where a **Module**'s **Interface** lives.
-- An **Adapter** sits at a **Seam** and satisfies the **Interface**.
-- **Depth** produces **Leverage** for callers and **Locality** for maintainers.
+- 一个 **Module** 正好有一个 **Interface**（它呈现给调用者和测试的表面）。
+- **Depth** 是 **Module** 的性质，对照它的 **Interface** 来量。
+- **Seam** 是 **Module** 的 **Interface** 所在的地方。
+- **Adapter** 坐在 **Seam** 上，满足 **Interface**。
+- **Depth** 给调用者 **Leverage**，给维护者 **Locality**。
 
-## Rejected framings
+## 被拒绝的说法
 
-- **Depth as ratio of implementation-lines to interface-lines** (Ousterhout): rewards padding the implementation. We use depth-as-leverage instead.
-- **"Interface" as the TypeScript `interface` keyword or a class's public methods**: too narrow: interface here includes every fact a caller must know.
-- **"Boundary"**: overloaded with DDD's bounded context. Say **seam** or **interface**.
+- **深度等于实现行数除以接口行数**（Ousterhout）：奖励把实现垫厚。我们用深度即杠杆。
+- **「Interface」等于 TypeScript 的 `interface` 关键字或类的公开方法**：太窄。这里的接口包括调用者必须知道的每一个事实。
+- **「边界」**：和领域驱动设计的限界上下文撞车。说 **seam** 或 **interface**。
 
-## Going deeper
+## 再往下
 
-- **Deepening a cluster given its dependencies**, see [DEEPENING.md](DEEPENING.md): dependency categories, seam discipline, and replace-don't-layer testing.
-- **Exploring alternative interfaces**, see [DESIGN-IT-TWICE.md](DESIGN-IT-TWICE.md): spin up parallel sub-agents to design the interface several radically different ways, then compare on depth, locality, and seam placement.
+- **在给定依赖的情况下加深一簇**，见 [DEEPENING.md](DEEPENING.md)：依赖类别、seam 纪律，以及替换而不是叠层的测试。
+- **探索替代接口**，见 [DESIGN-IT-TWICE.md](DESIGN-IT-TWICE.md)：并行子代理把接口设计成几种根本不同的样子，再按深度、局部性和 seam 位置比较。那些子代理只出设计，不改生产代码。

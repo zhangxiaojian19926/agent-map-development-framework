@@ -1,24 +1,14 @@
-# Plan Format and Task Rules (local adaptation)
+# 计划格式与任务规则（本地改编）
 
-> **Source of the material:** adapted from `obra/superpowers`
-> `writing-plans` (MIT, copyright Jesse Vincent), pinned at
-> `5bf4e78011075bcfc0dc295f0724994cd123ee71`. The upstream skill was retired
-> when this group was introduced; see `THIRD_PARTY_NOTICES.md` for the
-> distribution-level attribution.
+> **材料来源：** 改编自 `obra/superpowers` 的 `writing-plans`（MIT，版权 Jesse Vincent），钉在 `5bf4e78011075bcfc0dc295f0724994cd123ee71`。引入这一组时上游技能已停用；分发级署名见 `THIRD_PARTY_NOTICES.md`。
 >
-> **Local additions by this framework:** the requirement that slices and their
-> blocking edges live in the change's `tasks.md`, the required per-step
-> fields, and the cross-module fields the public collaboration rules expect.
+> **本框架的本地增补：** 切片和阻塞边必须落在该 change 的 `tasks.md`，每步必填字段，以及公共协作规则要求的跨模块字段。
 
-The craft layer — how to cut the work into tracer-bullet slices and how to
-declare what blocks what — is in [SKILL.md](SKILL.md). This file is the layer
-that fixes where the slices live and what each one must carry.
+手艺层（怎么切成示踪弹切片、怎么声明谁阻塞谁）在 [SKILL.md](SKILL.md)。本文件固定切片落在哪里、每条必须带什么。
 
-## Where the slices live (framework addition)
+## 切片落在哪里（框架增补）
 
-**The slices are the change's tasks.** Write them into the current change's
-`tasks.md` and declare their blocking edges there. There is exactly
-one task-state source, and it is the one the change is tracked by.
+**切片就是这个 change 的任务。** 写进当前 change 的 `tasks.md`，阻塞边也写在那里。任务状态只有一个来源，就是这个 change 用来跟踪的那份。
 
 ```
 ledger/changes/<change>/tasks.md
@@ -31,148 +21,118 @@ ledger/changes/<change>/tasks.md
         阻塞于：1.1
 ```
 
-The detailed implementation plan — files, interfaces, code, test commands —
-is a separate companion document. Store it where the project's plan
-convention says and reference it from the change. It carries the detail the
-tasks do not; it never carries a second copy of the task state.
+详细实现计划（文件、接口、代码、测试命令）是另一份配套文档。按项目的计划约定存放，并从 change 引用它。它带任务里没有的细节；它绝不带第二份任务状态。
 
-## Required fields per slice
+## 每条切片的必填字段
 
-Each task entry must carry:
+每条任务必须带：
 
-| Field | Meaning |
+| 字段 | 含义 |
 |---|---|
-| **What it builds** | The end-to-end behaviour this slice makes work, from the user's perspective — not a layer-by-layer implementation list |
-| **Blocked by** | Which other slices must complete first; `None` means it can start immediately |
-| **Covers** | The Requirement and Scenario identifiers this slice implements |
-| **Acceptance** | The observable conditions that mean it is done |
-| **Module and files** | Target module and the files it creates or modifies |
-| **Interfaces** | What it consumes from earlier slices and what later slices rely on |
-| **Test** | The minimal test and its expected result |
+| **它建成什么** | 这条切片从用户视角打通的端到端行为，不是按层罗列的实现清单 |
+| **阻塞于** | 哪些其他切片必须先完成；`None` 表示可以立刻开始 |
+| **覆盖** | 这条切片实现的 Requirement 与 Scenario 标识 |
+| **验收** | 怎样的可观察条件算做完 |
+| **模块与文件** | 目标模块，以及它创建或修改的文件 |
+| **接口** | 它消费前面切片的什么，后面切片依赖它的什么 |
+| **测试** | 最小测试和预期结果 |
 
-A slice's implementer may only read their own slice. The **Interfaces**
-block is how they learn the names and types the neighbouring slices use, and
-the **Blocked by** line is how they know what must exist first.
+切片的实现者只读自己那一条。**接口**块告诉他们相邻切片用的名字和类型，**阻塞于**告诉他们什么必须先存在。
 
-## Task right-sizing
+## 任务大小
 
-A slice is the smallest unit that carries its own test cycle and is worth a
-reviewer's gate. When drawing slice boundaries:
+切片是带着自己的测试循环、值得评审设门的最小单位。划边界时：
 
-- Fold setup, configuration, scaffolding and documentation into the slice
-  whose deliverable needs them.
-- Split only where a reviewer could meaningfully reject one slice while
-  approving its neighbour.
-- Each slice ends with an independently verifiable deliverable.
+- 把搭建、配置、脚手架和文档折进需要它们的那条切片。
+- 只在评审可以有意义地拒绝一条、同时批准邻居时才拆开。
+- 每条切片结束时有一份可以独立验证的交付物。
 
-## Bite-sized steps inside a slice
+## 切片内部的小步
 
-A slice is vertical, but its steps are small:
+切片是垂直的，步子要小：
 
-- Write the failing test
-- Run the test to verify it fails
-- Write the minimal implementation
-- Run the test to verify it passes
-- Commit
+- 写失败测试
+- 跑测试，确认它失败
+- 写最小实现
+- 跑测试，确认它通过
 
-Each step is one action. A step that says "implement the parser" is not a
-step; a step that shows the code is.
+每步只做一个动作。写「实现解析器」不是一步；写出代码的那步才是。提交不写进这些小步。勾选仍等该切片 TASK_VERIFIED。
 
-## File structure before slices
+## 切片之前先写文件结构
 
-Before defining slices, map out which files will be created or modified and
-what each one is responsible for. This is where decomposition decisions get
-locked in.
+定义切片之前，先标出要创建或修改哪些文件，以及每个文件负责什么。分解决定在这里锁住。
 
-- Design units with clear boundaries and well-defined interfaces; each file
-  has one clear responsibility.
-- Files that change together live together. Split by responsibility, not by
-  technical layer.
-- In existing codebases, follow established patterns. Do not restructure
-  large files unilaterally, but if a file you must edit has grown unwieldy,
-  splitting it inside the plan is reasonable.
+- 设计边界清楚、接口明确的单元；每个文件只有一个清楚的职责。
+- 一起变的文件放在一起。按职责拆，不按技术层拆。
+- 在已有代码库里跟随既有模式。不要单方面重组大文件；但你必须改的文件已经臃肿时，在计划里拆开是合理的。
 
-## Scope check
+## 范围核对
 
-If the spec covers multiple independent subsystems, it should have been
-broken into sub-projects during design. If it was not, say so and propose
-one plan per subsystem — each producing working, testable software on its
-own.
+规格覆盖多个独立子系统时，本应在设计阶段拆成子项目。没拆就说出来，并提议每个子系统一份计划，每份自己产出可工作、可测试的软件。
 
-## Cross-module fields
+## 跨模块字段
 
-The public collaboration rules require these for work that crosses module
-boundaries. Put them on the slice that owns the crossing:
+公共协作规则要求跨模块工作带上这些。放在拥有这次跨越的那条切片上：
 
-| Field | Requirement |
+| 字段 | 要求 |
 |---|---|
-| **Dependency order** | Which slices must finish before this one starts |
-| **Interface responsibility** | Which module owns the contract and which consumes it |
-| **Parallel boundary** | Which slices can run at the same time and which share a file |
-| **Integration acceptance** | The Scenario that proves the modules work together |
-| **Recovery** | What happens if the integration fails part way |
+| **依赖顺序** | 哪些切片必须在这条开始前完成 |
+| **接口责任** | 哪个模块拥有契约，哪个消费它 |
+| **并行边界** | 哪些切片可以同时跑，哪些共用一个文件 |
+| **集成验收** | 证明模块能一起工作的那个 Scenario |
+| **恢复** | 集成中途失败时怎么办 |
 
-One file has one writing owner. A slice that touches another's files states
-the dependency instead.
+一个文件只有一个写作者。切片碰到别人的文件时，写明依赖，而不是自己去写。
 
-## Plan document header
+## 计划文档头
 
-The companion plan document starts with:
+配套计划文档这样开头：
 
 ```markdown
-# [Feature Name] Implementation Plan
+# [功能名] 实现计划
 
-**Goal:** [One sentence describing what this builds]
+**目标：** [一句话，这个东西建成什么]
 
-**Architecture:** [2-3 sentences about approach]
+**架构：** [两三句，用什么做法]
 
-**Tech Stack:** [Key technologies/libraries]
+**技术栈：** [关键技术或库]
 
-**Spec:** [path to the change this plan implements]
+**规格：** [本计划所实现的 change 路径]
 
-**Slices:** [path to the change's tasks.md, where the slices and their
-blocking edges live]
+**切片：** [该 change 的 tasks.md 路径，切片和阻塞边落在那里]
 
-## Global Constraints
+## 全局约束
 
-[The change's project-wide requirements — version floors, dependency limits,
-naming rules, platform requirements — one line each, with exact values
-copied verbatim. Every slice's requirements implicitly include this section.]
+[该 change 的项目级要求：版本下限、依赖限制、命名规则、平台要求。每条一行，精确值原样抄上。每条切片的要求都隐含这一节。]
 ```
 
-## No placeholders
+## 不要占位
 
-Every step must contain the actual content an implementer needs. These are
-plan failures — never write them:
+每一步都要有实现者需要的实际内容。下面这些是计划失败，永远不要写：
 
-- "TBD", "TODO", "implement later", "fill in details"
-- "Add appropriate error handling" / "add validation" / "handle edge cases"
-- "Write tests for the above" (without the actual test code)
-- "Similar to slice N" — repeat it; the implementer may read slices out of order
-- Steps that describe what to do without showing how
-- References to types, functions or methods no slice defines
+- 「待定」「TODO」「以后再实现」「补细节」
+- 「加上合适的错误处理」「加上校验」「处理边界」
+- 「为上面写测试」（却没有实际测试代码）
+- 「和切片 N 类似」：重复写出来；实现者可能不按顺序读切片
+- 只说做什么、不展示怎么做的步骤
+- 引用没有任何切片定义的类型、函数或方法
 
-## Self-review
+## 自审
 
-After writing the plan, look at it with fresh eyes:
+写完计划，用新的眼光再看一遍：
 
-1. **Spec coverage** — skim each requirement and scenario in the change. Can
-   you point to a slice that implements it? List the gaps.
-2. **Placeholder scan** — search for the red flags above. Fix them.
-3. **Type consistency** — do the names and signatures used by later slices
-   match the ones earlier slices define? A `clearLayers()` in one slice and
-   `clearFullLayers()` in another is a bug.
-4. **Blocking-edge check** — does every edge point at a slice that actually
-   gates it, and is every slice with no blocker actually startable?
+1. **规格覆盖**：扫过该 change 里的每条 Requirement 和 Scenario。你能指出实现它的切片吗？列出缺口。
+2. **占位扫描**：搜上面的红旗。改掉。
+3. **类型一致**：后面切片用的名字和签名，是否和前面切片定义的一致？一条切片里是 `clearLayers()`，另一条是 `clearFullLayers()`，这就是缺陷。
+4. **阻塞边核对**：每条边是否指向真正挡住它的切片？没有阻塞者的切片是否真的可以开始？
 
-Fix issues inline; no need to re-review. If a requirement has no slice, add
-the slice.
+问题就地改，不必再审一轮。某条 Requirement 没有切片，就补上切片。
 
-## Execution handoff
+## 执行交接
 
 不再提供子代理执行或当轮执行的选择，也不在这里把 `- [ ]` 改成 `- [x]`。勾选仍等该切片 TASK_VERIFIED。下一项由活动 flow 宣布。
 
-## Further reading in this group
+## 本组进一步阅读
 
-- [SKILL.md](SKILL.md) — tracer-bullet slices, blocking edges, expand-contract, the breakdown review
-- [plan-document-reviewer-prompt.md](plan-document-reviewer-prompt.md) — template for an independent plan review
+- [SKILL.md](SKILL.md)：示踪弹切片、阻塞边、先扩展后收缩、分解评审
+- [plan-document-reviewer-prompt.md](plan-document-reviewer-prompt.md)：独立计划评审的模板

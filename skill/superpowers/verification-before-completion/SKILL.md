@@ -1,124 +1,131 @@
 ---
 name: verification-before-completion
-description: Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any success claims; evidence before assertions always
+description: 在声称工作已完成、已修复或已通过之前使用，也在提交或创建拉取请求之前使用。要求先跑验证命令并确认输出，再做任何成功声称；证据永远在断言之前。
 ---
 
-# Verification Before Completion
+# 完成前验证
 
-## Overview
+## 概述
 
-**Core principle:** Evidence before claims, always.
+**核心原则：** 先有证据，再有声称。永远如此。
 
-**Violating the letter of this rule is violating the spirit of this rule.**
+**违反这条规则的字面，就是违反它的精神。**
 
-## The Iron Law
-
-```
-NO COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE
-```
-
-If you haven't run the verification command in this message, you cannot claim it passes.
-
-## The Gate Function
+## 铁律
 
 ```
-BEFORE claiming any status or expressing satisfaction:
-
-1. IDENTIFY: What command proves this claim?
-2. RUN: Execute the FULL command (fresh, complete)
-3. READ: Full output, check exit code, count failures
-4. VERIFY: Does output confirm the claim?
-   - If NO: State actual status with evidence
-   - If YES: State claim WITH evidence
-5. ONLY THEN: Make the claim
-
-Skip any step = lying, not verifying
+没有新鲜的验证证据，就不声称完成
 ```
 
-## Common Failures
+这条消息里没跑过验证命令，就不能声称它通过。
 
-| Claim | Requires | Not Sufficient |
+## 门函数
+
+```
+在声称任何状态或表示满意之前：
+
+1. 确定：哪条命令证明这个声称？
+2. 运行：执行完整命令（新鲜的、完整的）
+3. 阅读：完整输出，看退出码，数失败
+4. 核对：输出是否确认这个声称？
+   - 否：用证据写出实际状态
+   - 是：带着证据写出声称
+5. 只有这时：才作出声称
+
+跳过任何一步，就是在撒谎，不是在验证
+```
+
+## 常见失败
+
+| 声称 | 需要 | 不够 |
 |-------|----------|----------------|
-| Tests pass | Test command output: 0 failures | Previous run, "should pass" |
-| Linter clean | Linter output: 0 errors | Partial check, extrapolation |
-| Build succeeds | Build command: exit 0 | Linter passing, logs look good |
-| Bug fixed | Test original symptom: passes | Code changed, assumed fixed |
-| Regression test works | Red-green cycle verified | Test passes once |
-| Agent completed | VCS diff shows changes | Agent reports "success" |
-| Requirements met | Line-by-line checklist | Tests passing |
+| 测试通过 | 测试命令输出：零失败 | 上一次运行、「应该能过」 |
+| 检查器干净 | 检查器输出：零错误 | 部分检查、外推 |
+| 构建成功 | 构建命令：退出码 0 | 检查器通过、日志看起来不错 |
+| 缺陷修好了 | 测原来的症状：通过 | 代码改了、假定修好了 |
+| 回归测试有效 | 红绿循环已核对 | 测试过了一次 |
+| 代理完成了 | 版本控制 diff 显示出改动 | 代理报告「成功」 |
+| 需求满足了 | 逐行核对清单 | 测试通过了 |
 
-## Red Flags - STOP
+## 红旗：停
 
-- Using "should", "probably", "seems to"
-- Expressing satisfaction before verification ("Great!", "Perfect!", "Done!", etc.)
-- About to commit/push/PR without verification
-- Trusting agent success reports
-- Relying on partial verification
-- Thinking "just this once"
-- Tired and wanting work over
-- **ANY wording implying success without having run verification**
+- 使用「应该」「大概」「看起来」
+- 验证之前表示满意（「太好了」「完美」「做完了」等）
+- 就要提交、推送或开拉取请求，却还没验证
+- 相信代理的成功报告
+- 依赖部分验证
+- 想着「就这一次」
+- 累了，想把工作结束掉
+- **任何措辞在没跑验证的情况下暗示成功**
 
 ## 不能当成通过
 
 测试被删除、skip 或放宽不能当成通过。对方说基线本来就失败时，在主干上跑同一条命令，不要为了证明无关而 stash 或 reset 当前改动。主干对照不能用来声称全量验证已过。
 
-## Rationalization Prevention
+## 防止借口
 
-| Excuse | Reality |
+| 借口 | 事实 |
 |--------|---------|
-| "Should work now" | RUN the verification |
-| "I'm confident" | Confidence ≠ evidence |
-| "Just this once" | No exceptions |
-| "Linter passed" | Linter ≠ compiler |
-| "Agent said success" | Verify independently |
-| "I'm tired" | Exhaustion ≠ excuse |
-| "Partial check is enough" | Partial proves nothing |
-| "Different words so rule doesn't apply" | Spirit over letter |
+| 「现在应该能工作了」 | 去跑验证 |
+| 「我有信心」 | 信心不是证据 |
+| 「就这一次」 | 没有例外 |
+| 「检查器过了」 | 检查器不是编译器 |
+| 「代理说成功了」 | 独立核对 |
+| 「我累了」 | 疲惫不是借口 |
+| 「部分检查就够了」 | 部分什么也证明不了 |
+| 「换了说法，规则就不适用」 | 精神高于字面 |
 
-## Key Patterns
+## 关键模式
 
-**Tests:**
-```
-✅ [Run test command] [See: 34/34 pass] "All tests pass"
-❌ "Should pass now" / "Looks correct"
-```
+**测试：**
 
-**Regression tests (TDD Red-Green):**
 ```
-✅ Write → Run (pass) → Revert fix → Run (MUST FAIL) → Restore → Run (pass)
-❌ "I've written a regression test" (without red-green verification)
+✅ [跑测试命令] [看到：34/34 通过] 「这次命令通过了」
+❌ 「现在应该能过」 / 「看起来正确」
 ```
 
-**Build:**
+**回归测试（TDD 的红与绿）：**
+
 ```
-✅ [Run build] [See: exit 0] "Build passes"
-❌ "Linter passed" (linter doesn't check compilation)
+✅ 写 → 跑（通过）→ 撤掉修复 → 跑（必须失败）→ 恢复 → 跑（通过）
+❌ 「我写了回归测试」（没有红绿核对）
 ```
 
-**Requirements:**
-```
-✅ Re-read plan → Create checklist → Verify each → Report gaps or completion
-❌ "Tests pass, phase complete"
-```
+**构建：**
 
-**Agent delegation:**
 ```
-✅ Agent reports success → Check VCS diff → Verify changes → Report actual state
-❌ Trust agent report
+✅ [跑构建] [看到：退出码 0] 「构建通过」
+❌ 「检查器过了」（检查器不检查编译）
 ```
 
-## When To Apply
+**需求：**
 
-**ALWAYS before:**
-- ANY variation of success/completion claims
-- ANY expression of satisfaction
-- ANY positive statement about work state
-- Committing, PR creation, task completion
-- Moving to next task
-- Delegating to agents
+```
+✅ 重读计划 → 做核对清单 → 逐条核对 → 报告缺口或完成
+❌ 「测试过了，这一阶段完成」
+```
 
-**Rule applies to:**
-- Exact phrases
-- Paraphrases and synonyms
-- Implications of success
-- ANY communication suggesting completion/correctness
+**代理委派：**
+
+```
+✅ 代理报告成功 → 看版本控制 diff → 核对改动 → 报告实际状态
+❌ 相信代理的报告
+```
+
+## 何时适用
+
+**在这些之前始终适用：**
+
+- 任何变体的成功或完成声称
+- 任何满意的表达
+- 任何关于工作状态的正面陈述
+- 提交、创建拉取请求、任务完成
+- 转到下一个任务
+- 委派给代理
+
+**规则适用于：**
+
+- 原句
+- 改写和同义词
+- 成功的暗示
+- 任何暗示完成或正确的沟通

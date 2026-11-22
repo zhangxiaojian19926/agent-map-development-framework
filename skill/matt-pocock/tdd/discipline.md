@@ -1,158 +1,137 @@
-# TDD Discipline (local adaptation)
+# TDD 纪律（本地改编）
 
-> **Source of the compliance material:** adapted from `obra/superpowers`
-> `test-driven-development` (MIT, copyright Jesse Vincent), pinned at
-> `5bf4e78011075bcfc0dc295f0724994cd123ee71`. The upstream skill was retired
-> when this group was introduced; see `THIRD_PARTY_NOTICES.md` for the
-> distribution-level attribution.
+> **合规材料来源：** 改编自 `obra/superpowers` 的 `test-driven-development`（MIT，版权 Jesse Vincent），钉在 `5bf4e78011075bcfc0dc295f0724994cd123ee71`。引入这一组时上游技能已停用；分发级署名见 `THIRD_PARTY_NOTICES.md`。
 >
-> **Local additions by this framework:** the seam confirmation rule, the
-> refactor attribution rule, and the seam-bound checks in the completion table.
+> **本框架的本地增补：** seam 确认规则、重构归属规则，以及完成表里绑在 seam 上的检查。
 >
-> The craft layer — where to test, what makes a test good, how to advance —
-> lives in [SKILL.md](SKILL.md). This file is the layer that holds you to it.
+> 手艺层（测哪里、什么算好测试、怎么推进）在 [SKILL.md](SKILL.md)。本文件是逼你照做的那一层。
 
-## The Iron Law
-
-```
-NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST
-```
-
-Write code before the test? Delete it. Start over.
-
-**No exceptions:**
-- Don't keep it as "reference"
-- Don't "adapt" it while writing tests
-- Don't look at it
-- Delete means delete
-
-Implement fresh from tests. Period.
-
-## Seam confirmation (framework addition)
-
-Before writing any test, name the seam you are testing at and confirm it:
+## 铁律
 
 ```
-Which public interface does this test cross?
-What does this seam catch, and what does it miss?
-Does the seam match the module's interface contract?
+没有一条先失败的测试，就不写生产代码
 ```
 
-**No test is written at an unconfirmed seam.** A seam that contradicts the
-module's published interface is a design problem, not a testing problem: stop
-and route it back to design rather than quietly testing around the boundary.
+先写了代码再补测试？删掉代码，从头来。
 
-The seam comes from the module's interface contract (see the public
-collaboration rules), not from wherever the code happens to be reachable
-from. Test the interface; do not reach inside to find a convenient entry
-point.
+**没有例外：**
 
-## The loop
+- 不要留着当「参考」
+- 不要边写测试边「改编」它
+- 不要再看它
+- 删除就是删除
+
+从测试重新实现。到此为止。
+
+## Seam 确认（框架增补）
+
+写任何测试之前，点名你要测的 seam，并确认它：
 
 ```
-RED      write one failing test at a confirmed seam
-VERIFY  watch it fail, and confirm it failed for the right reason
-GREEN   the smallest implementation that passes it
-REPEAT  one slice at a time
+这条测试穿过哪个公开接口？
+这条 seam 抓住什么，漏掉什么？
+这条 seam 是否符合该模块的接口契约？
 ```
 
-**Red before green.** Write the failing test first, then only enough code
-to pass it. Do not anticipate future tests or add speculative features.
+**未确认的 seam 上不写测试。** seam 和模块已公布的接口矛盾，是设计问题，不是测试问题：停下来送回设计，不要悄悄绕过边界去测。
 
-**One slice at a time.** One seam, one test, one minimal implementation per
-cycle. Writing all the tests first and then all the implementation tests
-imagined behavior, not real behavior.
+seam 来自模块的接口契约（见公共协作规则），不来自代码碰巧能从哪里碰到。测接口；不要钻进去找一个方便的入口。
 
-**Verify red.** A test that passes immediately is testing existing behavior;
-fix the test. A test that errors has a broken setup; fix the error and re-run
-until it fails correctly.
+## 循环
 
-**Verify green.** 这一轮变绿只看刚写的那条测试，以及这轮结束后的关联局部快测；全量、端到端和打包留到 verification-before-completion。
-If the test fails, fix the code, not the test.
+```
+RED      在已确认的 seam 写一条失败测试
+VERIFY   看着它失败，并确认失败原因正确
+GREEN    写出能通过它的最小实现
+REPEAT   一次只做一条切片
+```
+
+**先红后绿。** 先写失败测试，再只写刚好能通过的代码。不要提前写未来的测试，也不要加推测出来的功能。
+
+**一次一条切片。** 每个循环一个 seam、一条测试、一份最小实现。先写完全部测试再写完全部实现，测的是想象中的行为，不是真实行为。
+
+**核对红。** 测试立刻通过，说明它在测已有行为；改测试。测试报错，说明搭建坏了；修好错误再跑，直到它因正确原因失败。
+
+**核对绿。** 这一轮变绿只看刚写的那条测试，以及这轮结束后的关联局部快测；全量、端到端和打包留到 verification-before-completion。
+测试失败就改代码，不改测试。
 
 这些动作不算修复：说不清坏值从哪来，就在报错处加空值判断、try/catch、重试、sleep 或加大超时；只对报告的那一个输入写特判；放宽、跳过或删除失败测试；一次改好几处却说不清是哪一处起作用。兜底如果还要，单独写明，不把它当成根因修复。入口校验如果就是坏数据第一次产生的地方，空值判断仍然算修复。
 
-## Where refactoring belongs (framework addition)
+## 重构放在哪里（框架增补）
 
-The implementation stage has a cleanup step, and its scope is deliberately
-narrow:
+实现阶段有一个整理步，范围故意收窄：
 
-- **In scope here:** duplication inside the current task, unclear names, and
-  helpers worth extracting. Keep the tests green. Do not change the public
-  interface while doing it.
-- **Out of scope here:** design-level restructuring — moving a seam, changing
-  a module's responsibilities, or reshaping an interface. Those belong in the
-  review stage, where they are discussed and decided, and may need their own
-  change.
+- **本步范围内：** 当前任务里的重复、含糊的命名，以及值得抽出的辅助函数。保持测试为绿。做的时候不改公开接口。
+- **本步范围外：** 设计级重构，包括移动 seam、改变模块职责或重塑接口。这些放到评审里讨论和决定，并且可能需要自己的 change。
 
 写这一轮生产代码时，额外检查只跑编译、类型检查这类秒级检查。这一轮改动写完后跑关联的局部快测，失败就修，修完重跑同一条。全量、端到端和打包不在这里用来声称验证通过。这一轮变绿只看刚写的那条测试，以及这轮结束后的关联局部快测；全量、端到端和打包留到 verification-before-completion。不授权把全量、端到端或打包扩进每一次变绿。切片自己的一次 RED 失败测试仍保留。
 
 红到绿不夹带设计级重构；当前任务里的重复、命名和辅助函数仍在本技能的整理步做完；改 seam、模块职责或接口放到评审里讨论；真要改源码，回到 tdd。
 
-## Rationalizations
+## 常见借口
 
-| Excuse | Reality |
+| 借口 | 事实 |
 |---|---|
-| "Too simple to test" | Simple code breaks. Test takes 30 seconds. |
-| "I'll test after" | Tests written after pass immediately — which proves nothing. They may test the wrong thing, test the implementation instead of the behavior, or miss the edge case you forgot. You never watched it fail, so you never proved it can catch the bug. |
-| "Already manually tested it" | Manual testing is ad-hoc: no record of what you covered, no way to re-run it when the code changes, easy to forget cases under pressure. Automated tests run the same way every time. |
-| "Deleting X hours is wasteful" | Sunk cost fallacy — that time is already spent either way. The real choice: rewrite with TDD (high confidence) vs. keep it and bolt tests on after (low confidence, likely bugs). Keeping code you can't trust is the waste. |
-| "Keep as reference, write tests first" | You'll adapt it. That's testing after. Delete means delete. |
-| "Need to explore first" | Fine. Throw away the exploration, start with TDD. |
-| "Test hard = design unclear" | Listen to test. Hard to test = hard to use. |
-| "TDD will slow me down" | TDD IS the pragmatic path: catches bugs before commit, prevents regressions, lets you refactor without fear. "Pragmatic" shortcuts mean debugging in production — slower and costlier. |
-| "Manual test faster" | Manual doesn't prove edge cases. You'll re-test every change. |
-| "Existing code has no tests" | You're improving it. Add tests for existing code. |
-| "The seam is awkward to reach" | That's a design signal. Route it back to design; don't test around the boundary. |
+| 「简单到不用测」 | 简单代码也会坏。测试只要三十秒。 |
+| 「我事后再测」 | 事后写的测试会立刻通过，什么也证明不了。它们可能测错了东西，测了实现而不是行为，或漏掉你忘了的边界。你没看着它失败，就没证明它能抓住这个缺陷。 |
+| 「我已经手工测过了」 | 手工测试是随手的：没有覆盖记录，代码一变没法原样重跑，压力下容易漏情况。自动测试每次都一样跑。 |
+| 「删掉已经花的时间太浪费」 | 这是沉没成本。那些时间反正已经花了。真正的选择是：用 TDD 重写（信心高），或留下代码再事后补测试（信心低，容易留缺陷）。留着不能信任的代码才是浪费。 |
+| 「留着当参考，先写测试」 | 你会去改编它。那就是事后测试。删除就是删除。 |
+| 「需要先探索」 | 可以。探索丢掉，从 TDD 开始。 |
+| 「测试难等于设计不清楚」 | 听测试的。难测就是难用。 |
+| 「TDD 会拖慢我」 | TDD 就是务实的路：提交前抓住缺陷，防止回归，让你敢重构。所谓务实的捷径是到生产里调试，更慢也更贵。 |
+| 「手工测试更快」 | 手工证明不了边界。每次改动你都得重测。 |
+| 「现有代码没有测试」 | 你正在改进它。给现有代码补测试。 |
+| 「这个 seam 很难碰到」 | 这是设计信号。送回设计；不要绕过边界去测。 |
 
-## Red flags — STOP and go back
+## 红旗：停下来，退回去
 
-- Code before test
-- Test after implementation
-- Test passes immediately
-- Can't explain why the test failed
-- Tests added "later"
-- Rationalizing "just this once"
-- "I already manually tested it"
-- "Tests after achieve the same purpose"
-- "It's about spirit not ritual"
-- "Keep as reference" or "adapt existing code"
-- "Already spent X hours, deleting is wasteful"
-- "TDD is dogmatic, I'm being pragmatic"
-- "This is different because..."
-- A test written at an unconfirmed seam
+- 先有代码后有测试
+- 实现完才写测试
+- 测试立刻通过
+- 说不清测试为什么失败
+- 测试「以后再加」
+- 用「就这一次」给自己开脱
+- 「我已经手工测过了」
+- 「事后测试达到同样目的」
+- 「重要的是精神不是仪式」
+- 「留着当参考」或「改编现有代码」
+- 「已经花了这么多时间，删掉太浪费」
+- 「TDD 太教条，我这是务实」
+- 「这次不一样，因为……」
+- 在未确认的 seam 上写了测试
 
-**All of these mean: delete the code, start over.**
+**这些全部意味着：删掉代码，从头来。**
 
-## Completion checklist
+## 完成核对
 
-Before marking a task verified:
+把任务标成已验证之前：
 
-- [ ] The seam was named and confirmed before the test was written
-- [ ] The seam matches the module's interface contract
-- [ ] Every new function or method has a test
-- [ ] You watched each test fail before implementing
-- [ ] Each test failed for the expected reason (feature missing, not a typo)
-- [ ] You wrote the minimal code to pass each test
+- [ ] 写测试之前已经点名并确认 seam
+- [ ] seam 符合模块的接口契约
+- [ ] 每个新函数或方法都有测试
+- [ ] 实现之前看着每条测试失败
+- [ ] 每条测试因预期原因失败（缺功能，不是笔误）
+- [ ] 为每条测试写了最小的通过代码
 - [ ] 这一轮变绿只看刚写的那条测试，以及这轮结束后的关联局部快测；全量、端到端和打包留到 verification-before-completion
-- [ ] Output is clean — no errors, no warnings
-- [ ] The expected values come from an independent source, not from the code under test
-- [ ] Edge cases and error paths are covered
+- [ ] 输出干净：没有错误，没有警告
+- [ ] 期望值来自独立来源，不来自被测代码
+- [ ] 边界和错误路径已覆盖
 
-Can't check all boxes? You skipped TDD. Start over.
+勾不齐？你跳过了 TDD。从头来。
 
-## When stuck
+## 卡住时
 
-| Problem | Solution |
+| 问题 | 做法 |
 |---|---|
-| Don't know how to test | Write the wished-for API. Write the assertion first. Ask your human partner. |
-| Test too complicated | Design too complicated. Simplify the interface. |
-| Must mock everything | Code too coupled. Use dependency injection. |
-| Test setup huge | Extract helpers. Still complex? Simplify the design. |
+| 不知道怎么测 | 写出希望有的接口。先写断言。问你的人。 |
+| 测试太复杂 | 设计太复杂。简化接口。 |
+| 什么都得 mock | 代码耦合太紧。用依赖注入。 |
+| 测试搭建太大 | 抽出辅助函数。还是复杂？简化设计。 |
 
-## Further reading in this group
+## 本组进一步阅读
 
-- [SKILL.md](SKILL.md) — where to test, what makes a test good, how to advance
-- [test-quality.md](test-quality.md) — naming the break a test catches, testing the real thing, the mutation check
-- [tests.md](tests.md) — good and bad test examples
-- [mocking.md](mocking.md) — where mocking is allowed
+- [SKILL.md](SKILL.md)：测哪里、什么算好测试、怎么推进
+- [test-quality.md](test-quality.md)：点名测试抓住的断裂、测真实的东西、变异检查
+- [tests.md](tests.md)：好测试和坏测试的例子
+- [mocking.md](mocking.md)：允许 mock 的地方

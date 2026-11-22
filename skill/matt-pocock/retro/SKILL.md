@@ -1,44 +1,46 @@
 ---
 name: retro
-description: "Conduct a retrospective on a coding session."
+description: "对一次编码会话做复盘。"
 disable-model-invocation: true
 ---
 
-The user has asked for a **retrospective**. You are suggesting improvements to the coding agent's **environment** to improve future runs.
+用户要求做一次**复盘**。你在建议改进编码代理的**环境**，以便以后的运行更好。
 
-## Steps
+本技能只在人显式调用时使用。不要自己发起复盘。它不是活动 flow 的下一项。
 
-1. Call the Skill tool with `writing-for-agents` for the writing style guide.
+## 步骤
 
-2. Read the primary sources for the session the user specifies. This may mean searching through session logs on this machine. If the user doesn't specify a session, default to the current one.
+1. 用 Skill 工具调用 `writing-for-agents`，取写作风格指南。
 
-3. Look for candidates for improvement in these categories.
+2. 读用户指定的那次会话的原始来源。这可能意味着在这台机器上搜会话日志。用户没指定会话，就默认当前这次。
 
-- **Navigation**: how easy was it for the agent to find the right files? Are there hidden dependencies between files? Would a **navigation pointer** make it easier? _Use when_ the session took a long time to find a piece of information.
-- **Automated checks**: are there automated checks that could catch errors the agent made? Linting, typing, tests, filesystem linters? Read the repo's own check command first (its `package.json`/build-tool `lint`/`check` scripts, its CI workflow), so a check that already exists but sits unwired or silently broken is the finding, not a reinvention. A repo with no **guardrail** (no pre-commit hook and no CI job running its lint/typecheck/test command) is itself a finding: an un-linted repo is a standing missed opportunity, not a neutral default. _Use when_ the agent made a mistake an automated check could have caught, or the repo has no guardrail at all.
-- **Coding standards**: should the **reviewer agent** be given a new rule to enforce? Should an existing rule be removed or clarified? Classify the violation first: a **mechanical** one (a fixed syntactic pattern, a banned API, an import shape, a file-location rule) gets a deterministic check, full stop: a custom rule in the repo's own linter, a new pre-commit hook, or a new CI job, whichever the repo's language and existing guardrail make cheapest. Default to building the check over writing the rule. Reserve `CODING_STANDARDS.md` for genuine **judgement calls** (cross-file consistency, "matches the surrounding style," anything no guardrail could ever substitute for). _Use when_ the reviewer agent failed to catch a mistake.
-- **Global AGENTS.md**: are there any steering instructions that should be moved to coding standards (or automated checks) instead? _Use when_ the AGENTS.md file is particularly large - in the repo OR the user's global scope.
-- **Tool economy**: did the agent make expensive tool calls that could be streamlined? Is there any custom tooling (CLI's, MCP's) that is particularly token-inefficient? _Use when_ the agent made an expensive tool call.
-- **No-ops**: look for instructions in steering files that don't modify the agent's behavior. _Use when_ the steering files are large and unwieldy.
-- **Information access**: look for opportunities to increase the agent's access to information. Teeing dev server logs, readonly access to third-party services. _Use when_ a crucial piece of information was not available to the agent.
+3. 在这些类别里找改进候选。
 
-4. Present these candidates to the user, in order of severity.
+- **导航**：代理找到对的文件有多容易？文件之间有没有隐藏依赖？一个**导航指针**会不会让它更容易？会话花了很长时间才找到一条信息时用。
+- **自动检查**：有没有自动检查能抓住代理犯的错？检查器、类型、测试、文件系统检查器？先读仓库自己的检查命令（`package.json` 或构建工具的 `lint` 和 `check` 脚本，以及 CI 工作流）。已经存在但没接上、或静默坏了的检查，才是发现，不是再发明一个。仓库没有**护栏**（没有提交前钩子，也没有 CI 作业跑它的检查、类型或测试命令）本身就是发现：没检查的仓库是一直错过的机会，不是中性默认。代理犯了自动检查能抓住的错，或仓库根本没有护栏时用。
+- **编码标准**：该不该给**评审代理**一条新规则去强制？已有规则该不该删掉或说清？先给违规分类。**机械的**（固定的句法模式、禁用的接口、导入形状、文件位置规则）得到确定性检查，到此为止：仓库自己的检查器里的自定义规则、新的提交前钩子，或新的 CI 作业，选仓库的语言和现有护栏里最便宜的。默认去建检查，而不是写规则。`CODING_STANDARDS.md` 留给真正的**判断**（跨文件一致、「和周围风格一致」、任何护栏永远替代不了的事）。本框架没有这份文件时，判断写进 framework-rules 点名的已有文档，不新造文件。评审代理没抓住一个错误时用。
+- **全局 AGENTS.md**：有没有转向指令应该挪到编码标准或自动检查，而不是留在这里？`AGENTS.md` 特别大时用，无论是仓库里的还是用户全局的。不要改人格标记，不要改 `FRAMEWORK_ENTRY`。
+- **工具经济**：代理有没有做了可以收束的昂贵工具调用？有没有特别费令牌的自定义工具（命令行、MCP）？代理做了昂贵工具调用时用。
+- **空操作**：在转向文件里找不改变代理行为的指令。转向文件又大又难用时用。
+- **信息获取**：找增加代理信息获取的机会。把开发服务器日志接出来，对第三方服务只读访问。关键信息代理拿不到时用。
 
-## Reference
+4. 按严重程度把这些候选呈现给用户。
 
-### Implementation vs Review
+## 参考
 
-Remember that all work goes through two stages: implementation and review. The implementation agent has the most **context pressure**. They are responsible for exploration, writing code, and debugging failures.
+### 实现与评审
 
-The review agent has the least context pressure - it receives a diff, so no exploration needed. It often does not need to write code or debug.
+记住所有工作经过两个阶段：实现和评审。实现代理的**上下文压力**最大。他们负责探索、写代码和调试失败。
 
-This means that the review agent should be responsible for imposing coding standards, not the implementation agent.
+评审代理的上下文压力最小。它收到一份 diff，不需要探索。它常常不需要写代码或调试。
 
-### Files
+因此编码标准由评审代理来施加，不是实现代理。评审不改业务源码。要改源码回到 tdd。
 
-You have access to several files in the repo:
+### 文件
 
-- `CLAUDE.md`/`AGENTS.md`: these files are pushed to the context window of any agent working in this repo. They should be used incredibly sparingly, usually only for **navigation pointers** to other files.
-- `CODING_STANDARDS.md`: this file is read during review, not implementation. Add **navigation pointers** to docs folders if the standards file gets more than 1,000 lines long.
-- Docs: use docs as references files, pointed to by other files. Look for existing docs before writing new ones.
-- Skills: use skills for docs (since their description goes into the agent's context window), or for user-invoked commands. Follow the advice in the `writing-for-agents` skill.
+你能碰到仓库里的若干文件：
+
+- `CLAUDE.md` 和 `AGENTS.md`：在这个仓库工作的任何代理，这些文件都会被推进上下文窗口。应极度节俭地用，通常只放指向其他文件的**导航指针**。
+- `CODING_STANDARDS.md`：在评审时读，不在实现时读。标准文件超过一千行时，给文档目录加**导航指针**。本框架没有这份文件。
+- 文档：把文档当参考文件，由其他文件指向。写新的之前先找已有的。
+- 技能：文档可以用技能（因为描述会进代理的上下文窗口），或用于人点名的命令。遵循 `writing-for-agents` 的建议。

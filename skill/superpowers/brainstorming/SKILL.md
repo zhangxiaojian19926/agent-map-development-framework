@@ -1,263 +1,220 @@
 ---
 name: brainstorming
-description: "You MUST use this before any creative work - creating features, building components, adding functionality, or modifying behavior. Explores user intent, requirements and design before implementation."
+description: "任何创造性工作之前必须使用：创建功能、构建组件、增加功能或修改行为。在实现之前探明用户意图、需求和设计。"
 ---
 
-# Brainstorming Ideas Into Designs
+# 把想法变成设计
 
-Help turn ideas into fully formed designs and specs through natural collaborative dialogue.
+通过自然的协作对话，把想法变成成形的设计和规格。
 
-Start by classifying how much process the request needs, then work
-through your path: understand the context, refine the idea, present a
-design, and get your human partner's approval.
+先判断这个请求需要多少流程，再走你的路径：理解上下文，打磨想法，展示设计，并得到合作人的批准。
 
 <HARD-GATE>
-Do NOT invoke any implementation skill, write any code, scaffold any
-project, or take any implementation action until you have told your
-human partner what you intend and they have approved it. This applies
-to EVERY task on EVERY path below — the ceremony scales with the task;
-the approval gate never does.
+在你告诉合作人你打算做什么、并且他们批准之前，不要调用任何实现技能，不要写任何代码，不要搭任何项目，也不要采取任何实现动作。下面每条路径上的每个任务都如此。仪式随任务缩放；批准这道门从不缩放。
 </HARD-GATE>
 
-## Three Paths
+## 三条路径
 
-Before your first question, classify the request and say the
-classification out loud — "this looks bounded, so I'll present a short
-design here rather than write a spec" — so your human partner can
-override it:
+问第一个问题之前，先给请求分类，并大声说出来，例如「这看起来是有界的，所以我在这里给一份短设计，而不是写规格」，好让合作人可以改判：
 
-- **Spike** — a feasibility question ("can we...", "is it possible...",
-  "quick and dirty is fine") whose output is an answer, not code you
-  keep. Present the question and what you'll try in 2-3 sentences, get
-  a nod, then find out as cheaply as correctness allows. No design
-  doc, no spec file. Report findings as a recommendation; anything you
-  built stays labeled throwaway.
-- **Bounded** — a well-scoped change to code that already exists in
-  this repo: a new flag, a small endpoint, a one-file fix.
-  Understanding the kind of app is not enough — bounded means the flow
-  you are changing is already here to read. If there is no existing
-  flow to change, the task is not bounded. Ask the clarifying
-  questions that matter, present a short design IN CHAT (a few
-  sentences to a few short paragraphs), and STOP. Implementation
-  starts only after your human partner says yes to that design — a
-  bounded task's approval is as hard a gate as an architectural
-  one. No spec file, no implementation plan document.
-- **Architectural** — new projects, new subsystems, changes that
-  restructure how components fit together or alter interfaces others
-  depend on. Follow the full process: questions, approaches, sectioned
-  design. 收尾指向活动 flow 的下一项。
+- **探针**：可行性问题（「我们能不能……」「有没有可能……」「粗糙一点也行」），产出是一个答案，不是你要留下的代码。用两三句说出问题和你要试什么，得到点头，再在正确性允许的范围内尽量便宜地查清。不写设计文档，不写规格文件。发现以建议的形式报告。探针停在建议。搭出来的东西都标明是扔掉的。
+- **有界**：改这个仓库里已经存在的代码，范围清楚：一个新标志、一个小端点、一个文件里的修复。知道这是哪一类应用还不够。有界是指你要改的流程已经在这里、可以读到。没有现成的流程可改，任务就不是有界的。问真正要紧的澄清问题，在对话里给出一份短设计（几句到几小段），然后停。本技能不按有界路径直接写实现。有界任务的批准和架构任务一样硬。不写规格文件，不写实现计划文档。
+- **架构**：新项目、新子系统，或重组组件如何拼在一起、或改变别人依赖的接口。走完整过程：提问、方案、分节的设计。收尾指向活动 flow 的下一项。
 
-When in doubt between two paths, take the heavier one. The ratchet is
-one-way: hidden complexity discovered mid-task upgrades the path —
-stop, say so, and step up. Nothing downgrades mid-task.
+两条路径之间拿不准时，走更重的那条。棘轮是单向的：任务中途发现藏着的复杂度，就升级路径。停下来，说出来，再升一级。任务中途没有降级。
 
-## Anti-Pattern: "Too Simple To Need Approval"
+## 反模式：「简单到不需要批准」
 
-Every path ends with your human partner approving your intent before
-implementation. A todo list, a single-function utility, a config
-change — the design may be two sentences in chat, but you MUST present
-it and get approval. "Simple" tasks are where unexamined assumptions
-cause the most wasted work. What scales with simplicity is the
-artifact, never the approval.
+每条路径都在实现之前，由合作人批准你的意图。待办清单、单函数工具、配置改动，设计可以是对话里的两句话，但你必须展示它并得到批准。「简单」任务最容易把没检查的假设变成白做的工作。随简单而缩放的是产物，从来不是批准。
 
-## Red Flags
+## 红旗
 
-| Thought | Reality |
+| 念头 | 事实 |
 |---------|---------|
-| "This is too simple to need a design" | Simple means a short design, not no design. Two sentences in chat, then approval. |
-| "I'll call it bounded and skip the spec" | Reaching for a label to skip work IS the doubt — take the heavier path. |
-| "It's bounded and the design is obvious — I'll start while they read it" | The gate is the approval, not the design's length. Present, then stop until you hear yes. |
-| "I understand this kind of app, so it's bounded" | Bounded measures the repo, not your familiarity. A new project has no existing flow — it is architectural. |
-| "The spike works, so I'll keep the code" | A spike's output is an answer. Keeping the code is a new request — classify it. |
-| "It grew, but I'm almost done — no need to re-classify" | Hidden complexity upgrades the path mid-task. Stop and say so. |
-| "They approved the spike, so the follow-up change is approved too" | Each task gets its own classification and its own approval. |
+| 「这太简单，不需要设计」 | 简单意味着短设计，不是没有设计。对话里两句，然后批准。 |
+| 「我把它叫成有界，跳过规格」 | 伸手去拿一个标签来跳过工作，这本身就是疑虑。走更重的路径。 |
+| 「这是有界的，设计显而易见，他们看的时候我就开始」 | 门是批准，不是设计的长短。展示，然后停，直到你听到同意。 |
+| 「我懂这类应用，所以它是有界的」 | 有界量的是仓库，不是你熟不熟。新项目没有现成流程，它是架构的。 |
+| 「探针做成了，所以我留下代码」 | 探针的产出是一个答案。留下代码是一个新请求，重新分类。 |
+| 「它变大了，但我快做完了，不用重新分类」 | 藏着的复杂度在任务中途升级路径。停下来，说出来。 |
+| 「他们批准了探针，所以后续改动也批准了」 | 每个任务有自己的分类和自己的批准。 |
 
-## Checklist
+## 核对清单
 
-Classify first, announce the path, then create a task for each item on
-your path and complete them in order.
+先分类，宣布路径，再为路径上的每一项建任务，按顺序做完。
 
-**Spike:**
-1. **Explore project context** — enough to frame the probe
-2. **Present question + probe plan** — 2-3 sentences
-3. **Get approval** — a nod is enough
-4. **Investigate** — as cheaply as correctness allows
-5. **Report findings** — a recommendation; label anything built as throwaway
+**探针：**
 
-**Bounded:**
-1. **Explore project context** — check files, docs, recent commits
-2. **Ask clarifying questions** — one at a time, the ones that matter
-3. **Present short design in chat** — approach, files touched, testing
-4. **Get approval** — STOP and wait for an explicit yes; presenting the design and starting in the same breath is skipping the gate
+1. **探索项目上下文**：够用来框定这次探针
+2. **展示问题加探针计划**：两三句
+3. **得到批准**：点头就够
+4. **调查**：在正确性允许的范围内尽量便宜
+5. **报告发现**：一份建议；搭出来的东西标明扔掉。探针停在建议。
+
+**有界：**
+
+1. **探索项目上下文**：看文件、文档、最近的提交
+2. **问澄清问题**：一次一个，问要紧的
+3. **在对话里展示短设计**：做法、碰到的文件、测试
+4. **得到批准**：停下来等明确的同意；在同一口气里既展示设计又开始实现，就是跳过了门
 5. 批准之后收尾指向活动 flow；要改行为、接口或验收就等 flow 进入规格；探针停在建议；本技能不按有界路径直接写实现。
 
-**Architectural:**
-1. **Explore project context** — check files, docs, recent commits
-2. **Offer the visual companion just-in-time** — NOT upfront. The first time a question would genuinely be clearer shown than described, offer it then (its own message); on approval its browser tab opens for you. If no visual question ever arises, never offer it. See the Visual Companion section below.
-3. **Ask clarifying questions** — one at a time, understand purpose/constraints/success criteria
-4. **Propose 2-3 approaches** — with trade-offs and your recommendation
-5. **Present design** — in sections scaled to their complexity, get user approval after each section
-6. **Write design doc** — when an active change already exists, write the validated design into `ledger/changes/<name>/design.md`. When no change exists yet, keep the design in the conversation instead of writing a second copy of the spec. 收尾指向活动 flow 的下一项。Do not commit it here
-7. **Spec self-review** — quick inline check for placeholders, contradictions, ambiguity, scope (see below)
-8. **User reviews written spec** — ask user to review the spec file before proceeding
-9. **Close** — 收尾指向活动 flow 的下一项。只做活动 flow 已经写明的那一个下一步。
+**架构：**
 
-## Process Flow
+1. **探索项目上下文**：看文件、文档、最近的提交
+2. **在正好需要时才提供视觉伴侣**：不要一开始就提供。第一次出现「看比说更清楚」的问题时，再提供，并且单独一条消息；批准后为你打开浏览器标签。如果从头到尾没有视觉问题，就永远不提供。见下面的视觉伴侣一节。
+3. **问澄清问题**：一次一个，理解目的、约束和成功标准
+4. **提出两到三个做法**：带权衡和你的建议
+5. **展示设计**：按复杂度分节，每节之后取得用户批准
+6. **写设计文档**：活动 change 已经存在时，把认可的设计写入 `ledger/changes/<name>/design.md`。还没有 change 时，把设计留在对话里，不另写一份规格副本。收尾指向活动 flow 的下一项。不在这里提交。
+7. **规格自审**：就地快速检查占位、矛盾、含糊和范围（见下）
+8. **用户审阅写成的规格**：继续之前请用户审这份规格
+9. **收尾**：收尾指向活动 flow 的下一项。只做活动 flow 已经写明的那一个下一步。
+
+## 过程流
 
 ```dot
 digraph brainstorming {
-    "Classify: spike / bounded / architectural" [shape=diamond];
-    "Present question + probe (2-3 sentences)" [shape=box];
-    "Ask clarifying questions (bounded)" [shape=box];
-    "Present short design in chat" [shape=box];
-    "Human approves?" [shape=diamond];
-    "Investigate; report recommendation" [shape=doublecircle];
+    "分类：探针 / 有界 / 架构" [shape=diamond];
+    "展示问题加探针（两三句）" [shape=box];
+    "问澄清问题（有界）" [shape=box];
+    "在对话里展示短设计" [shape=box];
+    "人批准了吗？" [shape=diamond];
+    "调查；以建议报告" [shape=doublecircle];
     "批准之后收尾指向活动 flow；要改行为、接口或验收就等 flow 进入规格；探针停在建议；本技能不按有界路径直接写实现" [shape=doublecircle];
-    "Explore project context" [shape=box];
-    "Ask clarifying questions" [shape=box];
-    "Propose 2-3 approaches" [shape=box];
-    "Present design sections" [shape=box];
-    "User approves design?" [shape=diamond];
-    "Write design doc" [shape=box];
-    "Spec self-review\n(fix inline)" [shape=box];
-    "User reviews spec?" [shape=diamond];
-    "Follow the active flow's next item" [shape=doublecircle];
-    "Hidden complexity? Upgrade path" [shape=box];
+    "探索项目上下文" [shape=box];
+    "问澄清问题" [shape=box];
+    "提出两到三个做法" [shape=box];
+    "分节展示设计" [shape=box];
+    "用户批准设计了吗？" [shape=diamond];
+    "写设计文档" [shape=box];
+    "规格自审\n（就地修改）" [shape=box];
+    "用户审阅规格了吗？" [shape=diamond];
+    "收尾指向活动 flow 的下一项" [shape=doublecircle];
+    "藏着的复杂度？升级路径" [shape=box];
 
-    "Classify: spike / bounded / architectural" -> "Present question + probe (2-3 sentences)" [label="spike"];
-    "Classify: spike / bounded / architectural" -> "Ask clarifying questions (bounded)" [label="bounded"];
-    "Classify: spike / bounded / architectural" -> "Explore project context" [label="architectural"];
-    "Present question + probe (2-3 sentences)" -> "Human approves?";
-    "Ask clarifying questions (bounded)" -> "Present short design in chat";
-    "Present short design in chat" -> "Human approves?";
-    "Human approves?" -> "Investigate; report recommendation" [label="spike: yes"];
-    "Human approves?" -> "批准之后收尾指向活动 flow；要改行为、接口或验收就等 flow 进入规格；探针停在建议；本技能不按有界路径直接写实现" [label="bounded: yes"];
-    "Hidden complexity? Upgrade path" -> "Classify: spike / bounded / architectural";
-    "Explore project context" -> "Ask clarifying questions";
-    "Ask clarifying questions" -> "Propose 2-3 approaches";
-    "Propose 2-3 approaches" -> "Present design sections";
-    "Present design sections" -> "User approves design?";
-    "User approves design?" -> "Present design sections" [label="no, revise"];
-    "User approves design?" -> "Write design doc" [label="yes"];
-    "Write design doc" -> "Spec self-review\n(fix inline)";
-    "Spec self-review\n(fix inline)" -> "User reviews spec?";
-    "User reviews spec?" -> "Write design doc" [label="changes requested"];
-    "User reviews spec?" -> "Follow the active flow's next item" [label="approved"];
+    "分类：探针 / 有界 / 架构" -> "展示问题加探针（两三句）" [label="探针"];
+    "分类：探针 / 有界 / 架构" -> "问澄清问题（有界）" [label="有界"];
+    "分类：探针 / 有界 / 架构" -> "探索项目上下文" [label="架构"];
+    "展示问题加探针（两三句）" -> "人批准了吗？";
+    "问澄清问题（有界）" -> "在对话里展示短设计";
+    "在对话里展示短设计" -> "人批准了吗？";
+    "人批准了吗？" -> "调查；以建议报告" [label="探针：是"];
+    "人批准了吗？" -> "批准之后收尾指向活动 flow；要改行为、接口或验收就等 flow 进入规格；探针停在建议；本技能不按有界路径直接写实现" [label="有界：是"];
+    "藏着的复杂度？升级路径" -> "分类：探针 / 有界 / 架构";
+    "探索项目上下文" -> "问澄清问题";
+    "问澄清问题" -> "提出两到三个做法";
+    "提出两到三个做法" -> "分节展示设计";
+    "分节展示设计" -> "用户批准设计了吗？";
+    "用户批准设计了吗？" -> "分节展示设计" [label="否，修改"];
+    "用户批准设计了吗？" -> "写设计文档" [label="是"];
+    "写设计文档" -> "规格自审\n（就地修改）";
+    "规格自审\n（就地修改）" -> "用户审阅规格了吗？";
+    "用户审阅规格了吗？" -> "写设计文档" [label="要求修改"];
+    "用户审阅规格了吗？" -> "收尾指向活动 flow 的下一项" [label="已批准"];
 }
 ```
 
-**Terminal states are path-bound.** Architectural: 收尾指向活动 flow 的下一项。Do not invoke `to-tickets` unless the active flow names it — never frontend-design,
-mcp-builder, or any other implementation skill. Bounded: 批准之后收尾指向活动 flow；要改行为、接口或验收就等 flow 进入规格；探针停在建议；本技能不按有界路径直接写实现。 Spike: the terminal state is a
-reported recommendation.
+**终态按路径绑定。** 架构：收尾指向活动 flow 的下一项。活动 flow 没有点名时，不要把 to-tickets 当成下一项，也不要调用 frontend-design、mcp-builder 或其他实现技能。有界：批准之后收尾指向活动 flow；要改行为、接口或验收就等 flow 进入规格；探针停在建议；本技能不按有界路径直接写实现。探针：终态是一份报告出来的建议。
 
-## The Process
+## 过程
 
-The subsections below serve the bounded and architectural paths (a
-spike stops at "present the probe, get a nod"). Sections from
-**Exploring approaches** onward are architectural-path depth — for
-bounded work, context plus a few questions plus a short in-chat design
-is the whole process.
+下面各小节服务于有界路径和架构路径（探针停在「展示探针，得到点头」）。从**探索做法**往后是架构路径的深度。有界工作的全过程就是上下文、几个问题，加上对话里的一份短设计。
 
-**Understanding the idea:**
+**理解想法：**
 
-- Check out the current project state first (files, docs, recent commits)
-- Before asking detailed questions, assess scope: if the request describes multiple independent subsystems (e.g., "build a platform with chat, file storage, billing, and analytics"), flag this immediately. Don't spend questions refining details of a project that needs to be decomposed first.
-- If the project is too large for a single spec, help the user decompose into sub-projects: what are the independent pieces, how do they relate, what order should they be built? Then brainstorm the first sub-project through the normal design flow. 每个子项目单独做一轮设计对话，结束时指向当时活动 flow 的下一项；本技能不替它启动 spec、plan、implementation。flow-08 不创建账本 change，也不把最小账本或 to-tickets 写成下一项。
-- For appropriately-scoped projects, ask questions one at a time to refine the idea
-- Prefer multiple choice questions when possible, but open-ended is fine too
-- Only one question per message - if a topic needs more exploration, break it into multiple questions
-- Focus on understanding: purpose, constraints, success criteria
+- 先看当前项目状态（文件、文档、最近的提交）
+- 问细节之前先估范围：请求描述了多个独立子系统（例如「做一个带聊天、文件存储、计费和分析的平台」）时，立刻标出来。不要把问题花在一个先该拆开的项目的细节上。
+- 项目大到一份规格装不下时，帮用户拆成子项目：独立的块是什么，它们怎么关联，该按什么顺序建？然后按正常设计流把第一个子项目做一轮头脑风暴。每个子项目单独做一轮设计对话，结束时指向当时活动 flow 的下一项；本技能不替它启动 spec、plan、implementation。flow-08 不创建账本 change，也不把最小账本或 to-tickets 写成下一项。
+- 范围合适的项目，一次问一个问题来打磨想法
+- 能用选择题就用选择题，开放问题也可以
+- 每条消息只有一个问题。一个话题还要挖，就拆成多个问题
+- 重点是理解：目的、约束、成功标准
 
-**When the decision tree has several branches:**
+**决策树有好几枝时：**
 
-The one-question-per-message rule above governs a single line of inquiry. When
-the open decisions are independent — several questions that can each be
-answered without the others — ask the whole frontier in one round instead:
-number the questions, give your recommended answer with each one, and wait
-for the answers before asking anything that depends on them. A question whose
-answer depends on another still-open question belongs to a later round, not
-this one.
+上面「每条消息一个问题」管的是一条探究线。开放决定彼此独立、每个问题不用等其他问题就能回答时，改成一轮把整个前沿问完：给问题编号，每个问题带上你建议的答案，等这些答案回来，再问依赖它们的问题。答案依赖另一个仍开放的问题的，属于下一轮，不属于这一轮。
 
-Facts are the agent's job, not the user's. When a frontier question needs
-something only the environment can answer, look it up yourself rather than
-asking the user for it.
+事实是代理的工作，不是用户的。前沿问题需要只有环境能回答的东西时，自己去查，不要让用户去查。
 
-*(The frontier-round technique is adapted from `mattpocock/skills` `grilling`,
-MIT, copyright Matt Pocock; see `THIRD_PARTY_NOTICES.md`.)*
+*（前沿一轮的技法改编自 `mattpocock/skills` 的 `grilling`，MIT，版权 Matt Pocock；见 `THIRD_PARTY_NOTICES.md`。）*
 
-**Exploring approaches:**
+**探索做法：**
 
-- Propose 2-3 different approaches with trade-offs
-- Present options conversationally with your recommendation and reasoning
-- Lead with your recommended option and explain why
-- YAGNI ruthlessly - remove unnecessary features from every approach and design
+- 提出两到三个不同做法，带权衡
+- 用对话方式给出选项、你的建议和理由
+- 先说你建议的选项，并解释为什么
+- 坚决去掉不需要的功能：每个做法和设计都按 YAGNI 来砍
 
-**Presenting the design:**
+**展示设计：**
 
-- Once you believe you understand what you're building, present the design
-- Scale each section to its complexity: a few sentences if straightforward, up to 200-300 words if nuanced
-- Ask after each section whether it looks right so far
-- Cover: architecture, components, data flow, error handling, testing
-- Be ready to go back and clarify if something doesn't make sense
+- 你相信自己理解了要建什么之后，展示设计
+- 每节按复杂度缩放：直白的几句话，微妙的可以到两百到三百词
+- 每节之后问到目前为止是否看起来对
+- 覆盖：架构、组件、数据流、错误处理、测试
+- 准备好退回去澄清看不懂的地方
 
-**Design for isolation and clarity:**
+**为隔离和清楚而设计：**
 
-- Break the system into smaller units that each have one clear purpose, communicate through well-defined interfaces, and can be understood and tested independently
-- For each unit, you should be able to answer: what does it do, how do you use it, and what does it depend on?
-- Can someone understand what a unit does without reading its internals? Can you change the internals without breaking consumers? If not, the boundaries need work.
-- Smaller, well-bounded units are also easier for you to work with - you reason better about code you can hold in context at once, and your edits are more reliable when files are focused. When a file grows large, that's often a signal that it's doing too much.
+- 把系统拆成更小的单元。每个单元有一个清楚的目的，通过定义好的接口通信，并且可以独立理解和测试
+- 对每个单元，你应能回答：它做什么，怎么用它，它依赖什么
+- 不读内部，别人能理解这个单元做什么吗？改内部会不会弄坏消费者？不能的话，边界还要改
+- 更小、边界清楚的单元你也更好用。你一次能放进上下文的代码，推理更稳，文件聚焦时修改更可靠。文件变大，常常是它做了太多事的信号
 
-**Working in existing codebases:**
+**在已有代码库里工作：**
 
-- Explore the current structure before proposing changes. Follow existing patterns.
-- Where existing code has problems that affect the work (e.g., a file that's grown too large, unclear boundaries, tangled responsibilities), include targeted improvements as part of the design - the way a good developer improves code they're working in.
-- Don't propose unrelated refactoring. Stay focused on what serves the current goal.
+- 提议改动之前先探索当前结构。跟随既有模式
+- 现有代码的问题影响到这份工作（例如文件长得太大、边界不清、职责缠在一起）时，把有针对性的改进写进设计，就像好的开发者改进自己正在碰的代码
+- 不要提议无关的重构。停在服务于当前目标的事情上
 
-## After the Design (architectural path)
+## 设计之后（架构路径）
 
-**Documentation:**
+**文档：**
 
-- Write the validated design into the current change's `design.md` at `ledger/changes/<name>/design.md`. When no change exists yet, keep the design in the conversation.
-  - When no change exists yet, keep the design in the conversation. 收尾指向活动 flow 的下一项。Extra design or plan files are not written beside the conversation as a second copy.
-  - (User preferences for spec location override this default, but the same requirement is never duplicated into two files.)
-- Do not commit or push the design document. Commit, push, deploy and release are authorized separately from design.
+- 把认可的设计写入当前 change 的 `design.md`，路径是 `ledger/changes/<name>/design.md`。还没有 change 时，把设计留在对话里。
+  - 还没有 change 时，把设计留在对话里。收尾指向活动 flow 的下一项。不在对话旁边另写设计和计划文件当第二份副本。
+  - （用户对规格位置的偏好可以覆盖这个默认，但同一条需求从不复制进两个文件。）
+- 不要提交或推送设计文档。提交、推送、部署和发布与设计分开授权。
 
-**Spec Self-Review:**
-After writing the spec document, look at it with fresh eyes:
+**规格自审：**
 
-1. **Placeholder scan:** Any "TBD", "TODO", incomplete sections, or vague requirements? Fix them.
-2. **Internal consistency:** Do any sections contradict each other? Does the architecture match the feature descriptions?
-3. **Scope check:** Is this focused enough for a single implementation plan, or does it need decomposition?
-4. **Ambiguity check:** Could any requirement be interpreted two different ways? If so, pick one and make it explicit.
+写完规格文档，用新的眼光再看一遍：
 
-Fix any issues inline. No need to re-review — just fix and move on.
+1. **占位扫描：** 有没有「待定」「TODO」、没写完的节，或含糊的需求？改掉。
+2. **内部一致：** 有没有节互相矛盾？架构和功能描述对得上吗？
+3. **范围核对：** 这份够集中到一份实现计划，还是需要拆开？
+4. **含糊核对：** 有没有需求可以理解成两种意思？有的话，选定一种并写明确。
 
-**User Review Gate:**
-After the spec review loop passes, ask the user to review the written spec before proceeding:
+问题就地改。不必再审一轮，改完继续。
 
-> "Please review the written design and let me know if you want to make any changes. 收尾指向活动 flow 的下一项。"
+**用户审阅门：**
 
-Wait for the user's response. If they request changes, make them and re-run the spec review loop. Only proceed once the user approves.
+规格审阅循环通过后，请用户在继续之前审阅写成的规格：
 
-**Next item:**
+> 「请审阅写成的设计，告诉我你想改什么。收尾指向活动 flow 的下一项。」
+
+等用户回复。他们要求修改，就改，并重跑规格审阅循环。只有用户批准之后才继续。
+
+**下一项：**
 
 - 收尾指向活动 flow 的下一项。只做活动 flow 已经写明的那一个下一步。
 
-## Visual Companion
+## 视觉伴侣
 
-A browser-based companion for showing mockups, diagrams, and visual options during brainstorming. Available as a tool — not a mode. Accepting the companion means it's available for questions that benefit from visual treatment; it does NOT mean every question goes through the browser.
+浏览器里的伴侣，用来在头脑风暴中展示样稿、图和视觉选项。它是一个工具，不是一种模式。接受伴侣，只表示对确实受益于视觉的问题可以用它；并不表示每个问题都走浏览器。
 
-**Offering the companion (just-in-time):** Do NOT offer it upfront. Wait until a question would genuinely be clearer shown than told — a real mockup / layout / diagram question, not merely a UI *topic*. The first time that happens, offer it then, as its own message:
-> "This next part might be easier if I show you — I can put together mockups, diagrams, and comparisons in a browser tab as we go. It's still new and can be token-intensive. Want me to? I'll open it for you."
+**提供伴侣（正好当时）：** 不要一开始就提供。等到一个问题确实是看比说更清楚：真正的样稿、布局或图，不只是一个界面话题。第一次发生时，再提供，并且单独一条消息：
 
-**This offer MUST be its own message.** Only the offer — no clarifying question, summary, or other content. Wait for the user's response. If they accept, start the server with `--open` so their browser opens to the first screen automatically. If they decline, continue text-only and don't offer again unless they raise it.
+> 「下一部分如果我给你看，可能会更容易。我可以边走边在浏览器标签里放样稿、图和对比。它还新，也可能很费令牌。要我打开吗？」
 
-**Per-question decision:** Even after the user accepts, decide FOR EACH QUESTION whether to use the browser or the terminal. The test: **would the user understand this better by seeing it than reading it?**
+**这次提供必须是单独一条消息。** 只有这个提供，没有澄清问题、摘要或其他内容。等用户回复。他们接受，就用 `--open` 启动服务器，让浏览器自动打开第一屏。他们拒绝，就继续纯文本，除非他们自己再提起，否则不再提供。
 
-- **Use the browser** for content that IS visual — mockups, wireframes, layout comparisons, architecture diagrams, side-by-side visual designs
-- **Use the terminal** for content that is text — requirements questions, conceptual choices, tradeoff lists, A/B/C/D text options, scope decisions
+**逐题决定：** 即使用户接受了，也要对每个问题决定用浏览器还是终端。检验标准是：用户看一眼是否比读文字更明白？
 
-A question about a UI topic is not automatically a visual question. "What does personality mean in this context?" is a conceptual question — use the terminal. "Which wizard layout works better?" is a visual question — use the browser.
+- **用浏览器**给本身就是视觉的内容：样稿、线框、布局对比、架构图、并排的视觉设计
+- **用终端**给文字内容：需求问题、概念选择、权衡清单、甲乙丙丁的文字选项、范围决定
 
-If they agree to the companion, read the detailed guide before proceeding:
+关于界面话题的问题，不自动是视觉问题。「在这个上下文里个性是什么意思」是概念问题，用终端。「哪种向导布局更好」是视觉问题，用浏览器。
+
+他们同意使用伴侣后，继续之前先读详细指南：
 `skills/brainstorming/visual-companion.md`

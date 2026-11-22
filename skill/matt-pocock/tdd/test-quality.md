@@ -1,198 +1,141 @@
-# Test Quality (local adaptation)
+# 测试质量（本地改编）
 
-> **Source of the material:** adapted from `obra/superpowers`
-> `test-driven-development/writing-good-tests.md` (MIT, copyright Jesse
-> Vincent), pinned at `5bf4e78011075bcfc0dc295f0724994cd123ee71`. The upstream
-> skill was retired when this group was introduced; see
-> `THIRD_PARTY_NOTICES.md` for the distribution-level attribution.
+> **材料来源：** 改编自 `obra/superpowers` 的 `test-driven-development/writing-good-tests.md`（MIT，版权 Jesse Vincent），钉在 `5bf4e78011075bcfc0dc295f0724994cd123ee71`。引入这一组时上游技能已停用。分发层的署名见 `THIRD_PARTY_NOTICES.md`。
 >
-> **Local additions by this framework:** the seam tie-in in Principle 1 and the
-> seam-bound rows in the quick reference.
+> **本框架加上的：** 原则 1 里和 seam 的绑定，以及速查表里绑在 seam 上的那些行。
 
-**Load this reference when:** writing or changing tests, adding mocks, or
-adding cleanup/helper methods for tests.
+**在这些时候加载这份参考：** 写或改测试、加 mock，或给测试加清理和辅助方法。
 
-## Overview
+这一轮变绿只看刚写的那条测试，以及这轮结束后的关联局部快测。全量、端到端和打包留到 verification-before-completion。删除、skip 或放宽不能当成通过。
 
-A test exists to catch a specific break. Two principles govern everything
-here:
+## 概述
+
+一条测试存在，是为了抓住一次具体的破坏。这里的一切由两条原则管：
 
 ```
-1. Every test names the break it catches
-2. Every test exercises the real thing
+1. 每条测试点名它抓住的破坏
+2. 每条测试行使真实的东西
 ```
 
-Strict TDD produces both naturally: a test written first and watched
-failing against real code has already proven it can fail, and only earns
-a mock when the real dependency proves slow or external.
+严格的 TDD 自然产出两者：先写的测试对着真实代码被看着失败，已经证明它能失败。只有真实依赖被证明慢或在外部时，才配得上一个 mock。
 
-## Principle 1: Name the Break
+## 原则 1：点名破坏
 
-Before writing the test body, answer: **what production change should
-make this test fail — and is that change a bug or a decision?** A test
-earns its place by catching a wrong branch, missing side effect, wrong
-argument, boundary case, or broken contract.
+写测试正文之前回答：**哪一处生产改动应该让这条测试失败，那处改动是缺陷还是决定？** 一条测试靠抓住错误分支、缺失的副作用、错误参数、边界或坏掉的契约，才挣得它的位置。
 
-**The break lives at the seam.** A test names a break only when it crosses
-the seam you confirmed. If the break you can imagine sits inside the module
-rather than across its interface, the test is reaching past the boundary —
-rework it around the confirmed seam instead.
+**破坏住在 seam 上。** 一条测试只有穿过你确认过的 seam，才算点名了破坏。你能想象的破坏如果坐在模块里面，而不是穿过它的接口，这条测试就越过了边界。把它改回确认过的 seam。
 
-**Derive expectations independently.** Use literals and hand-checked
-fixtures; table-driven tests with literal `want` values are the preferred
-shape. An expectation computed by the code under test — or its helpers —
-passes no matter what that code does:
+**期望值独立推导。** 用字面量和手核过的夹具。带字面 `want` 值的表驱动测试是首选形状。被测代码（或它的辅助函数）算出来的期望，无论那段代码做什么都能通过：
 
 ```typescript
-// ❌ Mirror assertion: the same builder computes both sides — always true
+// 镜像断言：同一个构造器算出两边，永远为真
 const expected = buildSearchQuery({ tag: 'urgent' });
 expect(buildSearchQuery({ tag: 'urgent' })).toBe(expected);
 
-// ✅ Hand-derived literal
+// 手推出来的字面量
 expect(buildSearchQuery({ tag: 'urgent' })).toBe('tag:"urgent"');
 ```
 
-**No change detectors.** If only intentional decisions can fail a test —
-a constant's value, exact message wording, private structure — it fires
-on redesign and sleeps through bugs. Test the behavior that depends on
-the decision: not `expect(MAX_RETRIES).toBe(5)` but "a failing call is
-retried 5 times and the 6th attempt never happens."
+**不要变更探测器。** 如果只有故意的决定能让测试失败（一个常量的值、精确的文案、私有结构），它在重新设计时响，在缺陷面前睡。测依赖那个决定的行为：不是 `expect(MAX_RETRIES).toBe(5)`，而是「失败的调用重试 5 次，第 6 次尝试从不发生」。
 
-**Behavior, not text.** Asserting that a script, skill, or config
-contains an exact line proves only that the source is the source. Run
-scripts against controlled inputs and assert outputs, side effects, or
-exit codes. Documents that instruct agents are tested by the consuming
-agent's behavior; prose for humans earns no test at all.
+**行为，不是文本。** 断言一段脚本、技能或配置含有某一行，只证明源码是源码。对受控输入跑脚本，断言输出、副作用或退出码。指导代理的文档，用消费它的代理的行为来测。给人看的散文不配测试。
 
-**Your code, not the framework.** Test the contract your code makes at
-its boundaries — the route you register, the query you emit, the payload
-you produce. Upstream mechanics are their maintainers' tests to write
-(the classic: asserting your router invokes a registered handler — that
-is the framework's test, not yours). When upstream behavior genuinely
-surprised you, write one narrow characterization test naming the
-assumption. The same boundary applies inside your code: constructors,
-getters, constants, and trivial forwarding earn tests only when they
-validate, normalize, default, derive, enforce, or cause side effects —
-otherwise assert the first consumer-visible result that depends on them.
+**你的代码，不是框架。** 测你的代码在边界上立的契约：你注册的路由、你发出的查询、你产出的载荷。上游的机制由它们的维护者来测（典型例子：断言你的路由调用了已注册的处理函数。那是框架的测试，不是你的）。上游行为确实让你吃惊时，写一条窄的特征测试，点名那个假设。同一条边界用在你自己的代码里：构造函数、取值函数、常量和平凡转发，只有在它们校验、规范化、给默认、推导、强制或造成副作用时才配测试。否则断言第一个依赖它们、调用者能看见的结果。
 
-### Gate Function
+### 闸门
 
 ```
-BEFORE writing the test body:
-  Name the production change that would make this test fail.
+写测试正文之前：
+  点名会让这条测试失败的生产改动。
 
-  Cannot name one            → redesign around an observable behavior
-  "The source text changed"  → run the artifact and assert its effects
-  Only intentional decisions → change detector; test the behavior
-                               that depends on the decision
+  点不出一个          → 围绕可观察行为重做
+  「源码文本变了」    → 跑那个产物，断言它的效果
+  只有故意的决定      → 这是变更探测器。测依赖该决定的行为
 
-  Confirm the expected value is derived without the code under test.
-  IF it reuses the code's logic or helpers:
-    Replace it with a literal or hand-checked fixture
+  确认期望值没有用被测代码推导。
+  如果它复用了代码的逻辑或辅助函数：
+    换成字面量或手核过的夹具
 
-  Confirm the break sits across the confirmed seam.
-  IF it sits inside the module:
-    Move the test back to the interface
+  确认破坏穿过确认过的 seam。
+  如果它坐在模块里面：
+    把测试移回接口
 ```
 
-## Principle 2: Exercise the Real Thing
+## 原则 2：行使真实的东西
 
-**The mock earns no assertions.** A mock assertion passes when the mock
-is present and fails when it is absent — it says nothing about the
-component. Assert the real component's behavior; if the mock is what you
-are checking, unmock it or delete the assertion.
+**mock 不配断言。** mock 断言在 mock 在场时通过，在 mock 缺席时失败。它什么也没说组件。断言真实组件的行为。如果你在检查的是 mock，就去掉 mock，或删掉这条断言。
 
 ```typescript
-// ✅ Real behavior
+// 真实行为
 expect(screen.getByRole('navigation')).toBeInTheDocument();
 
-// ❌ Mock existence
+// mock 的存在
 expect(screen.getByTestId('sidebar-mock')).toBeInTheDocument();
 ```
 
-**Mock at the right level.** Learn every side effect of the real method
-before replacing it; mock the slow or external operation and keep what
-the test depends on real. When unsure, run the test against the real
-implementation first and observe what actually needs to happen.
+**在正确的层 mock。** 替换真实方法之前，先弄清它的每一个副作用。mock 慢的或外部的操作，把测试依赖的部分留成真实的。拿不准时，先对着真实实现跑测试，看实际需要发生什么。
 
 ```typescript
-// ❌ The mock swallows the config write that duplicate detection reads
+// mock 吞掉了重复检测要读的配置写入
 vi.mock('ToolCatalog', () => ({
   discoverAndCacheTools: vi.fn().mockResolvedValue(undefined)
 }));
 
-// ✅ Mock only the slow server startup; the config write stays real
+// 只 mock 慢的服务器启动。配置写入保持真实
 vi.mock('MCPServerManager');
 ```
 
-**Make doubles specific.** When arguments, call counts, or ordering are
-part of the contract, assert them — a fake that accepts anything verifies
-nothing. Give each branch (success, error, malformed) its own fixture or
-spy, so the wrong branch cannot satisfy the expectation.
+**替身要具体。** 参数、调用次数或顺序是契约的一部分时，断言它们。什么都接受的假对象什么也没验证。给每个分支（成功、错误、畸形）自己的夹具或 spy，让错误的分支不能满足期望。
 
-**Mirror real data completely.** Mock the complete structure as it exists
-in reality — all documented fields — not just the ones your test reads.
-Partial mocks fail silently when downstream code reads an omitted field:
-the test passes while integration breaks.
+**完整镜像真实数据。** mock 真实存在的完整结构（全部有文档的字段），不只是测试读到的那些。部分 mock 在下游读到被省略的字段时会静默失败：测试通过，集成却坏了。
 
-**Production classes carry production methods only.** Cleanup that only
-tests need lives in test utilities, never as a `destroy()` on the
-production class. Ask: is this method called only from tests? Does this
-class own this resource's lifecycle? Wrong answers → test utility.
+**生产类只带生产方法。** 只有测试需要的清理放在测试工具里，绝不做成生产类上的 `destroy()`。问：这个方法是不是只从测试调用？这个类是不是拥有这个资源的生命周期？答错了，就放到测试工具。
 
-**Prefer real components over complex mocks.** When mock setup outgrows
-the test logic, mocks miss methods the real components have, or tests
-break when the mock changes, switch to an integration test with real
-components.
+**复杂 mock 不如真实组件。** mock 搭建超过测试逻辑、mock 缺了真实组件有的方法，或 mock 一变测试就坏时，改成用真实组件的集成测试。
 
-## Tests Ship With the Implementation
+## 测试和实现一起交
 
-The TDD cycle — failing test, minimal implementation, cleanup — is what
-"complete" means. Ship the tests the behavior needs and only those:
-trivial code and human prose earn none, and a test written to satisfy
-process costs maintenance forever.
+TDD 循环（失败的测试、最小实现、清理）就是「完成」的意思。交行为需要的那些测试，只交那些：平凡代码和给人看的散文不配测试。为了满足流程而写的测试，会永远付维护成本。
 
-## The Mutation Check
+## 变异检查
 
-Before finishing, mentally mutate the production code; at least one test
-should fail for each realistic mutation:
+结束之前，在心里变异生产代码。每个现实的变异至少应该有一条测试失败：
 
-- Wrong constant or argument
-- Wrong branch handler
-- Missing state change or side effect
-- Empty or default return
-- Missing validation for zero, empty, nil, unauthorized, or malformed input
+- 错误的常量或参数
+- 错误的分支处理
+- 缺失的状态变化或副作用
+- 空的或默认的返回
+- 对零、空、nil、未授权或畸形输入缺少校验
 
-A mutation nothing catches marks the behavior as unprotected — or the
-test as tautological.
+没有任何测试抓住的变异，标出行为没有保护，或测试是同义反复。这是心里的检查，不是全量、端到端或打包。
 
-## Quick Reference
+## 速查
 
-| When you... | Do |
+| 当你…… | 做 |
 |-------------|-----|
-| Write any test | Name the break it catches — a bug, not a decision |
-| Pick where to test | Test across the confirmed seam, not inside the module |
-| Build an expected value | Derive it by hand; never with the code under test |
-| Test a script or document | Run it / pressure-test its consumer; never grep its text |
-| Reach for a dependency test | Test your boundary contract, not their documented mechanics |
-| Want to assert on a mocked element | Test the real component, or unmock it |
-| Are about to mock a method | Learn its side effects; mock the slow/external level |
-| Build a mock response | Mirror the real structure completely |
-| Need cleanup only tests use | Put it in test utilities |
-| Watch mock setup balloon | Switch to an integration test with real components |
-| Finish a test file | Run the mutation check |
+| 写任何测试 | 点名它抓住的破坏：是缺陷，不是决定 |
+| 选在哪测 | 穿过确认过的 seam 测，不在模块里面测 |
+| 造期望值 | 用手推。绝不用被测代码 |
+| 测脚本或文档 | 跑它，或压测它的消费者。绝不 grep 它的文本 |
+| 伸手去做依赖测试 | 测你的边界契约，不测对方写明的机制 |
+| 想断言一个被 mock 的元素 | 测真实组件，或去掉 mock |
+| 正要 mock 一个方法 | 弄清它的副作用。mock 慢的或外部的那一层 |
+| 造 mock 响应 | 完整镜像真实结构 |
+| 需要只有测试用的清理 | 放进测试工具 |
+| 看见 mock 搭建膨胀 | 改成用真实组件的集成测试 |
+| 写完一个测试文件 | 做变异检查 |
 
-## Warning Signs
+## 警告信号
 
-- Setup and assertion share the same object, guaranteeing equality
-- The test can fail only through a panic, crash, or missing selector
-- The test fails on every intentional change, never on accidental breakage
-- Expected values are hidden behind loops, builders, or helpers
-- The test greps source text, or asserts a removed symbol stays removed
-- The test would still matter if only the framework remained
-- The test exists for coverage, checking no side effect or outcome
-- An assertion checks a `*-mock` test ID, or fails if you remove the mock
-- A method is called only from test files
-- Mock setup is more than half the test, or you can't explain why the mock is needed
-- Mocking "just to be safe"
-- The test reaches inside the module instead of across its confirmed seam
+- 搭建和断言共用同一个对象，保证相等
+- 测试只能通过恐慌、崩溃或选择器缺失来失败
+- 测试在每一次故意改动上失败，在意外破坏上从不失败
+- 期望值藏在循环、构造器或辅助函数后面
+- 测试 grep 源码文本，或断言一个已删除的符号保持删除
+- 只剩下框架时这条测试仍然要紧
+- 测试为了覆盖率而存在，不检查副作用或结果
+- 断言检查一个 `*-mock` 测试 ID，或去掉 mock 它就失败
+- 一个方法只从测试文件调用
+- mock 搭建超过测试的一半，或你说不清为什么需要这个 mock
+- 「为了安全」而 mock
+- 测试伸进模块里面，而不是穿过确认过的 seam

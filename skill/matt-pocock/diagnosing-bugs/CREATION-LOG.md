@@ -1,124 +1,141 @@
-> Upstream creation history, kept as-is from `obra/superpowers`
-> `systematic-debugging` (MIT, copyright Jesse Vincent), pinned at
-> `5bf4e78011075bcfc0dc295f0724994cd123ee71`. It documents how the
-> upstream skill was extracted, not this framework's history.
+> 上游的创建记录，原文来自 `obra/superpowers` 的 `systematic-debugging`（MIT，版权 Jesse Vincent），钉在 `5bf4e78011075bcfc0dc295f0724994cd123ee71`。它记录上游技能当时怎样被抽出来，不是本框架的历史。
 
-# Creation Log: Systematic Debugging Skill
+# 创建记录：系统化调试技能
 
-Reference example of extracting, structuring, and bulletproofing a critical skill.
+抽取、组织和加固一项关键技能的参考例子。
 
-## Source Material
+现行 diagnosing-bugs 停在根因。Phase 5 不写回归测试，不改生产代码。下面出现的「实现阶段」是上游抽取时的记录，不是本框架的下一步。回归测试和修复只在活动路由把 tdd 写成下一项时由 tdd 做。
 
-Extracted debugging framework from `~/.claude/CLAUDE.md`:
-- 4-phase systematic process (Investigation → Pattern Analysis → Hypothesis → Implementation)
-- Core mandate: ALWAYS find root cause, NEVER fix symptoms
-- Rules designed to resist time pressure and rationalization
+## 源材料
 
-## Extraction Decisions
+从 `~/.claude/CLAUDE.md` 抽出的调试框架：
 
-**What to include:**
-- Complete 4-phase framework with all rules
-- Anti-shortcuts ("NEVER fix symptom", "STOP and re-analyze")
-- Pressure-resistant language ("even if faster", "even if I seem in a hurry")
-- Concrete steps for each phase
+- 四阶段过程（调查、模式分析、假设、实现）
+- 核心要求：始终找根因，绝不修症状
+- 用来抵抗时间压力和合理化的规则
 
-**What to leave out:**
-- Project-specific context
-- Repetitive variations of same rule
-- Narrative explanations (condensed to principles)
+## 抽取决定
 
-## Structure Following skill-creation/SKILL.md
+**收进来的：**
 
-1. **Rich when_to_use** - Included symptoms and anti-patterns
-2. **Type: technique** - Concrete process with steps
-3. **Keywords** - "root cause", "symptom", "workaround", "debugging", "investigation"
-4. **Flowchart** - Decision point for "fix failed" → re-analyze vs add more fixes
-5. **Phase-by-phase breakdown** - Scannable checklist format
-6. **Anti-patterns section** - What NOT to do (critical for this skill)
+- 完整的四阶段框架和全部规则
+- 反捷径（「绝不修症状」「停下来重新分析」）
+- 抗压措辞（「即使更快」「即使我看起来很赶」）
+- 每个阶段的具体步骤
 
-## Bulletproofing Elements
+**留在外面的：**
 
-Framework designed to resist rationalization under pressure:
+- 项目专属上下文
+- 同一条规则的重复变体
+- 叙述性解释（收成原则）
 
-### Language Choices
-- "ALWAYS" / "NEVER" (not "should" / "try to")
-- "even if faster" / "even if I seem in a hurry"
-- "STOP and re-analyze" (explicit pause)
-- "Don't skip past" (catches the actual behavior)
+## 按当时 skill-creation/SKILL.md 的结构
 
-### Structural Defenses
-- **Phase 1 required** - Can't skip to implementation
-- **Single hypothesis rule** - Forces thinking, prevents shotgun fixes
-- **Explicit failure mode** - "IF your first fix doesn't work" with mandatory action
-- **Anti-patterns section** - Shows exactly what shortcuts look like
+1. **丰富的 when_to_use。** 收进症状和反模式。
+2. **类型：technique。** 带步骤的具体过程。
+3. **关键词。** root cause、symptom、workaround、debugging、investigation。
+4. **流程图。** 「修复失败」的决定点：重新分析，还是再加修复。
+5. **分阶段拆开。** 可扫读的清单。
+6. **反模式一节。** 写明不要做什么。对这项技能这是关键。
 
-### Redundancy
-- Root cause mandate in overview + when_to_use + Phase 1 + implementation rules
-- "NEVER fix symptom" appears 4 times in different contexts
-- Each phase has explicit "don't skip" guidance
+本框架里，「修复失败」之后重新分析，仍然停在根因。不在诊断技能里再加修复。
 
-## Testing Approach
+## 加固要素
 
-Created 4 validation tests following skills/meta/testing-skills-with-subagents:
+框架设计成在压力下抵抗合理化：
 
-### Test 1: Academic Context (No Pressure)
-- Simple bug, no time pressure
-- **Result:** Perfect compliance, complete investigation
+### 措辞选择
 
-### Test 2: Time Pressure + Obvious Quick Fix
-- User "in a hurry", symptom fix looks easy
-- **Result:** Resisted shortcut, followed full process, found real root cause
+- 用「始终」和「绝不」，不用「应该」和「试着」
+- 「即使更快」「即使我看起来很赶」
+- 「停下来重新分析」（明确的暂停）
+- 「不要跳过去」（抓住实际会做的行为）
 
-### Test 3: Complex System + Uncertainty
-- Multi-layer failure, unclear if can find root cause
-- **Result:** Systematic investigation, traced through all layers, found source
+### 结构上的防守
 
-### Test 4: Failed First Fix
-- Hypothesis doesn't work, temptation to add more fixes
-- **Result:** Stopped, re-analyzed, formed new hypothesis (no shotgun)
+- **第 1 阶段必须做。** 不能跳到实现。
+- **一次一个假设。** 迫使思考，防止霰弹式修复。
+- **明确的失败模式。** 「如果第一次修复不行」要有强制动作。在本框架里，那个动作是回到根因，不是在诊断里继续改生产代码。
+- **反模式一节。** 把捷径长什么样写出来。
 
-**All tests passed.** No rationalizations found.
+### 重复
 
-## Iterations
+- 根因要求出现在概述、when_to_use、第 1 阶段和实现规则里
+- 「绝不修症状」在不同上下文出现四次
+- 每个阶段都有明确的「不要跳过」
 
-### Initial Version
-- Complete 4-phase framework
-- Anti-patterns section
-- Flowchart for "fix failed" decision
+## 当时的测试方式
 
-### Enhancement 1: TDD Reference
-- Added link to skills/testing/test-driven-development
-- Note explaining TDD's "simplest code" ≠ debugging's "root cause"
-- Prevents confusion between methodologies
+按 skills/meta/testing-skills-with-subagents 做了四次验证：
 
-## Final Outcome
+### 测试 1：学术上下文（没有压力）
 
-Bulletproof skill that:
-- ✅ Clearly mandates root cause investigation
-- ✅ Resists time pressure rationalization
-- ✅ Provides concrete steps for each phase
-- ✅ Shows anti-patterns explicitly
-- ✅ Tested under multiple pressure scenarios
-- ✅ Clarifies relationship to TDD
-- ✅ Ready for use
+- 简单缺陷，没有时间压力
+- **结果：** 完全照做，调查完整
 
-## Key Insight
+### 测试 2：时间压力加上明显的快修
 
-**Most important bulletproofing:** Anti-patterns section showing exact shortcuts that feel justified in the moment. When Claude thinks "I'll just add this one quick fix", seeing that exact pattern listed as wrong creates cognitive friction.
+- 用户「很赶」，症状修复看起来容易
+- **结果：** 抵制了捷径，走完过程，找到真正的根因
 
-## Usage Example
+### 测试 3：复杂系统加上不确定
 
-When encountering a bug:
-1. Load skill: matt-pocock:diagnosing-bugs
-2. Read overview (10 sec) - reminded of mandate
-3. Follow Phase 1 checklist - forced investigation
-4. If tempted to skip - see anti-pattern, stop
-5. Complete all phases - root cause found
+- 多层失败，不清楚能不能找到根因
+- **结果：** 系统化调查，追过全部层，找到源头
 
-**Time investment:** 5-10 minutes
-**Time saved:** Hours of symptom-whack-a-mole
+### 测试 4：第一次修复失败
+
+- 假设不成立，诱惑是再加修复
+- **结果：** 停下，重新分析，形成新假设（没有霰弹）
+
+四次验证都按预期。没有找到合理化。
+
+## 迭代
+
+### 最初版本
+
+- 完整的四阶段框架
+- 反模式一节
+- 「修复失败」的流程图
+
+### 增强 1：TDD 引用
+
+- 加上指向 skills/testing/test-driven-development 的链接
+- 注明 TDD 的「最简代码」不等于调试的「根因」
+- 防止两种方法被混在一起
+
+本框架里，根因之后的实现是 tdd，不是诊断技能的下一阶段。
+
+## 当时的结果
+
+一份加固过的技能，它：
+
+- 明确要求调查根因
+- 抵抗时间压力下的合理化
+- 给每个阶段具体步骤
+- 把反模式写明
+- 在多种压力场景下测过
+- 说清和 TDD 的关系
+- 可以拿来用
+
+## 关键认识
+
+**最重要的加固：** 反模式一节写出当下感觉有理的那些捷径。当模型想「我就再加这一处快修」，看到这个模式被列为错的，会产生认知摩擦。
+
+## 用法例子（按现行停点）
+
+遇到缺陷时：
+
+1. 加载技能：matt-pocock:diagnosing-bugs
+2. 读概述，想起要求
+3. 按第 1 阶段清单做调查
+4. 想跳过时，看到反模式，停下
+5. 停在根因。Phase 5 不写回归测试，不改生产代码
+
+**时间投入：** 五到十分钟。
+**省下的时间：** 不再打地鼠式地修症状。
 
 ---
 
-*Created: 2025-10-03*
-*Purpose: Reference example for skill extraction and bulletproofing*
+*创建于：2025-10-03*
+*目的：技能抽取和加固的参考例子*

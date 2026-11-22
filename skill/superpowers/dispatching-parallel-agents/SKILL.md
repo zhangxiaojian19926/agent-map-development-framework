@@ -1,167 +1,181 @@
 ---
 name: dispatching-parallel-agents
-description: Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies
+description: 面对两个或更多彼此独立、没有共享状态、也没有先后依赖的任务时使用
 ---
 
-# Dispatching Parallel Agents
+# 并行派发代理
 
-## Overview
+## 概述
 
-You delegate tasks to specialized agents with isolated context. By precisely crafting their instructions and context, you ensure they stay focused and succeed at their task. They should never inherit your session's context or history — you construct exactly what they need. This also preserves your own context for coordination work.
+你把任务交给上下文隔离的专门代理。精确写好它们的指令和上下文，它们才专注并做成这件事。它们绝不继承你这次会话的上下文或历史。你只构造它们需要的东西。这也把你自己的上下文留给协调。
 
-When you have multiple unrelated failures (different test files, different subsystems, different bugs), investigating them sequentially wastes time. Each investigation is independent and can happen in parallel.
+有多个互不相关的失败（不同测试文件、不同子系统、不同缺陷）时，串行调查浪费时间。每次调查彼此独立，可以并行。
 
-**Core principle:** Dispatch one agent per independent problem domain. Let them work concurrently.
+**核心原则：** 每个独立问题域派一个代理。让它们同时工作。
 
-## When to Use
+被委派者仍用 tdd。实现者不提交。不并行改同一段源码。本技能结束时不自己提示下一个技能。
+
+## 何时使用
 
 ```dot
 digraph when_to_use {
-    "Multiple failures?" [shape=diamond];
-    "Are they independent?" [shape=diamond];
-    "Single agent investigates all" [shape=box];
-    "One agent per problem domain" [shape=box];
-    "Can they work in parallel?" [shape=diamond];
-    "Sequential agents" [shape=box];
-    "Parallel dispatch" [shape=box];
+    "多个失败？" [shape=diamond];
+    "它们独立吗？" [shape=diamond];
+    "一个代理调查全部" [shape=box];
+    "每个问题域一个代理" [shape=box];
+    "能并行吗？" [shape=diamond];
+    "改为串行" [shape=box];
+    "并行派发" [shape=box];
 
-    "Multiple failures?" -> "Are they independent?" [label="yes"];
-    "Are they independent?" -> "Single agent investigates all" [label="no - related"];
-    "Are they independent?" -> "Can they work in parallel?" [label="yes"];
-    "Can they work in parallel?" -> "Parallel dispatch" [label="yes"];
-    "Can they work in parallel?" -> "Sequential agents" [label="no - shared state"];
+    "多个失败？" -> "它们独立吗？" [label="是"];
+    "它们独立吗？" -> "一个代理调查全部" [label="否，相关"];
+    "它们独立吗？" -> "能并行吗？" [label="是"];
+    "能并行吗？" -> "并行派发" [label="是"];
+    "能并行吗？" -> "改为串行" [label="否，共享状态"];
 }
 ```
 
-**Use when:**
-- 3+ test files failing with different root causes
-- Multiple subsystems broken independently
-- Each problem can be understood without context from others
-- No shared state between investigations
+**在这些时候用：**
 
-**Don't use when:**
-- Failures are related (fix one might fix others)
-- Need to understand full system state
-- Agents would interfere with each other
+- 三个或更多测试文件失败，根因不同
+- 多个子系统各自坏了
+- 每个问题不用别人的上下文也能理解
+- 调查之间没有共享状态
 
-## The Pattern
+**在这些时候不用：**
 
-### 1. Identify Independent Domains
+- 失败相关（修好一个可能修好其他）
+- 需要理解整个系统状态
+- 代理会互相干扰
 
-Group failures by what's broken:
-- File A tests: Tool approval flow
-- File B tests: Batch completion behavior
-- File C tests: Abort functionality
+## 模式
 
-Each domain is independent - fixing tool approval doesn't affect abort tests.
+### 1. 标出独立的域
 
-### 2. Create Focused Agent Tasks
+按坏的是什么分组：
 
-Each agent gets:
-- **Specific scope:** One test file or subsystem
-- **Clear goal:** Make these tests pass
-- **Constraints:** Don't change other code
-- **Expected output:** Summary of what you found and fixed
+- 文件 A 的测试：工具批准流
+- 文件 B 的测试：批完成行为
+- 文件 C 的测试：中止功能
 
-### 3. Dispatch in Parallel
+每个域独立。修好工具批准，不影响中止测试。
 
-Issue all three subagent dispatches in the same response — they run in parallel:
+### 2. 写出聚焦的代理任务
+
+每个代理得到：
+
+- **具体范围：** 一个测试文件或一个子系统
+- **清楚的目标：** 让这些测试通过，并且被委派者仍用 tdd
+- **约束：** 不改其他代码，不提交
+- **预期输出：** 你发现了什么、改了什么的摘要
+
+### 3. 并行派发
+
+在同一次回复里发出全部派发，它们并行跑：
 
 ```text
-Subagent (general-purpose): "Fix agent-tool-abort.test.ts failures"
-Subagent (general-purpose): "Fix batch-completion-behavior.test.ts failures"
-Subagent (general-purpose): "Fix tool-approval-race-conditions.test.ts failures"
-# All three run concurrently.
+子代理（general-purpose）：「修 agent-tool-abort.test.ts 的失败。被委派者仍用 tdd。实现者不提交。」
+子代理（general-purpose）：「修 batch-completion-behavior.test.ts 的失败。被委派者仍用 tdd。实现者不提交。」
+子代理（general-purpose）：「修 tool-approval-race-conditions.test.ts 的失败。被委派者仍用 tdd。实现者不提交。」
+# 三个同时跑。
 ```
 
-Multiple dispatch calls in one response = parallel execution. One per response = sequential.
+一次回复里多次派发等于并行。一次回复只派一个等于串行。
 
-### 4. Review and Integrate
+### 4. 评审并集成
 
-When agents return:
-- Read each summary
-- Verify fixes don't conflict
-- Run full test suite
-- Integrate all changes
+代理返回之后：
 
-## Agent Prompt Structure
+- 读每份摘要
+- 核对修复不冲突
+- 跑全量测试套件，看它们能否一起工作
+- 集成全部改动
 
-Good agent prompts are:
-1. **Focused** - One clear problem domain
-2. **Self-contained** - All context needed to understand the problem
-3. **Specific about output** - What should the agent return?
+声称验证通过仍只用 verification-before-completion 的全量、端到端和打包。实现者不提交。
+
+## 代理提示的形状
+
+好的代理提示是：
+
+1. **聚焦**：一个清楚的问题域
+2. **自足**：理解问题所需的上下文都在
+3. **对输出具体**：代理该返回什么
 
 ```markdown
-Fix the 3 failing tests in src/agents/agent-tool-abort.test.ts:
+修 src/agents/agent-tool-abort.test.ts 里失败的三条测试。被委派者仍用 tdd。实现者不提交。
 
-1. "should abort tool with partial output capture" - expects 'interrupted at' in message
-2. "should handle mixed completed and aborted tools" - fast tool aborted instead of completed
-3. "should properly track pendingToolCount" - expects 3 results but gets 0
+1. 「应该在捕获部分输出时中止工具」：期望消息里有 interrupted at
+2. 「应该处理已完成和已中止混在一起的工具」：快的工具被中止了，而不是完成
+3. 「应该正确跟踪 pendingToolCount」：期望 3 个结果，得到 0
 
-These are timing/race condition issues. Your task:
+这些是时序或竞态。你的任务：
 
-1. Read the test file and understand what each test verifies
-2. Identify root cause - timing issues or actual bugs?
-3. Fix by:
-   - Replacing arbitrary timeouts with event-based waiting
-   - Fixing bugs in abort implementation if found
-   - Adjusting test expectations if testing changed behavior
+1. 读测试文件，理解每条测试验证什么
+2. 找出根因：时序问题，还是真的缺陷
+3. 这样修：
+   - 用基于事件的等待替换任意超时
+   - 若中止实现有缺陷，修那个缺陷
+   - 若测的是已经变了的行为，调整测试期望
 
-Do NOT just increase timeouts - find the real issue.
+不要只把超时加大。找到真正的问题。
 
-Return: Summary of what you found and what you fixed.
+返回：你发现了什么、改了什么的摘要。不提交。
 ```
 
-## Common Mistakes
+## 常见错误
 
-**❌ Too broad:** "Fix all the tests" - agent gets lost
-**✅ Specific:** "Fix agent-tool-abort.test.ts" - focused scope
+**太宽：** 「把所有测试都修好」。代理会迷路。
+**具体：** 「修 agent-tool-abort.test.ts」。范围聚焦。
 
-**❌ No context:** "Fix the race condition" - agent doesn't know where
-**✅ Context:** Paste the error messages and test names
+**没有上下文：** 「修竞态」。代理不知道在哪。
+**有上下文：** 贴上错误信息和测试名。
 
-**❌ No constraints:** Agent might refactor everything
-**✅ Constraints:** "Do NOT change production code" or "Fix tests only"
+**没有约束：** 代理可能什么都重构。
+**有约束：** 「不要改生产代码」或「只修测试」，并且被委派者仍用 tdd。
 
-**❌ Vague output:** "Fix it" - you don't know what changed
-**✅ Specific:** "Return summary of root cause and changes"
+**输出含糊：** 「修掉它」。你不知道改了什么。
+**输出具体：** 「返回根因和改动的摘要」。
 
-## When NOT to Use
+## 何时不用
 
-**Related failures:** Fixing one might fix others - investigate together first
-**Need full context:** Understanding requires seeing entire system
-**Exploratory debugging:** You don't know what's broken yet
-**Shared state:** Agents would interfere (editing same files, using same resources)
+**相关的失败：** 修好一个可能修好其他。先放在一起调查。
+**需要完整上下文：** 理解它必须看见整个系统。
+**探索式调试：** 你还不知道坏的是什么。
+**共享状态：** 代理会互相干扰（改同一批文件，用同一份资源）。
 
-## Real Example from Session
+## 会话里的真实例子
 
-**Scenario:** 6 test failures across 3 files after major refactoring
+**场景：** 大重构之后，三个文件里有六条测试失败。
 
-**Failures:**
-- agent-tool-abort.test.ts: 3 failures (timing issues)
-- batch-completion-behavior.test.ts: 2 failures (tools not executing)
-- tool-approval-race-conditions.test.ts: 1 failure (execution count = 0)
+**失败：**
 
-**Decision:** Independent domains - abort logic separate from batch completion separate from race conditions
+- agent-tool-abort.test.ts：三条失败（时序）
+- batch-completion-behavior.test.ts：两条失败（工具没执行）
+- tool-approval-race-conditions.test.ts：一条失败（执行次数等于 0）
 
-**Dispatch:**
+**决定：** 域是独立的。中止逻辑、批完成、竞态彼此分开。
+
+**派发：**
+
 ```
-Agent 1 → Fix agent-tool-abort.test.ts
-Agent 2 → Fix batch-completion-behavior.test.ts
-Agent 3 → Fix tool-approval-race-conditions.test.ts
+代理 1 → 修 agent-tool-abort.test.ts
+代理 2 → 修 batch-completion-behavior.test.ts
+代理 3 → 修 tool-approval-race-conditions.test.ts
 ```
 
-**Results:**
-- Agent 1: Replaced timeouts with event-based waiting
-- Agent 2: Fixed event structure bug (threadId in wrong place)
-- Agent 3: Added wait for async tool execution to complete
+**结果：**
 
-**Integration:** All fixes independent, no conflicts, full suite green
+- 代理 1：用基于事件的等待替换了超时
+- 代理 2：修了事件结构的缺陷（threadId 放错了地方）
+- 代理 3：加上等待，让异步工具执行完成
 
-## Verification
+**集成：** 修复彼此独立，没有冲突。全量套件变绿仍要由 verification-before-completion 用新鲜证据声称。
 
-After agents return:
-1. **Review each summary** - Understand what changed
-2. **Check for conflicts** - Did agents edit same code?
-3. **Run full suite** - Verify all fixes work together
-4. **Spot check** - Agents can make systematic errors
+## 验证
+
+代理返回之后：
+
+1. **审每份摘要**：弄清改了什么
+2. **查冲突**：代理是否改了同一处代码
+3. **跑全量套件**：核对修复能否一起工作。声称通过留给 verification-before-completion
+4. **抽查**：代理会犯系统性错误

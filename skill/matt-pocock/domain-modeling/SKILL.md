@@ -1,74 +1,59 @@
 ---
 name: domain-modeling
-description: Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a GLOSSARY.md, or recording or editing an ADR.
+description: 建立并磨尖项目的领域模型。讨论代码库术语、编写或修改术语表，或记录、修改决策时使用。在本框架里，落点以 framework-rules.md 为准。
 ---
 
-# Domain Modeling
+# 领域建模
 
-Actively build and sharpen the project's domain model as you design. This is the *active* discipline: challenging terms, inventing edge-case scenarios, and writing the glossary and decisions down the moment they crystallise. (Merely *reading* `GLOSSARY.md` for vocabulary is not this skill: that's a one-line habit any skill can do. This skill is for when you're changing the model, not just consuming it.)
+设计时主动建立并磨尖项目的领域模型。这是主动的纪律：质疑术语，发明边界场景，术语和决定一定下来就写下来。（仅仅为了词汇去读术语表不是本技能。那是任何技能都能做的一行习惯。本技能用于你在改变模型，而不只是消费它。）
 
-## File structure
+在本框架里，术语表落在 `docs/project/`，不另建一套 ADR。两处不一致时，以 [framework-rules.md](framework-rules.md) 为准。本技能不把规格、计划或实现写成下一项。
 
-Most repos have a single context:
+## 文件结构
 
-```
-/
-├── GLOSSARY.md
-├── docs/
-│   └── adr/
-│       ├── 0001-event-sourced-orders.md
-│       └── 0002-postgres-for-write-model.md
-└── src/
-```
-
-If a `GLOSSARY-MAP.md` exists at the root, the repo has multiple contexts. The map points to where each one lives:
+本框架的落点：
 
 ```
-/
-├── GLOSSARY-MAP.md
-├── docs/
-│   └── adr/                          ← system-wide decisions
-├── src/
-│   ├── ordering/
-│   │   ├── GLOSSARY.md
-│   │   └── docs/adr/                 ← context-specific decisions
-│   └── billing/
-│       ├── GLOSSARY.md
-│       └── docs/adr/
+docs/project/GLOSSARY.md          单一上下文
+docs/project/GLOSSARY-MAP.md       多个上下文，指向每个上下文自己的术语表
 ```
 
-Create files lazily: only when you have something to write. If no `GLOSSARY.md` exists, create one when the first term is resolved. If no `docs/adr/` exists, create it when the first ADR is needed.
+决定记在该 change 的 `design.md`、`docs/project/architecture.md`、`docs/project/constraints.md`，或模块自己的局部规则。不创建 `docs/adr/` 作为第二套记录。
 
-## During the session
+上游若把 `GLOSSARY.md` 放在仓库根、把 ADR 放在 `docs/adr/`，那是上游布局。本框架不用那套来新建文件。
 
-### Challenge against the glossary
+懒创建：只有真有东西要写时才建文件。还没有术语表时，第一个术语定下来再创建。
 
-When the user uses a term that conflicts with the existing language in `GLOSSARY.md`, call it out immediately. "Your glossary defines 'cancellation' as X, but you seem to mean Y. Which is it?"
+## 会话之中
 
-### Sharpen fuzzy language
+### 拿术语去对术语表
 
-When the user uses vague or overloaded terms, propose a precise canonical term. "You're saying 'account': do you mean the Customer or the User? Those are different things."
+用户用的术语和术语表里已有的语言冲突时，立刻指出来。「你的术语表把取消定义成 X，但你似乎指的是 Y。是哪一个？」
 
-### Discuss concrete scenarios
+### 把含糊的话说尖
 
-When domain relationships are being discussed, stress-test them with specific scenarios. Invent scenarios that probe edge cases and force the user to be precise about the boundaries between concepts.
+用户用含糊或超载的词时，提议一个精确的规范术语。「你说的账户：是指客户，还是用户？那是不同的东西。」
 
-### Cross-reference with code
+### 讨论具体场景
 
-When the user states how something works, check whether the code agrees. If you find a contradiction, surface it: "Your code cancels entire Orders, but you just said partial cancellation is possible. Which is right?"
+讨论领域关系时，用具体场景压测。造出探测边界的场景，迫使两个概念之间的边界被说清楚。
 
-### Update GLOSSARY.md inline
+### 拿代码交叉核对
 
-When a term is resolved, update `GLOSSARY.md` right there. Don't batch these up: capture them as they happen. Use the format in [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md).
+用户陈述某样东西怎么工作时，核对代码是否同意。发现矛盾就摆出来：「你的代码取消整张订单，但你刚才说部分取消是可能的。哪个对？」
 
-`GLOSSARY.md` should be totally devoid of implementation details. Do not treat `GLOSSARY.md` as a spec, a scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.
+### 就地更新术语表
 
-### Offer ADRs sparingly
+术语定下来，就在那里更新术语表。不要攒成一批。发生时就记下。格式见 [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md)。在本框架里，文件在 `docs/project/GLOSSARY.md`。
 
-Only offer to create an ADR when all three are true:
+术语表完全不放实现细节。不要把术语表当成规格、草稿纸或实现决定的仓库。它只是术语表。定义留在术语表。扩展含义留在知识页，概念页不重述定义。
 
-1. **Hard to reverse**: the cost of changing your mind later is meaningful
-2. **Surprising without context**: a future reader will wonder "why did they do it this way?"
-3. **The result of a real trade-off**: there were genuine alternatives and you picked one for specific reasons
+### 少提决策记录
 
-If any of the three is missing, skip the ADR. Use the format in [ADR-FORMAT.md](./ADR-FORMAT.md).
+本框架不另建 ADR。三个条件都成立时，把决定写进框架已经有的地方（change 的 `design.md`、项目架构或约束、模块局部规则），而不是新建 `docs/adr/`：
+
+1. **难以逆转**：以后改主意的成本是实在的
+2. **没有上下文会让人吃惊**：以后的读者会想「他们为什么这么做？」
+3. **来自真正的权衡**：有过真正的替代方案，你因具体理由选了一个
+
+三条缺任何一条，就不要另写决策记录。上游格式见 [ADR-FORMAT.md](./ADR-FORMAT.md)，这里不用它来新建目录。

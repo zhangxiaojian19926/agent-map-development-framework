@@ -1,99 +1,64 @@
-# Domain Modeling in This Framework (local adaptation)
+# 本框架里的领域建模（本地改编）
 
-> **Layer note:** [SKILL.md](SKILL.md), [GLOSSARY-FORMAT.md](GLOSSARY-FORMAT.md) and
-> [ADR-FORMAT.md](ADR-FORMAT.md) are unmodified upstream files. This file says
-> where their artifacts live here, and which half of the method this framework
-> does not use. **Where the two disagree, this file wins.**
+> **层说明：** [SKILL.md](SKILL.md)、[GLOSSARY-FORMAT.md](GLOSSARY-FORMAT.md) 和 [ADR-FORMAT.md](ADR-FORMAT.md) 是上游文件。本文件说明它们的产物在这里落在哪，以及这套方法的哪一半本框架不用。**两处不一致时，以本文件为准。**
 
-## The glossary lives in `docs/project/`
+## 术语表在 `docs/project/`
 
-Upstream puts `GLOSSARY.md` at the repository root. This framework has a
-documented directory ownership, so the glossary is a project artifact:
+上游把 `GLOSSARY.md` 放在仓库根。本框架有写明的目录所有权，所以术语表是项目产物：
 
 ```
-docs/project/GLOSSARY.md          single context
-docs/project/GLOSSARY-MAP.md       multiple contexts, points at the per-context glossaries
+docs/project/GLOSSARY.md          单一上下文
+docs/project/GLOSSARY-MAP.md       多个上下文，指向每个上下文自己的术语表
 ```
 
-- It is **human-authored**. The framework does not generate it, and
-  `docs/project/`'s generated and human sections stay separate as the layout
-  guide requires.
-- Create it lazily: only when the first term is actually resolved. An empty
-  glossary is noise.
-- The glossary keeps the **definition**; the knowledge base keeps the
-  **extended meaning**. A resolved term may get a `concept` page in the
-  knowledge base carrying its applicability, confusable objects, engineering
-  mapping, constraints and verification entry. That page points back at this
-  glossary through `source_path` and `source_sha256` and does not restate the
-  definition. The definition stays here, human-authored; the extended meaning
-  stays in the knowledge page. Neither side copies the other, so there is no
-  second source of truth. See
-  [knowledge-policy.md](../../../docs/framework/knowledge-policy.md).
-- This boundary is recorded as `KB-GLOSSARY-SPLIT`. The same boundary is
-  declared with the same marker in the knowledge policy, and the two
-  statements must change together.
+- 它由**人来写**。框架不生成它。`docs/project/` 里生成的部分和人写的部分按布局指南分开。
+- 懒创建：只在第一个术语真正定下来时才建。空术语表是噪音。
+- 术语表保留**定义**。知识库保留**扩展含义**。定下来的术语可以在知识库里有一张 `concept` 页，带上适用性、易混对象、工程映射、约束和验证入口。那一页通过 `source_path` 和 `source_sha256` 指回这份术语表，不重述定义。定义留在这里，由人来写。扩展含义留在知识页。两边都不抄另一边，所以没有第二份事实来源。见 [knowledge-policy.md](../../../docs/framework/knowledge-policy.md)。
+- 这条边界记为 `KB-GLOSSARY-SPLIT`。同一条边界在知识政策里用同一个标记声明。两处陈述必须一起改。
 
-## Decision records are already covered
+## 决策记录已经有地方
 
-Upstream offers to write ADRs under `docs/adr/` when three conditions hold:
-the decision is hard to reverse, surprising without context, and the result of
-a real trade-off.
+上游在三个条件都成立时提议把 ADR 写到 `docs/adr/`：决定难以逆转，没有上下文会让人吃惊，并且来自真正的权衡。
 
-**This framework does not create a separate ADR set.** Decisions are recorded
-where the framework already tracks them:
+**本框架不另建一套 ADR。** 决定记在框架已经跟踪它们的地方：
 
-| Kind of decision | Where it goes |
+| 决定的种类 | 落在哪里 |
 |---|---|
-| A decision about a change's scope, shape or trade-offs | the change's `design.md`, archived with the change |
-| A standing architectural constraint of the project | `docs/project/architecture.md` and `docs/project/constraints.md` |
-| A decision that only matters to one module | that module's local rules |
+| 关于某个 change 的范围、形状或权衡 | 该 change 的 `design.md`，随 change 归档 |
+| 项目的长期架构约束 | `docs/project/architecture.md` 和 `docs/project/constraints.md` |
+| 只对一个模块要紧的决定 | 该模块自己的局部规则 |
 
-A second decision-record location would be a competing source of truth for
-the same fact, which this framework's public rules forbid. The upstream ADR
-format file is included because the upstream skill links to it; it is not
-used.
+第二处决策记录会成为同一事实的竞争来源，本框架的公共规则禁止这样。上游的 ADR 格式文件留着，是因为上游技能链接了它；这里不用它。
 
-## What the method is still good for
+## 这套方法仍然有用的部分
 
-The upstream discipline is worth keeping in full for the glossary half:
+术语表这一半，上游纪律值得完整保留：
 
-- **Challenge a term against the glossary.** When the user uses a word that
-  conflicts with the agreed vocabulary, say so immediately and ask which
-  meaning is meant.
-- **Sharpen vague language.** When one word carries several meanings, propose
-  the canonical term and record the avoided ones.
-- **Stress-test with concrete scenarios.** Invent edge cases that force the
-  boundary between two concepts to be stated.
-- **Cross-check the code.** When the user describes how something works and
-  the code disagrees, surface the contradiction rather than accepting both.
-- **Keep the glossary free of implementation detail.** It defines what a
-  concept is, not how it is built.
+- **拿术语去对术语表。** 用户用的词和已同意的词汇冲突时，立刻说出来，并问指的是哪种意思。
+- **把含糊的话说尖。** 一个词带了好几种意思时，提议规范术语，并记下避开的那些。
+- **用具体场景压测。** 造出边界案例，迫使两个概念之间的边界被说出来。
+- **拿代码交叉核对。** 用户描述某样东西怎么工作，代码不同意时，把矛盾摆出来，不要两边都接受。
+- **术语表不放实现细节。** 它定义概念是什么，不定义怎么建。
 
-## Glossary and the spec
+## 术语表和规格
 
-The glossary and the ledger change describe different things and neither
-replaces the other:
+术语表和账本 change 说的是不同的事，谁也不代替谁：
 
-- The **change** says what is being built now, for this scope, with scenarios
-  and a completion state.
-- The **glossary** says what the words mean, for the project as a whole,
-  with no completion state.
+- **change** 说现在、在这个范围里在建什么，带场景和完成状态。
+- **术语表** 说这些词对整个项目是什么意思，没有完成状态。
 
-When a change resolves a term, update the glossary as part of that change's
-work — it is project fact, and it is captured in the same commit.
+某个 change 定下一个术语时，把更新术语表当作这个 change 的工作的一部分。它是项目事实，记在同一次提交里。提交仍等用户当次选择。
 
-## Where the vocabulary must be used
+## 词汇必须用在哪里
 
-A glossary that nothing reads is a dead document. Once a term is settled:
+没人读的术语表是死文档。术语定下来之后：
 
-- use it in code: module, type, function and file names
-- use it in the project's documents, including the module documents the
-  framework generates
-- use it in the knowledge pages written later, so the vocabulary does not
-  fork into a third set of words
+- 用在代码里：模块、类型、函数和文件名
+- 用在项目文档里，包括框架生成的模块文档
+- 用在后来写的知识页里，免得词汇分叉成第三套词
 
-## Further reading in this group
+## 本组进一步阅读
 
-- [SKILL.md](SKILL.md) — the upstream method
-- [GLOSSARY-FORMAT.md](GLOSSARY-FORMAT.md) — the glossary file format and the multi-context map
-- [ADR-FORMAT.md](ADR-FORMAT.md) — the upstream ADR format, not used here
+- [SKILL.md](SKILL.md)：上游方法
+- [GLOSSARY-FORMAT.md](GLOSSARY-FORMAT.md)：术语表文件格式和多上下文地图
+- [ADR-FORMAT.md](ADR-FORMAT.md)：上游 ADR 格式，这里不用

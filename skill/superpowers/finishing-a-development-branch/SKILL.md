@@ -1,31 +1,33 @@
 ---
 name: finishing-a-development-branch
-description: Use when implementation is complete, all tests pass, and you need to decide how to integrate the work
+description: 实现已经完成、需要决定如何集成时使用。提交、推送、合并、删除和清理仍等待用户当次选择。
 ---
 
-# Finishing a Development Branch
+# 结束开发分支
 
-## Overview
+## 概述
 
-**Core principle:** Verify tests → Detect environment → Present options → Execute choice → Clean up.
+**核心原则：** 核对测试，识别环境，展示选项，等用户选定，再执行选定的那一项，然后按规则清理。
 
-**Announce at start:** "I'm using the finishing-a-development-branch skill to complete this work."
+**开始时宣布：**「我在用 finishing-a-development-branch 来结束这份工作。」
 
-## Step 1: Verify Tests
+提交、推送、合并、删除和清理仍等待用户当次选择。没有选定之前，不合并、不推送、不删除。
 
-Run the project's full test suite (`npm test` / `cargo test` / `pytest` / `go test ./...`).
+## 第 1 步：核对测试
 
-**If tests fail**, report the failures and stop — the menu comes after a green suite:
+跑项目的全量测试套件（`npm test`、`cargo test`、`pytest` 或 `go test ./...`）。
+
+**测试失败**就报告失败并停止。菜单等套件变绿之后再出现。不在这里改生产代码：
 
 ```
-Tests failing (<N> failures). Must fix before completing:
+测试失败（<N> 个失败）。完成之前必须先修：
 
-[Show failures]
+[展示失败]
 ```
 
-**If tests pass:** continue to Step 2.
+**测试通过：** 进入第 2 步。
 
-## Step 2: Detect Environment
+## 第 2 步：识别环境
 
 ```bash
 GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
@@ -35,55 +37,50 @@ GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
 WORKTREE_PATH=$(git rev-parse --show-toplevel)
 ```
 
-This determines which menu to show and how cleanup works:
+这决定展示哪份菜单，以及清理怎么做：
 
-| State | Menu | Cleanup |
+| 状态 | 菜单 | 清理 |
 |-------|------|---------|
-| `GIT_DIR == GIT_COMMON` (normal repo) | Standard 3 options | No worktree to clean up |
-| `GIT_DIR != GIT_COMMON`, named branch | Standard 3 options | Provenance-based (see Step 6) |
-| `GIT_DIR != GIT_COMMON`, detached HEAD | Reduced 2 options (no merge) | Externally managed — leave in place |
+| `GIT_DIR == GIT_COMMON`（普通仓库） | 标准三项 | 没有工作区可清 |
+| `GIT_DIR != GIT_COMMON`，有名字的分支 | 标准三项 | 按来源（见第 6 步） |
+| `GIT_DIR != GIT_COMMON`，detached HEAD | 缩成两项（没有合并） | 外部管理，留在原地 |
 
-## Step 3: Determine Base Branch
+## 第 3 步：确定基线分支
 
-The base branch is whatever this work forked from — usually named in the
-plan, the conversation, or the branch's upstream. If it is not already
-known, ask: "This branch split from <your best guess> - is that correct?"
-Confirm before merging: merging into the wrong base is expensive to undo.
+基线分支是这份工作从哪分出来的，通常写在计划、对话或分支的上游里。还不知道就问：「这条分支是从 <你最好的猜测> 分出来的，对吗？」合并之前先确认。合进错误的基线，撤销很贵。
 
-## Step 4: Present Options
+## 第 4 步：展示选项
 
-**Normal repo and named-branch worktree — present exactly these 3 options:**
+**普通仓库和有名字的工作区分支，精确展示这三项：**
 
 ```
-Implementation complete. What would you like to do?
+实现已完成。你想怎么做？
 
-1. Merge back to <base-branch> locally
-2. Push and create a Pull Request
-3. Keep the branch as-is (I'll handle it later)
+1. 在本地合并回 <base-branch>
+2. 推送并创建拉取请求
+3. 保持分支原样（我以后再处理）
 
-Which option?
+选哪一项？
 ```
 
-**Detached HEAD — present exactly these 2 options:**
+**detached HEAD，精确展示这两项：**
 
 ```
-Implementation complete. You're on a detached HEAD (externally managed workspace).
+实现已完成。你在 detached HEAD 上（外部管理的工作区）。
 
-1. Push as new branch and create a Pull Request
-2. Keep as-is (I'll handle it later)
+1. 作为新分支推送并创建拉取请求
+2. 保持原样（我以后再处理）
 
-Which option?
+选哪一项？
 ```
 
-Present the menu exactly as written — concise, with every option coming
-from the list above. Discarding the work happens only in response to your
-human partner explicitly asking for it (see "If your human partner asks to
-discard the work" below). Wait for their answer; the integration decision
-is theirs.
+菜单按上面写的展示：简短，每个选项都来自这份清单。丢掉工作只在合作人明确要求时才发生（见下面「如果合作人要求丢掉工作」）。等他们的回答。集成决定是他们的。提交、推送、合并、删除和清理仍等待用户当次选择。
 
-## Step 5: Execute Choice
+## 第 5 步：执行选定项
 
-### Option 1: Merge Locally
+用户选定之后，只执行那一项。
+
+### 选项 1：本地合并
 
 ```bash
 # Get main repo root for CWD safety
@@ -99,18 +96,15 @@ git merge <feature-branch>
 <test command>
 ```
 
-If tests fail on the merged result: stop, leave the worktree and branch in
-place, and investigate — nothing has been pushed, so the merge is local
-and recoverable.
+合并结果上测试失败：停，工作区和分支留在原地，并调查。什么都还没推送，所以这次合并是本地的，可以恢复。
 
-Once the merged result is green: clean up the worktree (Step 6), then
-delete the branch:
+合并结果变绿之后：清理工作区（第 6 步），再删除分支：
 
 ```bash
 git branch -d <feature-branch>
 ```
 
-### Option 2: Push and Create PR
+### 选项 2：推送并创建拉取请求
 
 ```bash
 git push -u origin <feature-branch>
@@ -118,108 +112,95 @@ git push -u origin <feature-branch>
 # git push origin HEAD:refs/heads/<new-branch>
 ```
 
-Then create the pull/merge request against <base-branch> with the forge's
-tooling — its CLI if one is available, or the creation URL most forges
-print when you push — following the repo's PR template and conventions if
-present, and report the URL to your human partner.
+然后用仓库所用平台的工具，对 `<base-branch>` 创建拉取或合并请求。有命令行就用命令行，否则用推送时平台印出的创建地址。仓库有拉取请求模板和约定就遵守，并把地址报告给合作人。
 
-Keep the worktree — your human partner iterates on PR feedback there.
+保留工作区。合作人在那里迭代拉取请求的反馈。
 
-### Option 3: Keep As-Is
+### 选项 3：保持原样
 
-Report: "Keeping branch <name>. Worktree preserved at <path>."
+报告：「保持分支 <name>。工作区保留在 <path>。」
 
-### If your human partner asks to discard the work
+### 如果合作人要求丢掉工作
 
-This path exists only as a response to an explicit request to throw the
-work away. Confirm first:
+这条路只作为对「扔掉这份工作」的明确请求的回应。先确认：
 
 ```
-This will permanently delete:
-- Branch <name>
-- All commits: <commit-list>
-- Worktree at <path>
+这将永久删除：
+- 分支 <name>
+- 全部提交：<commit-list>
+- 位于 <path> 的工作区
 
-Type 'discard' to confirm.
+输入 discard 以确认。
 ```
 
-Wait for that exact confirmation. When it arrives:
+等那个确切的确认。它到了之后：
 
 ```bash
 MAIN_ROOT=$(git -C "$(git rev-parse --git-common-dir)/.." rev-parse --show-toplevel)
 cd "$MAIN_ROOT"
 ```
 
-Then clean up the worktree (Step 6) and force-delete the branch:
+然后清理工作区（第 6 步），并强制删除分支：
 
 ```bash
 git branch -D <feature-branch>
 ```
 
-## Step 6: Cleanup Workspace
+## 第 6 步：清理工作区
 
-**Runs for Option 1 and confirmed discards.** Options 2 and 3 always
-preserve the worktree. Both callers have already changed directory to the
-main repo root — worktree removal must run from outside the worktree —
-and use the `GIT_DIR`/`GIT_COMMON`/`WORKTREE_PATH` values captured in
-Step 2, from before that directory change.
+**只对选项 1 和已确认的丢弃运行。** 选项 2 和 3 始终保留工作区。两个调用方都已经把目录换到主仓库根。移除工作区必须在工作区外面跑，并使用第 2 步、换目录之前抓到的 `GIT_DIR`、`GIT_COMMON` 和 `WORKTREE_PATH`。
 
-**If `GIT_DIR == GIT_COMMON`:** Normal repo, no worktree to clean up. Done.
+**若 `GIT_DIR == GIT_COMMON`：** 普通仓库，没有工作区可清。结束。
 
-**If `WORKTREE_PATH` is under `.worktrees/` or `worktrees/`:** Superpowers
-created this worktree — we own cleanup:
+**若 `WORKTREE_PATH` 在 `.worktrees/` 或 `worktrees/` 下：** 这个工作区是 Superpowers 创建的，清理归我们：
 
 ```bash
 git worktree remove "$WORKTREE_PATH"
 git worktree prune  # Self-healing: clean up any stale registrations
 ```
 
-**If removal is refused** (`contains modified or untracked files`): the
-worktree holds files that exist nowhere else — uncommitted plans, notes,
-or scratch work. Never `--force` on your own initiative. Show your human
-partner what is at stake and ask:
+**若移除被拒绝**（`contains modified or untracked files`）：工作区里有别处不存在的文件，未提交的计划、笔记或草稿。不要自己加上 `--force`。把利害展示给合作人并询问：
 
 ```bash
 git -C "$WORKTREE_PATH" status --porcelain -uall
 ```
 
 ```
-Worktree removal refused — these files were never committed:
+工作区移除被拒绝。这些文件从未提交：
 
 <file list>
 
-1. Commit them to <branch> before cleanup
-2. Move them into <main repo root>
-3. Delete them (unrecoverable)
+1. 清理前先提交到 <branch>
+2. 移进 <main repo root>
+3. 删除它们（无法恢复）
 
-Which?
+选哪一项？
 ```
 
-Carry out the choice, then remove the worktree.
+执行选定项，再移除工作区。
 
-**Otherwise:** The host environment owns this workspace — leave it in
-place. If your platform provides a workspace-exit tool, use it.
+**否则：** 宿主环境拥有这个工作区，留在原地。平台提供离开工作区的工具时，用那个。
 
-## Quick Reference
+## 速查
 
-| Option | Merge | Push | Keep Worktree | Cleanup Branch |
+| 选项 | 合并 | 推送 | 保留工作区 | 清理分支 |
 |--------|-------|------|---------------|----------------|
-| 1. Merge locally | yes | - | - | yes |
-| 2. Create PR | - | yes | yes | - |
-| 3. Keep as-is | - | - | yes | - |
-| Discard (explicit request only) | - | - | - | yes (force) |
+| 1. 本地合并 | 是 | - | - | 是 |
+| 2. 创建拉取请求 | - | 是 | 是 | - |
+| 3. 保持原样 | - | - | 是 | - |
+| 丢弃（仅明确要求） | - | - | - | 是（强制） |
 
-## Common Rationalizations
+## 常见借口
 
-| Excuse | Reality |
+| 借口 | 事实 |
 |--------|---------|
-| "Tests passed earlier this session" | Run the suite on the tree you are about to integrate. A green run only proves the tree it ran on. |
-| "They obviously want it merged" | Integration is your human partner's decision. Present the menu and wait. |
-| "They seem done with this feature — I'll offer to discard it" | The menu is complete as written. Discard happens only when your human partner asks for it in so many words. |
-| "'Yeah, get rid of it' counts as confirmation" | Only the typed word `discard` authorizes deletion. |
-| "The PR is up, so the worktree is clutter now" | PR feedback gets fixed in that worktree. It stays until the work lands. |
-| "This other worktree looks stale — I'll clean it too" | Clean up only worktrees under `.worktrees/` or `worktrees/`. Everything else belongs to the host. |
-| "Removal refused — `--force` is just finishing the cleanup" | The refusal means files exist only in that worktree. `--force` destroys them permanently. Show your human partner and ask. |
-| "The merged-result failure is probably flaky" | A failing merged result stops everything. Branch and worktree stay put while you investigate. |
-| "The base branch is obviously main" | Confirm the fork point or ask. Merging into the wrong base is expensive to undo. |
-| "The push was rejected — force-push will fix it" | A rejected push means the remote moved. Investigate; force-push only on your human partner's explicit request. |
+| 「这次会话前面测试过了」 | 在你即将集成的这棵树上跑套件。一次变绿只证明它跑过的那棵树。 |
+| 「他们显然想合并」 | 集成是合作人的决定。展示菜单并等待。 |
+| 「他们好像做完这个功能了，我提议丢掉」 | 菜单按写的就是完整的。丢掉只在合作人明说时发生。 |
+| 「『行，弄掉它』算确认」 | 只有打出来的词 `discard` 才授权删除。 |
+| 「拉取请求已经开了，工作区现在是杂物」 | 拉取请求的反馈在那个工作区里修。工作落地之前它留着。 |
+| 「另一个工作区看起来过时了，我也清掉」 | 只清理 `.worktrees/` 或 `worktrees/` 下的工作区。其余属于宿主。 |
+| 「移除被拒绝，`--force` 只是把清理做完」 | 拒绝意味着文件只存在于那个工作区。`--force` 会永久毁掉它们。展示给合作人并询问。 |
+| 「合并结果失败大概是闪烁」 | 合并结果失败就全部停下。调查期间分支和工作区留在原地。 |
+| 「基线分支显然是 main」 | 确认分叉点，或询问。合进错误的基线，撤销很贵。 |
+| 「推送被拒绝，强推就能修好」 | 推送被拒绝意味着远端动过。去调查。只有合作人明确要求才强推。 |

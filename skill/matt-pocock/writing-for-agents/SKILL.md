@@ -1,81 +1,83 @@
 ---
 name: writing-for-agents
-description: Writing documents for agents. Use when creating or editing skills, or modifying AGENTS.md or CLAUDE.md.
+description: 为代理写文档。创建或编辑技能，或修改 AGENTS.md 或 CLAUDE.md 时使用。
 ---
 
-Reference for writing any document an agent consumes: a skill, an `AGENTS.md` / `CLAUDE.md`, a doc reached by a pointer. The packaging differs; the writing does not: the same levers make each one predictable, since the agent takes the same _process_ every run rather than producing the same output.
+任何代理会消费的文档，都用这份参考：技能、`AGENTS.md`、`CLAUDE.md`，或被指针指到的文档。包装不同，写法相同。同一组杠杆让每一份可预期，因为代理每次运行走的是同一套过程，而不是产出同一份输出。
 
-When the document you're writing is a skill, read [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md) for frontmatter, invocation choice, and router skills.
+你正在写的文档是技能时，读 [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md)，看前置、调用选择和路由技能。
 
-## Context pointers
+不要改人格标记，不要改 `FRAMEWORK_ENTRY`。本技能不是活动 flow 的下一项。
 
-A **context pointer** is a reference held in the agent's context that names some out-of-context material and encodes the condition for reaching it. A skill's description is one; a line in `AGENTS.md` naming a doc is the same object. The pointer's _wording_, not its target, decides when the agent reaches the material, and how reliably. A must-have target behind a weakly worded pointer is a variance bug: sharpen the wording first, and inline the material only if sharpening fails.
+## 上下文指针
 
-A pointer does two jobs: state what the material is, and list the **branches** that should trigger reaching it (a branch is a distinct case the document handles, so different runs take different paths through it). Every word of an always-loaded pointer costs on every turn, so it earns even harder pruning than the body:
+**上下文指针**是留在代理上下文里的引用。它点名上下文之外的材料，并编码何时去取。技能的描述是一种。`AGENTS.md` 里点名一份文档的一行是同一种东西。决定代理何时、多可靠地取到材料的，是指针的**措辞**，不是目标。必须有的目标藏在措辞弱的指针后面，是方差缺陷：先把措辞磨尖。只有磨尖失败，才把材料内联进来。
 
-- **Front-load the leading word**: the pointer is where it does its triggering work.
-- **One trigger per branch.** Synonyms that rename a single branch are one branch written twice; collapse them and keep only genuinely distinct branches.
-- **Cut identity the body already carries.**
+指针做两件事：说明材料是什么，并列出应该触发去取它的**分支**（分支是文档处理的一种不同情况，所以不同运行走不同路径）。始终加载的指针的每一个词，每一轮都要花钱，所以它比正文更该剪：
 
-## The two loads
+- **把引导词放在前面**：指针在那里做触发工作。
+- **每个分支一个触发。** 给同一分支换同义词，是同一分支写了两遍。合并它们，只留真正不同的分支。
+- **砍掉正文已经带着的身份。**
 
-Every document and pointer you add spends one of two budgets:
+## 两种负载
 
-- **Context load** is the cost of always-loaded material on the agent's window: an `AGENTS.md` line, a skill description, anything sitting in context every turn, spending tokens and attention whether or not it fires.
-- **Cognitive load** is the cost on the human: which documents exist and when to reach for each. The human is the index. Not a cost to minimise: it is the price of human agency; spend it where human judgement matters, remove it where it does not.
+你加上的每份文档和指针，花费两种预算之一：
 
-Material reached only through a pointer escapes context load at the price of the pointer's own line; material with no pointer at all rides entirely on cognitive load.
+- **上下文负载**是始终加载的材料在代理窗口上的成本：一行 `AGENTS.md`、一段技能描述、任何每一轮都坐在上下文里的东西。它不管有没有触发，都花令牌和注意力。
+- **认知负载**是人身上的成本：有哪些文档，何时去取哪一份。人是索引。这不是要最小化的成本。它是人的能动性的价钱。人的判断要紧的地方花它，不要紧的地方去掉它。
 
-## Information hierarchy
+只通过指针到达的材料，以指针自己那一行的代价逃脱上下文负载。完全没有指针的材料，全部骑在认知负载上。
 
-A document is built from two content types: **steps** (the ordered actions the agent performs) and **reference** (definitions, rules, facts consulted on demand). The two mix freely: all steps (a recipe), all reference (a review's rules, this skill), or both. The core decision is where each piece sits on the **information hierarchy**, a ladder ranked by how immediately the agent needs the material:
+## 信息层次
 
-1. **In-file step** is the primary tier: what the agent does, in order.
-2. **In-file reference** is consulted on demand. Often a legitimately flat peer-set (every rule of a review on one rung), which is a fine arrangement, not a smell.
-3. **Disclosed reference** is pushed out into a separate file, reached by a context pointer, loaded only when the pointer fires. Spans a sibling file in the same folder through fully external reference that lives anywhere and any document can point at.
+文档由两种内容建成：**步骤**（代理按顺序做的动作）和**参考**（按需查阅的定义、规则、事实）。两者自由混合：全是步骤（一份食谱），全是参考（评审的规则，本技能），或两者都有。核心决定是每一块坐在**信息层次**的哪一层。这架梯子按代理多急着需要材料来排：
 
-Push too little down and the top bloats; push too much and you hide material the agent actually needs. That tension is the whole decision.
+1. **文件内步骤**是首层：代理按顺序做什么。
+2. **文件内参考**按需查阅。常常是正当的平级集合（评审的每条规则在同一级），这是好的安排，不是坏味道。
+3. **披露的参考**被推到单独的文件，由上下文指针到达，只在指针触发时加载。从同一文件夹的兄弟文件，到任何地方的外部参考，任何文档都可以指向它。
 
-**Progressive disclosure** is the move down the ladder (out of the main file and behind a pointer) so the top stays legible. Not primarily a token optimisation: it is how the hierarchy is protected. Branching is the cleanest disclosure test: inline what every branch needs, and push behind a pointer what only some branches reach. When a document has steps, in-file reference that should be disclosed buries them and turns attending to them into a coin-flip: a variance lever, not just a legibility one.
+往下推得太少，顶层就胀。推得太多，你把代理真正需要的材料藏起来。这个张力就是全部决定。
 
-**Co-location** is the within-file companion: where the ladder decides _how far down_ a piece sits, co-location decides _what sits beside it_ once there. Keep a concept's definition, rules, and caveats under one heading rather than scattered, so reading one part brings its neighbours with it. The test: the document should read like documentation written for the agent. Grouped material reads that way; scattered material does not. (Distinct from duplication: that repeats one meaning in two places; scattering fragments one meaning across many.)
+**渐进披露**是沿梯子往下走（离开主文件，藏到指针后面），让顶层仍然可读。它主要不是令牌优化。它是层次怎样被保护。分支是最干净的披露检验：每个分支都需要的，内联。只有某些分支才到达的，推到指针后面。文档有步骤时，本该披露的文件内参考会把步骤埋掉，让注意它们变成抛硬币：这是方差杠杆，不只是可读性。
 
-**Sprawl** is the failure mode here: a document simply too long, even when every line is live and unique. Attention thins across the excess, and every extra line is one more to keep relevant. The cure is the ladder: disclose reference behind pointers, and split by branch or sequence so each path carries only what it needs.
+**放在一起**是文件内部的同伴：梯子决定一块坐多深，放在一起决定它到了那里旁边坐什么。把一个概念的定义、规则和注意事项放在同一个标题下，而不是散开，这样读一部分就把邻居带上。检验：文档应该读起来像写给代理的文档。成组的材料是这样。散开的不是。（这和重复不同：重复是一个意思放在两处。散开是一个意思碎成许多处。）
 
-## Steps and completion criteria
+**蔓延**是这里的失败模式：文档就是太长，即使每一行都活着、都唯一。注意力在多余的部分变薄，多出来的每一行都是还要保持相关的一行。药方是梯子：把参考披露到指针后面，按分支或顺序拆开，让每条路径只带它需要的。
 
-Every step ends on a **completion criterion**, the condition that tells the agent the work is done. Two properties make it a lever:
+## 步骤和完成标准
 
-- **Clarity**: can the agent tell done from not-done? A vague bound ("understanding reached") invites **premature completion**: ending the step before it is genuinely done, attention slipping to _being done_. The visible steps still ahead (the **post-completion steps**) supply the pull; the criterion's clarity is the resistance. Defend in order: **sharpen the bound first** (local and cheap); only if it is irreducibly fuzzy _and_ you observe the rush, hide the later steps by splitting the sequence. Hiding only works across a real context boundary (a hand-off or a subagent dispatch; an inline call leaves the later steps in context and clears nothing).
-- **Demand**: how much it requires. "Every modified model accounted for" forces thorough work where "produce a change list" does not. Demand drives **legwork** (the digging the agent does within the work, latent in the wording rather than written as its own step), and it is not step-bound: "every rule applied" binds a body of flat reference just as "every step done" binds a sequence, which is how an all-reference document still carries an exhaustiveness bar.
+每一步结束在一个**完成标准**上，告诉代理工作做完了的条件。两个性质使它成为杠杆：
 
-The strongest criteria are both checkable and exhaustive.
+- **清楚**：代理能分清做完和没做完吗？含糊的界限（「理解达到了」）邀请**过早完成**：步骤还没真正做完就结束，注意力滑向「做完了」。后面还看得见的步骤（**完成后的步骤**）提供拉力。标准的清楚是阻力。按顺序守：先**把界限磨尖**（局部、便宜）。只有它不可还原地糊，并且你观察到赶工，才用拆开序列来藏起后面的步骤。藏起来只在真正的上下文边界上起作用（一次交接或一次子代理派发。内联调用让后面的步骤留在上下文里，什么也清不掉）。
+- **要求**：它要求多少。「每个改过的模型都有交代」迫使做透，「产出一份改动清单」则不会。要求驱动**腿功**（代理在工作内部做的挖掘，潜在于措辞里，而不是写成自己的一步）。它不绑在步骤上：「每条规则都用了」约束一堆平的参考，正如「每一步都做了」约束一个序列。全是参考的文档仍然可以带一条穷尽的杠。
 
-## When to split
+最强的标准既可核对，又穷尽。
 
-Splitting one document into two spends one of the two loads, so split only when the cut earns it:
+## 何时拆开
 
-- **By sequence**: split a run of steps where the post-completion steps tempt the agent to rush the one in front of it. Keeping them out of view drives more legwork on the current task. Beware the reverse: merging sequences exposes each step's later steps to what follows, inviting premature completion.
-- **By invocation**, skill-specific: see [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md).
+把一份文档拆成两份，花费两种负载之一，所以只在这一刀值得时才拆：
 
-## Leading words
+- **按顺序**：拆开一串步骤，当完成后的步骤诱惑代理赶当前这一步。把它们移出视线，会让当前任务做更多腿功。小心反过来：把序列合并，会把每一步后面的步骤暴露给后续，邀请过早完成。
+- **按调用**，技能特有：见 [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md)。
 
-A **leading word** is a compact concept already living in the model's pretraining that the agent thinks with while running the document (_lesson_, _fog of war_, _tracer bullets_). Repeated as a token, never as a sentence, it accumulates a distributed definition and anchors a whole region of behaviour in the fewest tokens, by recruiting priors the model already holds. Coining your own works if you define it clearly, but a made-up word recruits no priors: you pay in definition tokens what a pretrained word gives free; reach for an existing word first.
+## 引导词
 
-It anchors twice. In the body, _execution_: the agent reaches for the same behaviour every time the word appears, and inside flat reference it focuses attention on a class of thing to look for. In a pointer, _invocation_: when the same word lives in your prompts, your docs, and your codebase, the agent links that shared language to the material and reaches it more reliably.
+**引导词**是已经活在模型预训练里的紧凑概念，代理跑文档时用它来想（课程、战争迷雾、示踪弹）。作为词元重复，绝不作为句子。它积累一个分布的定义，用最少的词元锚住一整片行为，靠征用模型已经有的先验。自己造词，定义清楚也能用，但生造的词征用不到先验：预训练词免费给你的，你用定义词元来付。先伸手去拿已有的词。
 
-Hunt for opportunities to refactor with leading words. A triad spelled out at three sites, a pointer spending a sentence to gesture at one idea. Each is a passage begging to collapse into a single token:
+它锚两次。在正文里是**执行**：这个词一出现，代理就伸手去拿同一行为。在平的参考里，它把注意力聚焦到一类要找的东西。在指针里是**调用**：同一个词活在你的提示、文档和代码库里时，代理把这套共享语言连到材料上，更可靠地取到它。
 
-- "fast, deterministic, low-overhead" → _tight_ (a _tight_ loop).
-- "a loop you believe in" → _red_, turning a fuzzy gate into a binary observable state (the loop goes _red_ on the bug, or it doesn't).
+找机会用引导词来重构。一个三元组在三处写全，一个指针花一句去指一个想法。每一处都是乞求塌成一个词元的段落：
 
-You win twice: fewer tokens, and a sharper hook for the agent to hang its thinking on. Assume every document is carrying restatements that leading words retire. Go find them.
+- 「快、确定、开销低」收成紧（一个紧的环）。
+- 「你相信的一个环」收成红，把一道糊的门变成可观察的二元状态（环在缺陷上变红，或者不变）。
 
-**Negation** is the failure mode beside this lever: steering by prohibition drags the forbidden behaviour into context and makes it _more_ available, not less. _Don't think of an elephant_, and the elephant is all there is; the negation is a weak modifier the strongly-activated concept overruns, so the ban half-reads as an instruction to do the thing. Prompt the **positive**: state the target behaviour ("write one-line comments") so the banned one is never spoken. A prohibition earns its place only as a hard guardrail you cannot phrase positively; even then, pair it with the positive target so attention lands on what to do.
+你赢两次：词元更少，代理挂思考的钩更尖。假定每份文档都带着引导词可以退役的复述。去找到它们。
 
-## Pruning
+**否定**是这根杠杆旁边的失败模式：用禁止来驾驶，把被禁的行为拖进上下文，让它更可用，而不是更不可用。别去想一头大象，大象就成了全部。否定是弱修饰，被强烈激活的概念盖过，所以禁令有一半读成去做那件事的指令。提示**肯定的**：说出目标行为（「写一行注释」），让被禁的那个从不被说出来。禁止只有在你无法正面说出的硬护栏上才挣得位置。即便那时，也配上肯定的目标，让注意力落在要做什么。
 
-- Keep each meaning in a **single source of truth**: one authoritative place, so changing the behaviour is a one-place edit. **Duplication** (the same meaning in more than one place) costs maintenance and tokens, and inflates a meaning's prominence on the ladder past its real rank. (The accidental inverse of a leading word, which repeats a token on purpose, never the meaning.)
-- The **environment** is a source of truth too (`package.json` scripts, config files, the directory layout, `--help` output), and a document that restates it is a **cache**: a copy of a lookup, earning its load only when the lookup is expensive. Cache what the agent cannot find by looking: the unwritten convention, the reason behind a choice, the gotcha no config confesses. Leave the one-file, one-command lookups to the environment, where they cannot go stale.
-- Check every line for **relevance**: does it still bear on what the document does? A line loses relevance by never bearing on the task (mere exposition, or a branch that should be disclosed) or by going stale as the behaviour or world it describes changes. Shorter documents are easier to keep relevant. Without a pruning discipline the default fate is **sediment**: stale layers that settle because adding feels safe and removing feels risky, until you must core down through them to find what is still live.
-- Hunt **no-ops** sentence by sentence: an instruction the model already obeys by default pays load to say nothing. The test (does it change behaviour versus the default?) is model-relative, not reader-relative: two people disagreeing about a no-op disagree about the default, and settle it by running the document, not by debate. When a sentence fails, delete the whole sentence rather than trim words from it. The test also grades leading words: a word too weak to beat the default (_be thorough_ when the agent is already thorough-ish) is a no-op, and the fix is a stronger word (_relentless_), not a different technique.
+## 修剪
+
+- 每个意思保持**单一事实来源**：一个权威的地方，改行为就是改一处。**重复**（同一意思放在不止一处）花费维护和词元，并把一个意思在梯子上的显著度抬过它的真实等级。（这是引导词的意外反面：引导词故意重复词元，从不重复意思。）
+- **环境**也是事实来源（`package.json` 的脚本、配置文件、目录布局、`--help` 的输出）。复述它的文档是**缓存**：一份查找的副本，只在查找很贵时才挣得它的负载。缓存代理靠看找不到的东西：没写下来的约定、一个选择背后的理由、没有配置会承认的陷阱。把一个文件、一条命令的查找留给环境，它们在那里不会过时。
+- 每一行查**相关性**：它还关系到文档在做的事吗？一行失去相关性，是因为它从不关系到任务（只是解说，或一个本该披露的分支），或它所描述的行为或世界变了，它过时了。更短的文档更容易保持相关。没有修剪纪律，默认的命运是**沉积**：过时的层沉下来，因为加感觉安全、删感觉冒险，直到你必须挖穿它们才找到还活着的。
+- 一句一句地猎**空操作**：模型默认已经服从的指令，花钱却什么也没说。检验（相对默认，它改变行为吗）是相对模型的，不是相对读者的。两个人对一条空操作意见不同，是对默认意见不同，靠跑文档来解决，不靠辩论。一句失败了，删整句，而不是从里面削词。检验也给引导词打分：弱到打不赢默认的词（代理已经差不多彻底时还说「要彻底」）是空操作。修法是更强的词（不懈），不是换一种技术。

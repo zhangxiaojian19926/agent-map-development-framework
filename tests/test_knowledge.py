@@ -297,7 +297,7 @@ class KnowledgeTests(unittest.TestCase):
         template = (ROOT / "skill/llm-wiki/templates/engineering-template.md").read_text(encoding="utf-8")
         self.assertIn("artifact_kind", template)
         self.assertIn("concept", template)
-        self.assertIn("does not restate the definition", template)
+        self.assertIn("概念页不重述定义", template)
         self.assertIn("applies_when", template)
 
     def test_the_glossary_boundary_is_declared_in_one_place(self):

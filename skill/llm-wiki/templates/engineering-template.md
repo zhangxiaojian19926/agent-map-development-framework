@@ -22,15 +22,15 @@ affects: []
 
 # {{TITLE}}
 
-`artifact_kind` is design, requirement, plan, problem, module, verification, constraint, or concept.
-`status` is approved, verified, temporary-workaround, superseded, retracted, or needs-review. A temporary workaround states that the root cause remains.
-A page with status `superseded` names its successor in `superseded_by` and is kept but no longer counts as a rule. A page with status `retracted` states why in `retraction_reason`; the original event stays, it just no longer guides new work. A page with status `needs-review` is being questioned and must not be used as a confirmed rule until it is settled.
-EXTRACTED follows the source. INFERRED is synthesis and is not a released fact.
-Same `source_sha256` is not written again. A changed source updates this page and log.md.
-`applies_when` states the conditions this conclusion holds under. `not_applicable_when` states the conditions it must not be used under. A value that is still an unfilled `{{placeholder}}` counts as missing.
-`artifact_kind` problem and concept must declare a non-empty `applies_when`; problem must also declare a non-empty `not_applicable_when`. `requirement` does not require them.
-`preconditions`, `confusable_with`, `supersedes`, `superseded_by`, `derived_from` and `affects` are optional and may stay empty.
-A concept page does not restate the definition: it points at the project glossary through `source_path` and `source_sha256` and adds only the extended meaning — applicability, confusable objects, engineering mapping, constraints, and where to verify it.
+`artifact_kind` 是 design、requirement、plan、problem、module、verification、constraint 或 concept。
+`status` 是 approved、verified、temporary-workaround、superseded、retracted 或 needs-review。临时变通要写明根因仍在。
+`status` 为 `superseded` 的页在 `superseded_by` 里点名后继，页面保留，但不再算规则。`status` 为 `retracted` 的页在 `retraction_reason` 里写明原因；原来的事件还在，只是不再指导新工作。`status` 为 `needs-review` 的页正在被质疑，定下来之前不得当作已确认的规则。
+EXTRACTED 跟随来源。INFERRED 是综合，不是已发布的事实。
+同一个 `source_sha256` 不重复写入。来源变了，就更新这一页和 log.md。
+`applies_when` 写这条结论在什么条件下成立。`not_applicable_when` 写什么条件下不得使用它。值仍是没填的 `{{placeholder}}`，就视为缺失。
+`artifact_kind` 为 problem 和 concept 时必须声明非空的 `applies_when`；problem 还必须声明非空的 `not_applicable_when`。`requirement` 不要求它们。
+`preconditions`、`confusable_with`、`supersedes`、`superseded_by`、`derived_from` 和 `affects` 可选，可以留空。
+概念页不重述定义：它通过 `source_path` 和 `source_sha256` 指向项目术语表，只补充扩展含义，包括适用性、易混对象、工程映射、约束，以及到哪里验证。
 
 ## 记录
 

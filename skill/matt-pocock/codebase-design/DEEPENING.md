@@ -1,37 +1,39 @@
-# Deepening
+# 加深
 
-How to deepen a cluster of shallow modules safely, given its dependencies. Assumes the vocabulary in [SKILL.md](SKILL.md): **module**, **interface**, **seam**, **adapter**.
+在给定依赖的情况下，怎样安全地加深一簇浅模块。假定词汇来自 [SKILL.md](SKILL.md)：**module**、**interface**、**seam**、**adapter**。
 
-## Dependency categories
+本文件是设计参考。它不开始实现。下一项由活动 flow 宣布。
 
-When assessing a candidate for deepening, classify its dependencies. The category determines how the deepened module is tested across its seam.
+## 依赖类别
 
-### 1. In-process
+评估一个加深候选时，给它的依赖分类。类别决定加深后的模块怎样跨 seam 来测。
 
-Pure computation, in-memory state, no I/O. Always deepenable: merge the modules and test through the new interface directly. No adapter needed.
+### 1. 进程内
 
-### 2. Local-substitutable
+纯计算、内存状态、没有输入输出。总是可以加深：合并模块，直接通过新接口测试。不需要适配器。
 
-Dependencies that have local test stand-ins (PGLite for Postgres, in-memory filesystem). Deepenable if the stand-in exists. The deepened module is tested with the stand-in running in the test suite. The seam is internal; no port at the module's external interface.
+### 2. 本地可替换
 
-### 3. Remote but owned (Ports & Adapters)
+有本地测试替身的依赖（Postgres 用 PGLite，内存文件系统）。替身存在就可以加深。加深后的模块在测试套件里带着替身来测。seam 是内部的。模块的外部接口上没有端口。
 
-Your own services across a network boundary (microservices, internal APIs). Define a **port** (interface) at the seam. The deep module owns the logic; the transport is injected as an **adapter**. Tests use an in-memory adapter. Production uses an HTTP/gRPC/queue adapter.
+### 3. 远程但归自己（端口与适配器）
 
-Recommendation shape: *"Define a port at the seam, implement an HTTP adapter for production and an in-memory adapter for testing, so the logic sits in one deep module even though it's deployed across a network."*
+网络边界另一边的你自己的服务（微服务、内部接口）。在 seam 上定义一个**端口**（接口）。深模块拥有逻辑。传输作为 **adapter** 注入。测试用内存适配器。生产用 HTTP、gRPC 或队列适配器。
 
-### 4. True external (Mock)
+建议的形状：「在 seam 上定义一个端口，生产实现一个 HTTP 适配器，测试实现一个内存适配器，这样即使部署跨了网络，逻辑仍坐在一个深模块里。」
 
-Third-party services (Stripe, Twilio, etc.) you don't control. The deepened module takes the external dependency as an injected port; tests provide a mock adapter.
+### 4. 真正的外部（Mock）
 
-## Seam discipline
+你控制不了的第三方服务（Stripe、Twilio 等）。加深后的模块把外部依赖当作注入的端口。测试提供一个 mock 适配器。
 
-- **One adapter means a hypothetical seam. Two adapters means a real one.** Don't introduce a port unless at least two adapters are justified (typically production + test). A single-adapter seam is just indirection.
-- **Internal seams vs external seams.** A deep module can have internal seams (private to its implementation, used by its own tests) as well as the external seam at its interface. Don't expose internal seams through the interface just because tests use them.
+## Seam 纪律
 
-## Testing strategy: replace, don't layer
+- **一个适配器意味着假设的 seam。两个适配器意味着真的。** 除非至少两个适配器有理由（通常是生产加测试），否则不要引入端口。单适配器的 seam 只是间接。
+- **内部 seam 对外部 seam。** 深模块可以有内部 seam（私有于实现，供它自己的测试用），也可以有接口上的外部 seam。不要只因为测试用了内部 seam，就把它们暴露到接口上。
 
-- Old unit tests on shallow modules become waste once tests at the deepened module's interface exist; delete them.
-- Write new tests at the deepened module's interface. The **interface is the test surface**.
-- Tests assert on observable outcomes through the interface, not internal state.
-- Tests should survive internal refactors, since they describe behaviour, not implementation. If a test has to change when the implementation changes, it's testing past the interface.
+## 测试策略：替换，不要叠层
+
+- 加深后的模块接口上已经有测试之后，浅模块上只测内部的旧单元测试变成浪费，可以删掉那些已被接口测试覆盖的。不要为了让失败消失而删测试、skip 或放宽。删除、skip 或放宽不能当成通过。
+- 在加深后的模块接口上写新测试。**接口就是测试面。**
+- 测试通过接口断言可观察的结果，不断言内部状态。
+- 测试应挺过内部重构，因为它们描述行为，不描述实现。实现一变测试就得改，说明它测过了接口。

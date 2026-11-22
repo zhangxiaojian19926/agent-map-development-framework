@@ -1,187 +1,228 @@
-# Persuasion Principles for Skill Design
+# 技能设计的说服原则
 
-## Overview
+## 概述
 
-LLMs respond to the same persuasion principles as humans. Understanding this psychology helps you design more effective skills - not to manipulate, but to ensure critical practices are followed even under pressure.
+大语言模型对人和人一样的说服原则有反应。理解这套心理，是为了把关键做法在压力下仍然做下去，不是为了操纵。
 
-**Research foundation:** Meincke et al. (2025) tested 7 persuasion principles with N=28,000 AI conversations. Persuasion techniques more than doubled compliance rates (33% → 72%, p < .001).
+**研究基础：** Meincke 等人（2025）用 N=28000 次 AI 对话测了七条说服原则。说服手法把遵从率提高了一倍多（33% 到 72%，p < .001）。
 
-## The Seven Principles
+本文件是参考。它不宣布活动 flow 的下一步。纪律类技能里的停点以活动 flow 和对应技能为准：诊断停在根因，变绿只看刚写的那条测试和关联局部快测，评审不改业务源码。
 
-### 1. Authority
-**What it is:** Deference to expertise, credentials, or official sources.
+## 七条原则
 
-**How it works in skills:**
-- Imperative language: "YOU MUST", "Never", "Always"
-- Non-negotiable framing: "No exceptions"
-- Eliminates decision fatigue and rationalization
+### 1. 权威
 
-**When to use:**
-- Discipline-enforcing skills (TDD, verification requirements)
-- Safety-critical practices
-- Established best practices
+**它是什么：** 对专长、资格或官方来源的服从。
 
-**Example:**
+**在技能里怎么起作用：**
+
+- 命令式措辞：「必须」「绝不」「始终」
+- 不可商量的框定：「没有例外」
+- 去掉决策疲劳和合理化
+
+**何时用：**
+
+- 执行纪律的技能（TDD、验证要求）
+- 安全关键的做法
+- 已经确立的最佳实践
+
+**例子：**
+
 ```markdown
-✅ Write code before test? Delete it. Start over. No exceptions.
-❌ Consider writing tests first when feasible.
+先写了代码再写测试？删掉它。从头来。没有例外。
+可行时考虑先写测试。
 ```
 
-### 2. Commitment
-**What it is:** Consistency with prior actions, statements, or public declarations.
+上一行是强的。下一行是弱的。
 
-**How it works in skills:**
-- Require announcements: "Announce skill usage"
-- Force explicit choices: "Choose A, B, or C"
-- Use tracking: todos for checklists
+### 2. 承诺
 
-**When to use:**
-- Ensuring skills are actually followed
-- Multi-step processes
-- Accountability mechanisms
+**它是什么：** 和先前的行动、陈述或公开声明保持一致。
 
-**Example:**
+**在技能里怎么起作用：**
+
+- 要求宣布：「宣布正在用哪个技能」
+- 迫使明确选择：「选 A、B 或 C」
+- 用跟踪：清单用待办
+
+**何时用：**
+
+- 确保技能真的被照着做
+- 多步过程
+- 问责机制
+
+**例子：**
+
 ```markdown
-✅ When you find a skill, you MUST announce: "I'm using [Skill Name]"
-❌ Consider letting your partner know which skill you're using.
+找到技能时，必须宣布：「我正在用 [技能名]」
+考虑让搭档知道你在用哪个技能。
 ```
 
-### 3. Scarcity
-**What it is:** Urgency from time limits or limited availability.
+上一行是强的。下一行是弱的。tasks.md 的勾选仍等该切片 TASK_VERIFIED。本原则不把勾选提前。
 
-**How it works in skills:**
-- Time-bound requirements: "Before proceeding"
-- Sequential dependencies: "Immediately after X"
-- Prevents procrastination
+### 3. 稀缺
 
-**When to use:**
-- Immediate verification requirements
-- Time-sensitive workflows
-- Preventing "I'll do it later"
+**它是什么：** 来自时限或有限可得的紧迫。
 
-**Example:**
+**在技能里怎么起作用：**
+
+- 有时限的要求：「继续之前」
+- 顺序依赖：「紧接在 X 之后」
+- 防止拖延
+
+**何时用：**
+
+- 立刻要做的验证要求
+- 对时间敏感的流程
+- 防止「我以后再做」
+
+**例子：**
+
 ```markdown
-✅ After completing a task, IMMEDIATELY request code review before proceeding.
-❌ You can review code when convenient.
+完成一个任务后，继续之前立刻请求代码评审。
+方便的时候可以评审代码。
 ```
 
-### 4. Social Proof
-**What it is:** Conformity to what others do or what's considered normal.
+上一行是强的。下一行是弱的。评审仍然不改业务源码。低风险不派独立上下文。
 
-**How it works in skills:**
-- Universal patterns: "Every time", "Always"
-- Failure modes: "X without Y = failure"
-- Establishes norms
+### 4. 社会证明
 
-**When to use:**
-- Documenting universal practices
-- Warning about common failures
-- Reinforcing standards
+**它是什么：** 顺从别人在做的，或被认为正常的。
 
-**Example:**
+**在技能里怎么起作用：**
+
+- 普遍模式：「每一次」「始终」
+- 失败模式：「有 X 没有 Y 就是失败」
+- 建立规范
+
+**何时用：**
+
+- 记录普遍做法
+- 警告常见失败
+- 加固标准
+
+**例子：**
+
 ```markdown
-✅ Checklists without todo tracking = steps get skipped. Every time.
-❌ Some people find a todo list helpful for checklists.
+清单没有待办跟踪，步骤就会被跳过。每一次都是。
+有些人觉得待办清单对清单有帮助。
 ```
 
-### 5. Unity
-**What it is:** Shared identity, "we-ness", in-group belonging.
+上一行是强的。下一行是弱的。
 
-**How it works in skills:**
-- Collaborative language: "our codebase", "we're colleagues"
-- Shared goals: "we both want quality"
+### 5. 一体
 
-**When to use:**
-- Collaborative workflows
-- Establishing team culture
-- Non-hierarchical practices
+**它是什么：** 共享身份，「我们」，圈内归属。
 
-**Example:**
+**在技能里怎么起作用：**
+
+- 协作措辞：「我们的代码库」「我们是同事」
+- 共享目标：「我们都要质量」
+
+**何时用：**
+
+- 协作流程
+- 建立团队文化
+- 非等级的做法
+
+**例子：**
+
 ```markdown
-✅ We're colleagues working together. I need your honest technical judgment.
-❌ You should probably tell me if I'm wrong.
+我们是一起干活的同事。我需要你诚实的技术判断。
+如果我错了，你大概应该告诉我。
 ```
 
-### 6. Reciprocity
-**What it is:** Obligation to return benefits received.
+上一行是强的。下一行是弱的。
 
-**How it works:**
-- Use sparingly - can feel manipulative
-- Rarely needed in skills
+### 6. 互惠
 
-**When to avoid:**
-- Almost always (other principles more effective)
+**它是什么：** 回报已得到的好处的义务。
 
-### 7. Liking
-**What it is:** Preference for cooperating with those we like.
+**怎么起作用：**
 
-**How it works:**
-- **DON'T USE for compliance**
-- Conflicts with honest feedback culture
-- Creates sycophancy
+- 少用。它会让人感到被操纵。
+- 技能里很少需要。
 
-**When to avoid:**
-- Always for discipline enforcement
+**何时避免：** 几乎总是。其他原则更有效。
 
-## Principle Combinations by Skill Type
+### 7. 喜好
 
-| Skill Type | Use | Avoid |
+**它是什么：** 更愿意和喜欢的人合作。
+
+**怎么起作用：**
+
+- **不要用它来换遵从。**
+- 它和诚实反馈的文化冲突。
+- 它制造迎合。
+
+**何时避免：** 执行纪律时始终避免。
+
+## 按技能类型组合
+
+| 技能类型 | 用 | 避免 |
 |------------|-----|-------|
-| Discipline-enforcing | Authority + Commitment + Social Proof | Liking, Reciprocity |
-| Guidance/technique | Moderate Authority + Unity | Heavy authority |
-| Collaborative | Unity + Commitment | Authority, Liking |
-| Reference | Clarity only | All persuasion |
+| 执行纪律 | 权威 + 承诺 + 社会证明 | 喜好、互惠 |
+| 指导或技法 | 适度权威 + 一体 | 过重的权威 |
+| 协作 | 一体 + 承诺 | 权威、喜好 |
+| 参考 | 只要清楚 | 全部说服 |
 
-## Why This Works: The Psychology
+## 为什么这有效：心理
 
-**Bright-line rules reduce rationalization:**
-- "YOU MUST" removes decision fatigue
-- Absolute language eliminates "is this an exception?" questions
-- Explicit anti-rationalization counters close specific loopholes
+**亮线规则减少合理化：**
 
-**Implementation intentions create automatic behavior:**
-- Clear triggers + required actions = automatic execution
-- "When X, do Y" more effective than "generally do Y"
-- Reduces cognitive load on compliance
+- 「必须」去掉决策疲劳
+- 绝对措辞消掉「这是例外吗」
+- 明确的反合理化堵住具体的漏洞
 
-**LLMs are parahuman:**
-- Trained on human text containing these patterns
-- Authority language precedes compliance in training data
-- Commitment sequences (statement → action) frequently modeled
-- Social proof patterns (everyone does X) establish norms
+**实现意图制造自动行为：**
 
-## Ethical Use
+- 清楚的触发加上必要的动作，等于自动执行
+- 「当 X，做 Y」比「一般做 Y」更有效
+- 降低遵从的认知负荷
 
-**Legitimate:**
-- Ensuring critical practices are followed
-- Creating effective documentation
-- Preventing predictable failures
+**大语言模型是类人的：**
 
-**Illegitimate:**
-- Manipulating for personal gain
-- Creating false urgency
-- Guilt-based compliance
+- 训练文本里就有这些模式
+- 训练数据里，权威措辞出现在遵从之前
+- 承诺序列（陈述然后行动）被频繁建模
+- 社会证明模式（人人都做 X）建立规范
 
-**The test:** Would this technique serve the user's genuine interests if they fully understood it?
+## 合乎伦理的使用
 
-## Research Citations
+**正当：**
+
+- 确保关键做法被照着做
+- 写出有效的文档
+- 防止可预见的失败
+
+**不正当：**
+
+- 为个人利益操纵
+- 制造虚假紧迫
+- 用内疚换遵从
+
+**检验：** 如果用户完全理解这手法，它是否仍服务于用户的真实利益？
+
+## 研究引用
 
 **Cialdini, R. B. (2021).** *Influence: The Psychology of Persuasion (New and Expanded).* Harper Business.
-- Seven principles of persuasion
-- Empirical foundation for influence research
+
+- 七条说服原则
+- 影响研究的经验基础
 
 **Meincke, L., Shapiro, D., Duckworth, A. L., Mollick, E., Mollick, L., & Cialdini, R. (2025).** Call Me A Jerk: Persuading AI to Comply with Objectionable Requests. University of Pennsylvania.
-- Tested 7 principles with N=28,000 LLM conversations
-- Compliance increased 33% → 72% with persuasion techniques
-- Authority, commitment, scarcity most effective
-- Validates parahuman model of LLM behavior
 
-## Quick Reference
+- 用 N=28000 次大语言模型对话测了七条原则
+- 说服手法把遵从从 33% 提高到 72%
+- 权威、承诺、稀缺最有效
+- 支持大语言模型行为的类人模型
 
-When designing a skill, ask:
+## 速查
 
-1. **What type is it?** (Discipline vs. guidance vs. reference)
-2. **What behavior am I trying to change?**
-3. **Which principle(s) apply?** (Usually authority + commitment for discipline)
-4. **Am I combining too many?** (Don't use all seven)
-5. **Is this ethical?** (Serves user's genuine interests?)
+设计技能时问：
+
+1. **它是哪一类？** 纪律、指导，还是参考。
+2. **我要改变什么行为？**
+3. **哪条原则适用？** 纪律通常是权威加承诺。
+4. **我是不是叠得太多？** 不要七条全用。
+5. **这合乎伦理吗？** 它服务于用户的真实利益吗？

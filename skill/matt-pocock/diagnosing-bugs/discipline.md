@@ -1,59 +1,44 @@
-# Debugging Discipline (local adaptation)
+# 调试纪律（本地改编）
 
-> **Source of the compliance material:** adapted from `obra/superpowers`
-> `systematic-debugging` (MIT, copyright Jesse Vincent), pinned at
-> `5bf4e78011075bcfc0dc295f0724994cd123ee71`. The upstream skill was retired
-> when this group was introduced; see `THIRD_PARTY_NOTICES.md` for the
-> distribution-level attribution.
+> **合规材料来源：** 改编自 `obra/superpowers` 的 `systematic-debugging`（MIT，版权 Jesse Vincent），钉在 `5bf4e78011075bcfc0dc295f0724994cd123ee71`。引入这一组时上游技能已停用；分发级署名见 `THIRD_PARTY_NOTICES.md`。
 >
-> **Local additions by this framework:** the environment-failure rule, the
-> evidence-binding rule, and the framework's own rules about symptom fixes.
+> **本框架的本地增补：** 环境故障规则、证据绑定规则，以及本框架自己关于症状修补的规则。
 >
-> The craft layer — how to build a feedback loop, rank hypotheses, instrument
-> and clean up — lives in [SKILL.md](SKILL.md). This file is the layer that
-> holds you to it.
+> 手艺层（怎么建反馈环、怎么给假设排序、怎么插桩和清理）在 [SKILL.md](SKILL.md)。本文件是逼你照做的那一层。
 
-## The Iron Law
+## 铁律
 
 ```
-NO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST
+没有先查清根因，就不修复
 ```
 
 本技能在根因前后都不改生产代码，也不提出由本技能执行的修复。不存在「先试三次修复」。
 
-Symptom fixes are failures. A fix that makes the error message go away
-without explaining why the error happened is not a fix; it is a delay.
+症状级修补算失败。让报错消失却说不清错误为什么发生，这不是修复，只是推迟。
 
 这些动作不算修复：说不清坏值从哪来，就在报错处加空值判断、try/catch、重试、sleep 或加大超时；只对报告的那一个输入写特判；放宽、跳过或删除失败测试；一次改好几处却说不清是哪一处起作用。兜底如果还要，单独写明，不把它当成根因修复。入口校验如果就是坏数据第一次产生的地方，空值判断仍然算修复。本技能仍不改产品代码。
 
-## Environment failures are not red signals (framework addition)
+## 环境故障不是红信号（框架增补）
 
-A missing compiler, an unreachable device, a broken network or a dead runner
-is **INFRA_ERROR**, not a failing test. It never counts as a red signal,
-and it never counts as a green verification. A genuine red signal does not
-license this skill to write production code.
+缺编译器、设备连不上、网络坏了或运行器死了，是 **INFRA_ERROR**，不是失败的测试。它从不算红信号，也从不算绿色验证。真正的红信号也不授权本技能写生产代码。
 
 ```
-Environment is broken      → INFRA_ERROR, fix the environment, re-run
-Environment works, behavior missing → genuine RED. 本技能不写生产代码。
+环境坏了                 → INFRA_ERROR，先修环境，再重跑
+环境正常、行为缺失       → 真正的 RED。本技能不写生产代码。
 查完根因后不先写测试再修复。回归测试和修复只在活动路由把 tdd 写成下一项时由 tdd 做。
 ```
 
-Do not dress an environment failure up as a red signal, and do not report an
-environment failure as a passing verification. Both are lies about what was
-proven.
+不要把环境故障打扮成红信号，也不要把环境故障报成通过的验证。两种都是对「证明了什么」撒谎。
 
-## Evidence must bind to the tree you are changing (framework addition)
+## 证据必须绑在你正在改的树上（框架增补）
 
-A diagnosis is only worth as much as the tree it was observed in. Bind every
-conclusion to the actual worktree or commit:
+诊断只值它被观察到的那棵树。每条结论都绑到实际的工作区或提交：
 
-- which revision was inspected
-- the exact command that produced the signal
-- what the output showed, with secrets redacted
+- 看过哪一个修订
+- 产生信号的那条确切命令
+- 输出显示了什么，密钥已涂掉
 
-A root cause found on an older revision, or a signal from a different
-environment, is a hypothesis — not a finding. Re-verify before acting on it.
+在更老的修订上找到的根因，或来自另一个环境的信号，是假设，不是发现。据此行动之前要重新核对。
 
 根因陈述除了因果链和代码位置，还要能解释全部现象，包括为什么以前不出现、为什么只在某些输入或环境下出现。查过历史就写引入提交的短哈希；没查就写未验证，不凭提交说明下结论。
 
@@ -63,94 +48,85 @@ environment, is a hypothesis — not a finding. Re-verify before acting on it.
 
 本技能在根因前后都不改生产代码；不存在「先试三次修复」。三次失败若发生在 tdd 里，由 tdd 在活动 flow 把 tdd 写成下一项之后处理。flow-01 与 flow-14 连 tdd 都没有。
 
-## Rationalizations
+## 常见借口
 
-| Excuse | Reality |
+| 借口 | 事实 |
 |---|---|
-| "Issue is simple, don't need process" | Simple issues still have root causes. The process is fast for simple bugs. |
-| "Emergency, no time for process" | Systematic debugging is FASTER than guess-and-check thrashing. |
-| "Just try this first, then investigate" | First fix sets the pattern. Do it right from the start. |
-| "I'll write test after confirming fix works" | 查完根因后不先写测试再修复。回归测试和修复只在活动路由把 tdd 写成下一项时由 tdd 做。 |
-| "Multiple fixes at once saves time" | Can't isolate what worked. Causes new bugs. |
-| "Reference too long, I'll adapt the pattern" | Partial understanding guarantees mistakes. Read it completely. |
-| "The code is the issue, let me just fix it" | Seeing symptoms ≠ understanding root cause. |
+| 「问题简单，不需要流程」 | 简单问题也有根因。简单缺陷上这套流程很快。 |
+| 「紧急，没时间走流程」 | 系统调试比猜了再试更快。 |
+| 「先试这个，再去调查」 | 第一次修补会定下模式。从一开始就做对。 |
+| 「确认修复有效后再写测试」 | 查完根因后不先写测试再修复。回归测试和修复只在活动路由把 tdd 写成下一项时由 tdd 做。 |
+| 「一次改好几处省时间」 | 分不清哪一处起作用。还会引出新缺陷。 |
+| 「参考太长，我改编这个模式就行」 | 理解一半必然出错。读完。 |
+| 「代码就是问题，我直接改」 | 看见症状不等于理解根因。 |
 | 本技能在根因前后都不改生产代码 | 不存在「先试三次修复」。三次失败若发生在 tdd 里，由 tdd 在活动 flow 把 tdd 写成下一项之后处理。flow-01 与 flow-14 连 tdd 都没有。 |
 
-## Red flags — STOP and return to Phase 1
+## 红旗：停下来，回到 Phase 1
 
-- "Quick fix for now, investigate later"
-- "Just try changing X and see what happens"
-- "Add multiple changes, run tests"
-- "Skip the test, I'll manually verify"
-- "It's probably this, let me just change it"
-- "I don't fully understand but let's try"
-- Proposing solutions before tracing data flow
+- 「先快速修，以后再查」
+- 「改一下 X 看看会怎样」
+- 「加好几处改动，跑测试」
+- 「跳过测试，我手工验证」
+- 「大概是这个，我直接改」
+- 「我没完全懂，但先试试」
+- 还没追数据流就提出方案
 - 本技能在根因前后都不改生产代码；不存在「先试三次修复」。三次失败若发生在 tdd 里，由 tdd 在活动 flow 把 tdd 写成下一项之后处理。flow-01 与 flow-14 连 tdd 都没有。
-- **Each fix reveals a new problem in a different place**
+- **每次修补都在另一个地方露出新问题**
 
-**ALL of these mean: STOP. Return to Phase 1.**
+**这些全部意味着：停。回到 Phase 1。**
 
-## Signals you are doing it wrong
+## 你正在做错的信号
 
-Watch for these redirections from your human partner:
+留意合作人把你拉回来的这些话：
 
-| Signal | What it means |
+| 信号 | 含义 |
 |---|---|
-| "That's not happening" | You assumed without verifying. |
-| "Will it show us...?" | You should have added evidence gathering. |
-| "Stop guessing" | You are proposing fixes without understanding. |
-| "Ultra-think this" | Question fundamentals, not just symptoms. |
-| "We're stuck?" | You should have asked for help. |
+| 「不是那样发生的」 | 你没核对就假定了。 |
+| 「它能让我们看到……吗？」 | 你本该先补证据。 |
+| 「别猜了」 | 你没理解就在提修复。 |
+| 「把这事想透」 | 要质疑基本面，不只是症状。 |
+| 「我们卡住了？」 | 你本该求助。 |
 
-**When you see these: STOP. Return to Phase 1.**
+**看到这些：停。回到 Phase 1。**
 
-## When there genuinely is no root cause
+## 确实没有根因时
 
-If the investigation shows the issue is environmental, timing-dependent, or
-external:
+调查表明问题在环境、时序或外部：
 
-1. You have completed the process
-2. Document what you investigated
+1. 你已经走完流程
+2. 写下你查过什么
 3. 本技能不写生产代码。
-4. Do not add monitoring or logging here. 回归测试和修复只在活动路由把 tdd 写成下一项时由 tdd 做。
+4. 不要在这里加监控或日志。回归测试和修复只在活动路由把 tdd 写成下一项时由 tdd 做。
 
-**But:** the large majority of "no root cause" cases are incomplete
-investigation. Say so explicitly before accepting that conclusion.
+**但是：** 绝大多数「没有根因」是调查没做完。接受这个结论之前，要明确这么说。
 
-## Attribution: which layer this failure belongs to (framework addition)
+## 归属：这次失败落在哪一层（框架增补）
 
 在根因陈述里点明失败落在内容、取用、验证、流程还是方法。本技能不因此新建概念页，也不改 flow 契约。概念页和问题页仍走 flow-02 的知识步骤。
 
-| Layer | What the failure looks like | What to change | Where it lands |
+| 层 | 失败长什么样 | 改什么 | 落在哪里 |
 |---|---|---|---|
-| Content | A concept is missing, or two things that share a name were treated as one concept | 根因陈述点明失败落在内容。本技能不因此新建概念页，也不改 flow 契约。 | 概念页和问题页仍走 flow-02 的知识步骤 |
-| Access | The concept was already right, but retrieval returned a similar case whose conditions did not match | 根因陈述点明失败落在取用。本技能不因此新建概念页，也不改 flow 契约。 | 概念页和问题页仍走 flow-02 的知识步骤 |
-| Verification | Retrieval and interpretation were both right, but a data-side check was skipped | 根因陈述点明失败落在验证。本技能不因此新建概念页，也不改 flow 契约。 | 概念页和问题页仍走 flow-02 的知识步骤 |
-| Flow | The failure was not a knowledge problem at all — the sequence, the authorization or the gate was wrong | 根因陈述点明失败落在流程。本技能不因此新建概念页，也不改 flow 契约。 | 概念页和问题页仍走 flow-02 的知识步骤 |
-| Method | Many failures of the same kind each missing the same thing — the extraction itself is systematically incomplete | 根因陈述点明失败落在方法。本技能不因此新建概念页，也不改 flow 契约。 | 概念页和问题页仍走 flow-02 的知识步骤 |
+| 内容 | 缺一个概念，或两个同名的东西被当成一个概念 | 根因陈述点明失败落在内容。本技能不因此新建概念页，也不改 flow 契约。 | 概念页和问题页仍走 flow-02 的知识步骤 |
+| 取用 | 概念本来是对的，但取回了一个条件对不上的相似案例 | 根因陈述点明失败落在取用。本技能不因此新建概念页，也不改 flow 契约。 | 概念页和问题页仍走 flow-02 的知识步骤 |
+| 验证 | 取用和解释都对，但数据侧的核对被跳过了 | 根因陈述点明失败落在验证。本技能不因此新建概念页，也不改 flow 契约。 | 概念页和问题页仍走 flow-02 的知识步骤 |
+| 流程 | 根本不是知识问题：顺序、授权或门错了 | 根因陈述点明失败落在流程。本技能不因此新建概念页，也不改 flow 契约。 | 概念页和问题页仍走 flow-02 的知识步骤 |
+| 方法 | 同一类失败反复缺同一件事：抽取本身系统性不完整 | 根因陈述点明失败落在方法。本技能不因此新建概念页，也不改 flow 契约。 | 概念页和问题页仍走 flow-02 的知识步骤 |
 
-Two records, not one. **Which knowledge base the record belongs to** is the
-module routing decision; **which layer the failure belongs to** is this
-attribution. Record both — they do not substitute for each other. 记录不在本技能里落成新页或改契约。
+两笔记，不是一笔。**记录属于哪个知识库**是模块路由决定；**失败属于哪一层**是这里的归属。两样都记，不能互相代替。记录不在本技能里落成新页或改契约。
 
 失败落在内容、取用、验证、流程还是方法。本技能不因此新建概念页，也不改 flow 契约。概念页和问题页仍走 flow-02 的知识步骤。
 
-## Redaction
+## 涂掉密钥
 
-Commands, outputs and captured artifacts carry secrets. Write `<REDACTED>`
-in place of every credential before showing or storing anything. Build loops
-against environment variables so the credential stays in the environment
-rather than in what you display. Captured artifacts carry auth headers: quote
-only the lines that carry the signal.
+命令、输出和抓到的产物会带密钥。展示或保存之前，每个凭据都写成 `<REDACTED>`。循环对着环境变量来建，让凭据留在环境里，不出现在你展示的内容里。抓到的产物会带认证头：只引用带信号的那些行。
 
-If redacted output is not enough to diagnose the bug, say so and ask the
-user for the missing artifact rather than guessing.
+涂掉之后的输出不够诊断，就说出来，向用户要缺的产物，不要猜。
 
-## Further reading in this group
+## 本组进一步阅读
 
-- [SKILL.md](SKILL.md) — the feedback loop, hypotheses, instrumentation, and cleanup phases
-- [root-cause-tracing.md](root-cause-tracing.md) — tracing a bad value back to its origin
-- [defense-in-depth.md](defense-in-depth.md) — validating at several layers after the root cause is known
-- [condition-based-waiting.md](condition-based-waiting.md) — replacing fixed timeouts with condition polling
-- [scripts/hitl-loop.template.sh](scripts/hitl-loop.template.sh) — a structured loop for the cases only a human can drive
-- [CREATION-LOG.md](CREATION-LOG.md) — upstream's account of how the original skill was extracted
+- [SKILL.md](SKILL.md)：反馈环、假设、插桩和清理阶段
+- [root-cause-tracing.md](root-cause-tracing.md)：把坏值追回它的起源
+- [defense-in-depth.md](defense-in-depth.md)：根因已知之后在多层做校验
+- [condition-based-waiting.md](condition-based-waiting.md)：用条件轮询替换固定超时
+- [scripts/hitl-loop.template.sh](scripts/hitl-loop.template.sh)：只有人能驱动时用的结构化循环
+- [CREATION-LOG.md](CREATION-LOG.md)：上游关于原技能如何抽出的记述

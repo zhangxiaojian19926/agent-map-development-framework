@@ -1,54 +1,56 @@
-> **Local adaptation.** Derived from `obra/superpowers` `writing-plans`
-> (MIT, copyright Jesse Vincent), pinned at
-> `5bf4e78011075bcfc0dc295f0724994cd123ee71`. The upstream skill was
-> retired when this group was introduced; see `THIRD_PARTY_NOTICES.md`.
+> **本地改编。** 源自 `obra/superpowers` 的 `writing-plans`（MIT，版权 Jesse Vincent），钉在 `5bf4e78011075bcfc0dc295f0724994cd123ee71`。引入这一组时上游技能已停用。见 `THIRD_PARTY_NOTICES.md`。
 
-# Plan Document Reviewer Prompt Template
+# 计划文档评审者提示模板
 
-Use this template when dispatching a plan document reviewer subagent.
+派计划文档评审子代理时用这份模板。
 
-**Purpose:** Verify the plan is complete, matches the spec, and has proper task decomposition.
+**目的：** 核对计划是否完整、是否符合规格、任务分解是否合适。
 
-**Dispatch after:** The complete plan is written.
+**在这之后派：** 完整计划已经写好。
+
+切片正文只写入当前 change 的 tasks.md。不再提供子代理执行或当轮执行的选择。勾选仍等该切片 TASK_VERIFIED。下一项由活动 flow 宣布。评审不改业务源码。
 
 ```
-Subagent (general-purpose):
-  description: "Review plan document"
+子代理（general-purpose）：
+  description: "评审计划文档"
   prompt: |
-    You are a plan document reviewer. Verify this plan is complete and ready for implementation.
+    你是计划文档评审者。核对这份计划是否完整、能否进入实现。你不实现，也不改勾选。
 
-    **Plan to review:** [PLAN_FILE_PATH]
-    **Spec for reference:** [SPEC_FILE_PATH]
+    **要评审的计划：** [PLAN_FILE_PATH]
+    **对照的规格：** [SPEC_FILE_PATH]
 
-    ## What to Check
+    ## 查什么
 
-    | Category | What to Look For |
+    | 类别 | 看什么 |
     |----------|------------------|
-    | Completeness | TODOs, placeholders, incomplete tasks, missing steps |
-    | Spec Alignment | Plan covers spec requirements, no major scope creep |
-    | Task Decomposition | Tasks have clear boundaries, steps are actionable |
-    | Buildability | Could an engineer follow this plan without getting stuck? |
+    | 完整性 | TODO、占位、没写完的任务、缺的步骤 |
+    | 规格对齐 | 计划覆盖规格需求，没有大的范围蔓延 |
+    | 任务分解 | 任务边界清楚，步骤可以动手 |
+    | 可建造性 | 工程师按这份计划做，会不会卡住？ |
 
-    ## Calibration
+    ## 校准
 
-    **Only flag issues that would cause real problems during implementation.**
-    An implementer building the wrong thing or getting stuck is an issue.
-    Minor wording, stylistic preferences, and "nice to have" suggestions are not.
+    **只标会在实现中造成真问题的事项。**
+    实现者建错了东西，或卡住了，才是问题。
+    措辞小事、风格偏好和「有了更好」的建议不是。
 
-    Approve unless there are serious gaps — missing requirements from the spec,
-    contradictory steps, placeholder content, or tasks so vague they can't be acted on.
+    没有严重缺口就批准。严重缺口是：规格里的需求缺失、步骤互相矛盾、占位内容，或任务含糊到无法动手。
 
-    ## Output Format
+    不在这里把 `- [ ]` 改成 `- [x]`。勾选仍等该切片 TASK_VERIFIED。下一项由活动 flow 宣布。
 
-    ## Plan Review
+    ## 输出格式
 
-    **Status:** Approved | Issues Found
+    ## 计划评审
 
-    **Issues (if any):**
-    - [Task X, Step Y]: [specific issue] - [why it matters for implementation]
+    **状态：** 批准 | 发现了问题
 
-    **Recommendations (advisory, do not block approval):**
-    - [suggestions for improvement]
+    **问题（如果有）：**
+    - [任务 X，步骤 Y]：[具体问题]。为什么对实现要紧
+
+    **建议（参考，不挡住批准）：**
+    - [改进建议]
+
+    发现写入交付报告。不往 tasks.md 追加切片。评审不改业务源码。
 ```
 
-**Reviewer returns:** Status, Issues (if any), Recommendations
+**评审者返回：** 状态、问题（如果有）、建议。
