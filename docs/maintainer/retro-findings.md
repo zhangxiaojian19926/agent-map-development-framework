@@ -36,10 +36,7 @@ Evidence: auditing eight active changes against the spec store found six at
 spec store therefore understated the shell's actual capability set. No
 existing check noticed: `openspec validate --all` validates spec structure,
 not whether a finished change was archived.
-Action: **open.** A check that reports active changes with every task
-checked would have surfaced this in days rather than weeks. It belongs in
-`tools/check-framework` or a separate read-only command; it is not a
-spec-format change.
+Action: **done.** 完成检查是 `python3 tools/check-changes`：任务全勾、规格已在 `ledger/specs/`、回执合格、目录进入 `ledger/archive/`。`openspec validate` 不是现行门禁，不要安装或执行该 CLI。
 
 ### Navigation
 
@@ -92,9 +89,7 @@ it is also the only route that gives byte-exact files.
 Evidence: `openspec` was reported as absent, then found at
 `/opt/homebrew/bin/openspec` (1.11.0). A separate pinned copy was
 installed into a temporary prefix for the strict validation runs.
-Action: **open.** The maintainer verification guide should state where the
-CLI lives, that a non-interactive shell must add it to `PATH`, and that CI
-installs a pinned version instead.
+Action: **done.** 该 CLI 不再是现行组件。不要把它写入 PATH，CI 也不安装它。现行门禁是 `python3 tools/check-framework`、`python3 -m unittest discover -s tests` 与 `python3 tools/check-changes`。
 
 ### Steering files and no-ops
 

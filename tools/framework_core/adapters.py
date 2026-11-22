@@ -81,22 +81,6 @@ def resolve_codegraph(root, consent, runner):
     return {'status': 'DEPENDENCY_MISSING', 'required': ['index-install']}
 
 
-def ensure_openspec(root, consent, runner=run):
-    if 'openspec' not in consent:
-        raise ValueError('CONSENT_REQUIRED: openspec')
-    safe_path(root, 'openspec/config.yaml')
-    if not (root / 'openspec/config.yaml').is_file():
-        result = runner(['openspec', 'init', '--tools', 'none', '--language', 'zh',
-                         '--no-animation', '--no-copilot-cloud', str(root)], root, 60,
-                        {'OPENSPEC_TELEMETRY': '0', 'DO_NOT_TRACK': '1'})
-        if result['exit_code']:
-            raise ValueError('OPENSPEC_INIT_FAILED')
-    context = runner(['openspec', 'context', '--json'], root, 30, {'OPENSPEC_TELEMETRY': '0'})
-    if context['exit_code'] or Path(json.loads(context['stdout'])['root']['path']).resolve() != root.resolve():
-        raise ValueError('ROOT_MISMATCH')
-    return json.loads(context['stdout'])
-
-
 def validate_clone_url(url, consent):
     if not url or url.startswith('-') or '::' in url or any(c in url for c in '\n\r\x00'):
         raise ValueError('INVALID_CLONE_URL')

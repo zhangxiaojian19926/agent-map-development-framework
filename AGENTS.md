@@ -44,7 +44,7 @@
 - doctor 的 `READY`、`PARTIAL`、`BLOCKED` 只描述工程接入。人格里的通过、部分完成、失败、阻断只描述这一次交付。不把后者写进 `docs/guide/framework-model.md` 的状态词典。
 - 任务开始按 `docs/framework/knowledge-policy.md` 做 KB-first。没有注册表就是 `NOT_CONFIGURED`，只读可以继续，不自动建库。
 - 需求开发完成或问题验证完成后，把对应页面写入初始化知识库，不再逐次询问。结晶、删除、新建知识库、修改注册表和推送仍要单独授权。知识页不是当前规格，冲突就报告。
-- 不得修改 `FRAMEWORK_ENTRY` 托管段。人格、阶段表和子代理只通过评审过的 OpenSpec 变更修改。现有 `RULE_CONFLICT` 继续生效。
+- 不得修改 `FRAMEWORK_ENTRY` 托管段。人格、阶段表和子代理只通过评审过的账本 change 修改。现有 `RULE_CONFLICT` 继续生效。
 <!-- AGENT_PERSONA_END -->
 
 一次任务只读这一份文件。标记内的人格和标记后的流程入口是同一次任务的前后半，不是两份任务。
@@ -86,25 +86,25 @@
 
 文档若改变产品接口或验收含义仍走规格流程。不适用步骤记 N/A 并解释,不能记 PASS。
 
-## 2. OpenSpec 与 Superpowers 如何配合
+## 2. 最小账本与 Superpowers 如何配合
 
-OpenSpec 独占可校验的规格账本：proposal、delta spec、design、主规格，以及 propose、update、sync、archive。`tasks.md` 的切片正文只由 `to-tickets` 写入；`- [ ]` 改成 `- [x]` 只发生在该切片 `TASK_VERIFIED` 之后，并且这个文件仍在活动 change 目录。Superpowers 与 matt-pocock 把账本谈清楚、切成切片、用测试改代码并交出证据。同一段源码只有一个实现器：没有委派授权，或宿主不提供子代理能力时，主 Agent 用 `tdd` 实现，并用 `code-review` 做评审判断；两者都有时，被委派者仍用 `tdd`，主 Agent 不再改同一段。评审判断只走 `code-review`。每个计划步骤关联 Req/Scenario/task ID,不维护竞争的规格或完成状态。已有设计产物优先复用,其他计划用链接关联。真实 schema、产物路径与执行状态以所选规划根的 CLI 结果为准。
+最小账本独占 proposal、delta spec、design、主规格以及新建、修订、同步、移动。`tasks.md` 的切片正文只由 `to-tickets` 写入；`- [ ]` 改成 `- [x]` 只发生在该切片 `TASK_VERIFIED` 之后，并且这个文件仍在活动 change 目录。Superpowers 与 matt-pocock 把账本谈清楚、切成切片、用测试改代码并交出证据。同一段源码只有一个实现器：没有委派授权，或宿主不提供子代理能力时，主 Agent 用 `tdd` 实现，并用 `code-review` 做评审判断；两者都有时，被委派者仍用 `tdd`，主 Agent 不再改同一段。评审判断只走 `code-review`。每个计划步骤关联 Req/Scenario/task ID,不维护竞争的规格或完成状态。已有设计产物优先复用,其他计划用链接关联。活动 change 放在 `ledger/changes/<name>/`，主规格放在 `ledger/specs/<capability>/spec.md`，归档放在 `ledger/archive/`。
 
 以下是阶段路由;具体进入条件、步骤、产物、异常回流和退出门禁见 [完整开发流程](docs/framework/development-workflow.md)。工作流入口是 `skill/flows/flow-01`、`flow-02`、`flow-03`、`flow-04`、`flow-05`、`flow-06`、`flow-07`、`flow-08`、`flow-09`、`flow-10`、`flow-11`、`flow-12`、`flow-13`、`flow-14`、`flow-15`。一条请求只命中其中一个，下一项以该路由正文为准。
 
 | 顺序 | 使用技能 | 必须交接的结果 |
 |---|---|---|
-| 1. DISCOVERY | 故障先 matt-pocock:diagnosing-bugs（并读其同目录 discipline.md）；澄清只走 superpowers:brainstorming（并读其同目录 framework-rules.md）。人点名仍可用 openspec-explore，不是下一项 | 诊断停在红信号、最小复现和根因。diagnosing-bugs 的 Phase 5 不应用修复。回归测试和修复只由 tdd 写。只有要改行为、接口或验收才进入规格；探针停在建议。设计被批准后才进入规格 |
-| 2. SPEC | openspec-propose / openspec-update-change | 只落 proposal、delta spec、design。不写实现步骤，不创建 tasks.md。下一项是 to-tickets。Requirement 与 Scenario 被认可后才写切片 |
+| 1. DISCOVERY | 故障先 matt-pocock:diagnosing-bugs（并读其同目录 discipline.md）；澄清只走 superpowers:brainstorming（并读其同目录 framework-rules.md）。 | 诊断停在红信号、最小复现和根因。diagnosing-bugs 的 Phase 5 不应用修复。回归测试和修复只由 tdd 写。只有要改行为、接口或验收才进入规格；探针停在建议。设计被批准后才进入规格 |
+| 2. SPEC | 最小账本的新建；要修订已有文件时只修订 proposal、delta spec、design | 进入规格时下一项只点名新建：写入 proposal.md 与 delta spec，并在新架构、新依赖或会改变规格的技术选择时写入 design.md。不写实现步骤，不创建 tasks.md。提案完成后的下一项是 to-tickets。Requirement 与 Scenario 被认可后才写切片 |
 | 3. PLAN | matt-pocock:to-tickets（并读其同目录 plan-format.md） | 切片正文只写入当前 change 的 tasks.md。plan-format.md 的 Execution handoff 不是下一项。勾选仍等该切片 TASK_VERIFIED。切片被批准后才进入实现 |
 | 4. WORKSPACE | 需要隔离才点名 using-git-worktrees。无委派授权时不读 executing-plans。委派只在用户已授权且宿主提供子代理时，才读 subagent-driven-development（并读其同目录 framework-rules.md）或 dispatching-parallel-agents，二者择一。人点名仍可用 executing-plans，不成为实现器 | 被委派者仍用 tdd。子代理是任何一个 coding agent 都可以有的能力，不是只有 Claude Code 与 CodeBuddy。当前安装事实不改宿主安装器。不按产品名单改走委派 |
-| 5. APPLY | 路由三步：openspec status --json、openspec instructions apply --json、读完全部 contextFiles。人点名仍可用 openspec-apply-change，只装载上下文 | 不改业务源码，不在 TASK_VERIFIED 之前勾选。openspec-apply-change 不是下一项 |
+| 5. APPLY | 读活动 change 的 proposal.md、delta spec、design.md 与 tasks.md | 不改业务源码，不在 TASK_VERIFIED 之前勾选。design.md 不存在就按缺文件读完。读完后的下一项是 tdd |
 | 6. IMPLEMENT | matt-pocock:tdd（并读其同目录 discipline.md） | 有效 RED → GREEN → REFACTOR → 相关回归 → TASK_VERIFIED。切片自己的一次 RED 失败测试保留。写这一轮生产代码时，额外检查只跑编译、类型检查这类秒级检查。这一轮改动写完后跑关联的局部快测，失败就修，修完重跑同一条。全量、端到端和打包不在这一步用来声称验证通过。该切片 TASK_VERIFIED 之后才把对应任务勾成完成 |
-| 7. REVIEW | matt-pocock:code-review（并读其同目录 framework-rules.md）/ requesting-code-review / receiving-code-review | 纯界面、文案、辅助脚本且没碰到高风险目录，走轻量核对，不要求独立只读上下文。并发、数据格式与迁移、不可逆删除、鉴权、对外契约、打包发布，以及仓库已写明的高风险或禁改目录，才需要独立只读上下文。没有已授权的只读子代理时，报告标明自审。对照活动 OpenSpec change 核对允许修改的路径、本期不做、方案点名必须复用的代码。缺陷修复再核对改动是否在坏数据第一次产生的位置。亲自跑一次与本次改动相关的局部快测。这次通过不能代替 verification-before-completion。发现写入交付报告，不往 tasks.md 追加切片。重要发现回到 tdd。要改源码回到 tdd。receiving-code-review 若要改码，采纳的修改交给 tdd |
+| 7. REVIEW | matt-pocock:code-review（并读其同目录 framework-rules.md）/ requesting-code-review / receiving-code-review | 纯界面、文案、辅助脚本且没碰到高风险目录，走轻量核对，不要求独立只读上下文。并发、数据格式与迁移、不可逆删除、鉴权、对外契约、打包发布，以及仓库已写明的高风险或禁改目录，才需要独立只读上下文。没有已授权的只读子代理时，报告标明自审。对照活动 change 核对允许修改的路径、本期不做、方案点名必须复用的代码。缺陷修复再核对改动是否在坏数据第一次产生的位置。亲自跑一次与本次改动相关的局部快测。这次通过不能代替 verification-before-completion。发现写入交付报告，不往 tasks.md 追加切片。重要发现回到 tdd。要改源码回到 tdd。receiving-code-review 若要改码，采纳的修改交给 tdd |
 | 8. VERIFY | verification-before-completion | 声称验证通过只用这一步的全量、端到端和打包。局部快测通过不能代替这一步。最终工作树/产物的新鲜证据;适用局部与集成场景分别验证 |
 | 9. INTEGRATE | finishing-a-development-branch | 进入 finishing-a-development-branch 之前，先用只读事实说明每条分支和工作树在哪、相对主干推没推、进没进主干、有没有未提交改动。没有独立提交或工作区不干净的，不标成可清理。推送、合并、删除和清理仍等用户当次选择。用户选择合并/PR/保留等;不擅自提交、推送、部署或操作设备 |
-| 10. KNOWLEDGE | openspec-sync-specs → llm-wiki | 先同步规格，再把需求页、适用问题页和 knowledge-receipt.json 留在活动 change。这两类不再逐次询问 |
-| 11. ARCHIVE | openspec-archive-change | 回执留下且规格已同步之后才移动目录。未完成或无证据不得宣称完整归档 |
+| 10. KNOWLEDGE | 最小账本把已认可的 delta 写入 ledger/specs/，然后 llm-wiki | 先把 delta 写入主规格，不移动目录。再把需求页、适用问题页和 knowledge-receipt.json 留在活动 change。这两类不再逐次询问 |
+| 11. ARCHIVE | 最小账本移动目录 | 回执留下且规格已同步之后，下一项只点名把 change 目录移动到 ledger/archive/。未完成或无证据不得宣称完整归档 |
 
 表中未写前缀的 Superpowers 技能同属 superpowers。未安装、不可调用或参数不支持时报告,不伪造执行。
 除阶段路由表外还有五个按需取用的参考技能,不构成必做步骤:编写或修改任何 Agent 读取的文档(技能、AGENTS.md 及任何被指针引用的文档)时用 `matt-pocock:writing-for-agents`;新建一个技能时另用 `superpowers:writing-skills` 走"先看它失败"的验证流程;设计模块接口、决定 seam 位置或判断可测试性时用 `matt-pocock:codebase-design`;讨论领域术语、锐化含糊用词或用具体场景压测概念边界时用 `matt-pocock:domain-modeling`（并读其同目录 framework-rules.md）;用户要求复盘会话时用 `matt-pocock:retro`（并读其同目录 framework-rules.md）。它们是参考材料,不产生新的授权、状态或完成判据。
@@ -115,7 +115,7 @@ OpenSpec 独占可校验的规格账本：proposal、delta spec、design、主�
 ## 3. 异常与交付
 
 - 实现失败:matt-pocock:diagnosing-bugs 复现并验证根因,再回当前任务。
-- 需求/场景改变:openspec-update-change → 校验/确认 → to-tickets 更新切片;不能为通过测试降低规格。
+- 需求/场景改变:修订活动 change 里已经存在的 proposal、delta spec 或 design → 校验/确认 → to-tickets 更新切片;不能为通过测试降低规格。
 - 环境故障:INFRA_ERROR,不是 RED;缺少关键决定仅停止依赖它的工作。
 - 新模块:按公共协作规则先只读发现,再按授权登记;发现不等于获准执行、建库或安装。
 - 每次交付分别说明改动、适用验证、未验证项、集成/归档与知识摄入状态;多模块部分成功分别报告。

@@ -10,7 +10,7 @@
 
 **Tech Stack:** Python 3.9+、unittest、Git、OpenSpec、CodeGraph、Codex CLI；首版 macOS/Linux。
 
-**Spec:** [设计](../../../openspec/changes/add-project-bootstrap-and-maps/design.md)、[宏观任务](../../../openspec/changes/add-project-bootstrap-and-maps/tasks.md)，同目录 specs 下五个能力契约。
+**Spec:** [设计](../../../ledger/changes/add-project-bootstrap-and-maps/design.md)、[宏观任务](../../../ledger/changes/add-project-bootstrap-and-maps/tasks.md)，同目录 specs 下五个能力契约。
 
 ## Global Constraints
 

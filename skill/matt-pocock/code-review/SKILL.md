@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec. 规格就是活动 OpenSpec change；找不到就在报告里写无可用规格。不把 docs/、specs/ 或 .scratch/ 写成规格来源。低风险不派独立上下文；高风险只在已有授权的只读子代理时派；没有时报告标明自审。评审不改业务源码。 Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec. 规格就是活动 change；找不到就在报告里写无可用规格。不把 docs/、specs/ 或 .scratch/ 写成规格来源。低风险不派独立上下文；高风险只在已有授权的只读子代理时派；没有时报告标明自审。评审不改业务源码。 Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
 Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
@@ -10,7 +10,7 @@ Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 
 低风险不派独立上下文；高风险只在已有授权的只读子代理时派；没有时报告标明自审。评审不改业务源码。已经决定派授权只读子代理时，子代理用新的上下文，两轴对照仍分开报告。
 
-规格就是活动 OpenSpec change。找不到就在报告里写无可用规格。不把 docs/、specs/ 或 .scratch/ 写成规格来源。
+规格就是活动 change。找不到就在报告里写无可用规格。不把 docs/、specs/ 或 .scratch/ 写成规格来源。
 
 ## Process
 
@@ -24,7 +24,7 @@ Before going further, confirm the fixed point resolves (`git rev-parse <fixed-po
 
 ### 2. Identify the spec source
 
-规格就是活动 OpenSpec change。找不到就在报告里写无可用规格。不把 docs/、specs/ 或 .scratch/ 写成规格来源。
+规格就是活动 change。找不到就在报告里写无可用规格。不把 docs/、specs/ 或 .scratch/ 写成规格来源。
 
 ### 3. Identify the standards sources
 

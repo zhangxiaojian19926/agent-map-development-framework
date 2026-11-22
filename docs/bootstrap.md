@@ -6,7 +6,7 @@
 
 以下为维护者/Agent 的旧 CLI 高级接口参考，不是普通用户需要完成的步骤。旧 new 保持审批语义；自然语言新工程入口改走 prepare，再确认业务设计。关系地图由当前会话的 v2 分析协议完成，不绑定某一种 Coding Agent CLI。
 
-Python 3.9+，macOS/Linux。命令不初始化 Git、不创建远程仓库。CodeGraph 接受主版本 1；缺失时仅在 `index-install` 授权下把锁定版本装进目标项目的 `.framework/tools/codegraph`。不执行全局 npm，不调用 `codegraph install`。OpenSpec CLI 仍是独立授权。没有 Node 时报告 NODE_MISSING。
+Python 3.9+，macOS/Linux。命令不初始化 Git、不创建远程仓库。CodeGraph 接受主版本 1；缺失时仅在 `index-install` 授权下把锁定版本装进目标项目的 `.framework/tools/codegraph`。不执行全局 npm，不调用 `codegraph install`。没有 Node 时报告 NODE_MISSING。
 
 ## 高级接口：已有工程
 
@@ -26,7 +26,6 @@ python3 tools/framework init --target /path/to/project
   "agent": "current",
   "index": true,
   "hooks": false,
-  "openspec": true,
   "discovery_roots": ["modules"],
   "modules": [
     {"id": "api", "path": "modules/api", "writable": true},
@@ -38,7 +37,7 @@ python3 tools/framework init --target /path/to/project
 ```bash
 python3 tools/framework init --target /path/to/project --config config.json --dry-run
 python3 tools/framework init --target /path/to/project --config config.json --yes \
-  --allow write --allow agent --allow index --allow openspec
+  --allow write --allow agent --allow index
 ```
 
 `--yes` 不代替能力授权。`agent` 允许当前 Coding Agent 读取登记模块的受支持源码并提交关系地图。单文件最大 1 MiB。不应对未审查的私有工程直接授权。源码是否离开本机、是否被宿主保存，遵守该宿主自己的设置。框架不调用固定的 Agent CLI。
@@ -51,13 +50,13 @@ python3 tools/framework init --target /path/to/project --config config.json --ye
 
 ```bash
 python3 tools/framework new --target /path/to/new-project --config approved.json --yes \
-  --allow write --allow openspec \
+  --allow write \
   --approve requirements=SHA256 --approve design=SHA256 --approve plan=SHA256
 ```
 
 未批准返回 NEEDS_DESIGN_APPROVAL 且不建目录。哈希证明确认针对哪份内容，不替代人类授权来源。`new` 建骨架，不擅自选技术栈或生成业务实现。空模块标 PLANNED，CodeGraph 为 NOT_APPLICABLE。
 
-随后在目标根启动 Coding Agent，读取 AGENTS、项目资料、模块入口及按需技能。使用 OpenSpec CLI 创建 change，读取实际 instructions/contextFiles；按已批准计划 TDD，做独立评审和实际运行验证。初始化不会偷偷递归运行一个无限制开发 Agent。用户明确要求开发时，Coding Agent 承接下一步。
+随后在目标根启动 Coding Agent，读取 AGENTS、项目资料、模块入口及按需技能。在 `ledger/changes/` 建立 change，读取 proposal.md、delta spec、design.md 与 tasks.md；按已批准计划 TDD，做独立评审和实际运行验证。初始化不会偷偷递归运行一个无限制开发 Agent。用户明确要求开发时，Coding Agent 承接下一步。
 
 ## 导入与更新模块
 
@@ -66,11 +65,11 @@ python3 tools/framework new --target /path/to/new-project --config approved.json
 ```bash
 python3 .agent-framework/tools/framework module clone --target . \
   --id engine --path modules/engine --url https://example.com/owner/engine.git \
-  --yes --allow write --allow clone --allow agent --allow index --allow openspec
+  --yes --allow write --allow clone --allow agent --allow index
 python3 .agent-framework/tools/framework module add --target . \
-  --id archive --path vendor/archive --yes --allow write --allow agent --allow index --allow openspec
+  --id archive --path vendor/archive --yes --allow write --allow agent --allow index
 python3 .agent-framework/tools/framework module sync --target . --yes --allow write
-python3 .agent-framework/tools/framework refresh --target . --yes --allow write --allow agent --allow index --allow openspec
+python3 .agent-framework/tools/framework refresh --target . --yes --allow write --allow agent --allow index
 python3 .agent-framework/tools/framework doctor --target .
 ```
 

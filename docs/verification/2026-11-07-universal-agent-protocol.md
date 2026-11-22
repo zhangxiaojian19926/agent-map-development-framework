@@ -4,7 +4,7 @@
 
 ## 最终版本与范围
 
-- 工作树：未提交。change `add-agent-persona` 已同步能力 `agent-persona` 进 [openspec/specs/agent-persona/spec.md](../../openspec/specs/agent-persona/spec.md)，并归档为 [2026-11-07-add-agent-persona](../../openspec/changes/archive/2026-11-07-add-agent-persona/proposal.md)。任务 4.2 已勾。
+- 工作树：未提交。change `add-agent-persona` 已同步能力 `agent-persona` 进 [ledger/specs/agent-persona/spec.md](../../ledger/specs/agent-persona/spec.md)，并归档为 [2026-11-07-add-agent-persona](../../ledger/archive/2026-11-07-add-agent-persona/proposal.md)。任务 4.2 已勾。
 - 来源钉：提示词仓库提交 `7099de84f6a468734dffcaa9b4dc9ab14dc27328`（短显示 `7099de8`，说明：优化 v4.0 协议：区分明确第二交付物、补证据分层并加强包校验）。只复制短协议和三个子代理正文，并加壳绑定。不把该仓库做成子模块，也不搬它的每周发版。
 - 相对该来源的唯一工具改动：来源在 `7099de8` 上 `uap-investigator` / `uap-challenger` / `uap-verifier` 的 `tools` 均为 `Read, Grep, Glob, Bash`。壳内 investigator 与 challenger 去掉 `Bash`，只留 `Read, Grep, Glob`；verifier 保留 `Bash`。
 - 验收口径：能证明的是文件、安装、分发仓库外的真实 prepare/host 路径、归档后门禁，以及抛掷工程上一次授权摄入后的 KB 查询命中与跨进程持久。不能证明的见文末。
@@ -22,7 +22,7 @@
 | 不完整 / 改写的 FRAMEWORK_ENTRY 报 RULE_CONFLICT 且不覆盖 | PASS | 不完整块：退出 3，`{"error":"RULE_CONFLICT: invalid AGENTS managed block","status":"CONFLICT"}`，原文仍是 `<!-- FRAMEWORK_ENTRY_START -->\nuser edited incomplete block`。改写块：退出 3，`{"error":"RULE_CONFLICT: unowned or edited AGENTS block","status":"CONFLICT"}`，`TAMPERED` 仍在 |
 | Claude Code CLI 最小冒烟 | PASS | 已安装 `/opt/homebrew/bin/claude`，版本 `2.1.311 (Claude Code)`。在抛掷工程上 `claude plugin validate .claude` 与 `claude plugin validate .claude/agents` 均为 `✔ Validation passed` 退出 0。`claude agents --json` 列出的是后台会话，不是项目子代理定义 |
 | CodeBuddy CLI 最小冒烟 | NOT_RUN | 已试 `command -v codebuddy`、`which codebuddy`、`codebuddy --version`。结果：`codebuddy not found`，退出 1。未编造会话 |
-| 规格同步与归档 | PASS | 新建 [openspec/specs/agent-persona/spec.md](../../openspec/specs/agent-persona/spec.md)，六条 ADDED 需求与十一条 Scenario 均在主规格中；无 delta 操作标题。change 移至 [openspec/changes/archive/2026-11-07-add-agent-persona/](../../openspec/changes/archive/2026-11-07-add-agent-persona/proposal.md)，任务 4.2 已勾 |
+| 规格同步与归档 | PASS | 新建 [ledger/specs/agent-persona/spec.md](../../ledger/specs/agent-persona/spec.md)，六条 ADDED 需求与十一条 Scenario 均在主规格中；无 delta 操作标题。change 移至 [ledger/archive/2026-11-07-add-agent-persona/](../../ledger/archive/2026-11-07-add-agent-persona/proposal.md)，任务 4.2 已勾 |
 | 归档后六道门禁 | PASS | 见下一节。`check-framework` 曾因本文件仍链到活动区 change 而 FAIL；改链到归档路径并刷新清单后重跑通过 |
 | 跨模型效果 | 未证明 | 未跑。壳的 CI 不跑模型 |
 | 真实业务项目闭环 | 未证明 | 抛掷目录不是业务工程，未走完整开发周期 |

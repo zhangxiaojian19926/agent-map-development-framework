@@ -16,12 +16,12 @@ that fixes where the slices live and what each one must carry.
 
 ## Where the slices live (framework addition)
 
-**The slices are the change's tasks.** Write them into the current OpenSpec
-change's `tasks.md` and declare their blocking edges there. There is exactly
+**The slices are the change's tasks.** Write them into the current change's
+`tasks.md` and declare their blocking edges there. There is exactly
 one task-state source, and it is the one the change is tracked by.
 
 ```
-openspec/changes/<change>/tasks.md
+ledger/changes/<change>/tasks.md
   ## 1. <切片组名>
   - [ ] 1.1 <垂直切片：一个端到端的可演示行为>
         阻塞于：无

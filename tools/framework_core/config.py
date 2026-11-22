@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import unicodedata
 
-CAPABILITIES = {'write', 'agent', 'index', 'index-install', 'hooks', 'clone', 'local-clone', 'openspec', 'auth', 'reverse', 'reverse-install', 'web-fetch', 'browser-observe', 'network-capture', 'web-auth', 'package'}
+CAPABILITIES = {'write', 'agent', 'index', 'index-install', 'hooks', 'clone', 'local-clone', 'auth', 'reverse', 'reverse-install', 'web-fetch', 'browser-observe', 'network-capture', 'web-auth', 'package'}
 
 
 def encoded(value):
@@ -30,7 +30,7 @@ def build_plan(root, config, action):
     # Host label only. Any coding agent coordinates; this field never selects a CLI.
     if not isinstance(config.get('agent'), str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]{0,31}', config['agent']):
         raise ValueError('INVALID_AGENT_LABEL')
-    for flag in ('index', 'hooks', 'openspec'):
+    for flag in ('index', 'hooks'):
         if flag in config and not isinstance(config[flag], bool):
             raise ValueError('INVALID_CAPABILITY: ' + flag)
     if not isinstance(config.get('modules', []), list) or not isinstance(config.get('discovery_roots', []), list):
@@ -39,7 +39,7 @@ def build_plan(root, config, action):
         if not isinstance(rel, str) or Path(rel).is_absolute() or '..' in Path(rel).parts:
             raise ValueError('INVALID_DISCOVERY_ROOT')
     capabilities = ['write']
-    for name in ('index', 'hooks', 'openspec'):
+    for name in ('index', 'hooks'):
         if config.get(name):
             capabilities.append(name)
     ids, paths = set(), set()

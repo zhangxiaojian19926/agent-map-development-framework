@@ -9,8 +9,6 @@ CATALOG = Path(__file__).with_name('catalog.json')
 GUIDE = DISTRIBUTION / 'docs/guide/from-zero-to-one.md'
 FLOWS = DISTRIBUTION / 'skill/flows'
 GUIDE_HEADING = '### 每条工作流用到的技能'
-MEMBER_GROUPS = ('openspec', 'superpowers', 'matt-pocock', 'llm-wiki', 'project-bootstrap', 'reverse-engineer')
-
 
 def load_combinations(path=None):
     return json.loads(Path(path or COMBINATIONS).read_text(encoding='utf-8'))

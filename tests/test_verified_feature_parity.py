@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 class ParityCase(HandoffCase):
     def setUp(self):
         super().setUp()
-        self.change_root = self.root / 'openspec/changes/demo'
+        self.change_root = self.root / 'ledger/changes/demo'
         self.spec_one = self.change_root / 'specs/core/spec.md'
         self.spec_two = self.change_root / 'specs/extra/spec.md'
         self.tasks_path = self.change_root / 'tasks.md'
@@ -54,10 +54,10 @@ class ParityCase(HandoffCase):
             'schema': 'feature-parity-request/v1', 'id': 'case', 'change': 'demo',
             'product_collections': ['flows', 'entities'],
             'specs': [
-                {'path': 'openspec/changes/demo/specs/core/spec.md', 'sha256': digest(self.spec_one)},
-                {'path': 'openspec/changes/demo/specs/extra/spec.md', 'sha256': digest(self.spec_two)},
+                {'path': 'ledger/changes/demo/specs/core/spec.md', 'sha256': digest(self.spec_one)},
+                {'path': 'ledger/changes/demo/specs/extra/spec.md', 'sha256': digest(self.spec_two)},
             ],
-            'tasks': {'path': 'openspec/changes/demo/tasks.md', 'sha256': digest(self.tasks_path)},
+            'tasks': {'path': 'ledger/changes/demo/tasks.md', 'sha256': digest(self.tasks_path)},
             'evidence': [{'path': 'docs/verification/demo/evidence.json', 'sha256': digest(self.evidence_path)}],
             'items': [
                 {'id': 'P01', 'product_id': 'F01', 'priority': 'MUST', 'requirement': '核心流程',

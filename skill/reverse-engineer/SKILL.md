@@ -52,7 +52,7 @@ python3 .agent-framework/tools/framework reverse --target "$TARGET" --request "$
   --approve toolchain=<PLAN_SHA256>
 ```
 
-事实条目只能引用当前计划中已成功且 provenance 相符的观察；推断不得引用观察，未观察状态保持未观察。完整 `product-recon.json` 位于自动逆向私有目录，公开摘要只增加 ID、统计、证据分类和固定交接状态，不复制草案自由文本。相同草案幂等，合法更新原子替换派生视图，非法更新保留旧产物。该视图只交回设计和 OpenSpec，不自动创建需求、批准实现或声明运行验证通过；未提供 `--product-recon` 时既有行为不变。
+事实条目只能引用当前计划中已成功且 provenance 相符的观察；推断不得引用观察，未观察状态保持未观察。完整 `product-recon.json` 位于自动逆向私有目录，公开摘要只增加 ID、统计、证据分类和固定交接状态，不复制草案自由文本。相同草案幂等，合法更新原子替换派生视图，非法更新保留旧产物。该视图只交回设计和最小账本，不自动创建需求、批准实现或声明运行验证通过；未提供 `--product-recon` 时既有行为不变。
 
 ### 产品观察设计交接
 
@@ -65,14 +65,14 @@ python3 .agent-framework/tools/framework reverse --target "$TARGET" --design-han
 
 交接只读核验请求、计划、行为契约、成功观察、目标与保留证据指纹，不重跑工具、浏览器或网络。`docs/project/design-input.md` 只包含固定结构、S/F/C/E ID、证据与未观察状态、排除分类和来源哈希，不复制私有名称、步骤、字段、原因或凭据；私有交接记录位于 `design-handoff.json`。相同来源幂等，人工草案、其他来源或交接后人工编辑会触发冲突并保留现状。
 
-交接结果始终是 `NEEDS_DESIGN_APPROVAL`。先由用户确认设计，再按 [开发流程](../../docs/framework/development-workflow.md) 进入 DISCOVERY、OpenSpec SPEC/PLAN、TDD、评审和验证；不自动创建需求、业务代码或通过结论。目标或证据过期时重新核对观察，草案冲突时人工决定保留或迁移，不强行覆盖。
+交接结果始终是 `NEEDS_DESIGN_APPROVAL`。先由用户确认设计，再按 [开发流程](../../docs/framework/development-workflow.md) 进入 DISCOVERY、最小账本的新建、TDD、评审和验证；不自动创建需求、业务代码或通过结论。目标或证据过期时重新核对观察，草案冲突时人工决定保留或迁移，不强行覆盖。
 
 ### 可选证据驱动功能差距报告
 
 设计获批并完成适用实现与验证后，可显式生成差距报告。当前 Agent 根据已批准的一个 change 准备 `feature-parity-request/v1`：选择产品 S/F/C/E 集合，绑定多个 capability spec、tasks 和 `docs/verification/<change>/` 下的 `verification-evidence/v1`，逐项映射 Requirement、Scenario、task 和证据。未知或重复 ID、MUST Scenario 排除、过期哈希和跨 change 证据会拒绝；未映射目标、未实现或未验证的 MUST 项形成差距，不能通过删减规格换取通过。
 
 ```text
-授权观察 → 产品视图 → 设计交接与批准 → OpenSpec SPEC/PLAN
+授权观察 → 产品视图 → 设计交接与批准 → 最小账本的新建
 → TDD / 适用环境验证 → verification-evidence/v1 → 功能差距报告
 ```
 
@@ -95,7 +95,7 @@ python3 .agent-framework/tools/framework parity --target "$TARGET" --request "$P
 
 动态观察分别需要 `device-connect`、`device-observe` 或 `network-capture`。只执行操作锁中的命名只读操作，以 argv 数组和命名目标调用，不接受任意 shell。无实际操作提供方时返回 `PROVIDER_MISSING`，不伪造结果。
 
-行为契约只引用已成功且类型匹配的观察：`STATIC_SUPPORTED`、`DYNAMIC_OBSERVED` 或无证据的 `INFERRED`。契约用于设计和 OpenSpec 交接，不自动批准实现，也不能作为源码地图证据。
+行为契约只引用已成功且类型匹配的观察：`STATIC_SUPPORTED`、`DYNAMIC_OBSERVED` 或无证据的 `INFERRED`。契约用于设计和最小账本交接，不自动批准实现，也不能作为源码地图证据。
 
 ### 可选设备试点与复制
 
@@ -112,4 +112,4 @@ python3 .agent-framework/tools/framework parity --target "$TARGET" --request "$P
 - `doctor` 只读检查目标和证据指纹，可为 `NOT_CONFIGURED`、`READY`、`PROVIDER_MISSING` 或 `STALE`；不执行观察、不连接设备、不修复，也不改变 `initialization=COMPLETE`。
 - 工具链、观察、运行验证和设备变更状态分别报告。未实际运行必须保持 `NOT_RUN`，不得写 `PASS`；离线假执行器通过不等于真实设备、网络、私有认证、备份可恢复性或部署验收通过。
 
-观察结束后回到 [BOOTSTRAP](../../BOOTSTRAP.md) 第 5 节和 [开发流程](../../docs/framework/development-workflow.md)，不另开一套交付流程。设计批准、OpenSpec、计划、实现、验证、打包和知识库仍用工程壳原来的门禁。打包命令是 `package`，只哈希已有的 `dist/`，不执行构建，也不收入逆向目录。
+观察结束后回到 [BOOTSTRAP](../../BOOTSTRAP.md) 第 5 节和 [开发流程](../../docs/framework/development-workflow.md)，不另开一套交付流程。设计批准、最小账本、计划、实现、验证、打包和知识库仍用工程壳原来的门禁。打包命令是 `package`，只哈希已有的 `dist/`，不执行构建，也不收入逆向目录。

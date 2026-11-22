@@ -56,15 +56,12 @@ class AdapterTests(unittest.TestCase):
 
     def test_openspec_refuses_ancestor_root(self):
         adapter = importlib.import_module('framework_core.adapters')
-        self.assertTrue(hasattr(adapter, 'ensure_openspec'), 'OpenSpec root adapter missing')
-        with tempfile.TemporaryDirectory() as d:
-            root = Path(d)
-            (root / 'openspec').mkdir()
-            (root / 'openspec/config.yaml').write_text('schema: spec-driven\n')
-            def wrong_root(*args, **kwargs):
-                return {'exit_code': 0, 'stdout': '{"root":{"path":"/another-project"}}', 'stderr': '', 'timed_out': False}
-            with self.assertRaises(ValueError):
-                adapter.ensure_openspec(root, {'openspec'}, wrong_root)
+        cli = importlib.import_module('framework_core.cli')
+        config = importlib.import_module('framework_core.config')
+        self.assertFalse(hasattr(adapter, 'ensure_openspec'))
+        self.assertNotIn('openspec', config.CAPABILITIES)
+        options = [opt for action in cli.parser()._actions for opt in action.option_strings]
+        self.assertNotIn('--openspec', options)
 
     def test_query_echo_without_nodes_is_not_index_proof(self):
         adapter = importlib.import_module('framework_core.adapters')

@@ -127,8 +127,6 @@ def resume_run(root, run_id, consent):
         if '.git' in parts:
             # Hook location/worktree ownership must be re-planned, not replayed from a journal.
             raise ValueError('CONSENT_REQUIRED: use refresh --allow hooks to revalidate hook scope')
-        if 'openspec' in parts and 'openspec' not in consent:
-            raise ValueError('CONSENT_REQUIRED: openspec')
         if Path(change['path']).name == 'codegraph.json' and 'index' not in consent:
             raise ValueError('CONSENT_REQUIRED: index')
     for item in record['completed']:

@@ -33,7 +33,7 @@ class EvidenceCase(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.engine = importlib.import_module('framework_core.workflows.engine')
         write_json(self.root / 'framework-project.json', {'project_id': 'demo', 'agent': 'current'})
-        self.change_dir = self.root / 'openspec/changes/demo-change'
+        self.change_dir = self.root / 'ledger/changes/demo-change'
         self.spec = self.change_dir / 'specs/core/spec.md'
         self.spec.parent.mkdir(parents=True)
         self.spec.write_text(

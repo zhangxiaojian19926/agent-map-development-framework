@@ -8,7 +8,7 @@
 > 2. **走主线（约 1 小时）**——读[第四部分：一条主线走到底](#第四部分一条主线走到底)。一个项目从一句想法走到一次交付，中间经过哪几条工作流、状态怎么变、每一步留下什么产物。
 > 3. **按需展开**——跳到第三部分里对应的工作流细读。每条工作流都包含作用、流程、产物、提示词、完成判断和边界。
 >
-> 正文里出现不认识的状态码或机制名时，查[框架模型速查](framework-model.md)：它解释 doctor 的十个维度、关系地图、交接、OpenSpec 四个区和全部状态码。
+> 正文里出现不认识的状态码或机制名时，查[框架模型速查](framework-model.md)：它解释 doctor 的十个维度、关系地图、交接、最小账本的三个区和全部状态码。
 >
 > 每条工作流都包含"作用、流程、产物、提示词、完成判断和边界"。
 
@@ -32,7 +32,7 @@
 | 研究、验证与交付 | 10. 市场研究交接；11. 发布候选检查；12. 发布渠道适配；13. 构建产物登记 |
 | 公共壳自身维护 | 14. 公共壳验证与 CI；15. 公共壳版本发布 |
 
-`doctor`、关系地图、CodeGraph、handoff、OpenSpec 子命令、锁和授权是公共支撑机制，不另外冒充主工作流。
+`doctor`、关系地图、CodeGraph、handoff、活动 change、锁和授权是公共支撑机制，不另外冒充主工作流。
 
 ---
 
@@ -45,7 +45,7 @@
 - 把一句新需求变成一个可继续开发的工程结构。
 - 原地接入已有项目，不为了套模板移动源码。
 - 接入多个模块仓库，建立模块资料和有证据的关系地图。
-- 用 OpenSpec 管理需求、场景、任务和归档，用 TDD 管理实现证据。
+- 用最小账本管理需求、场景、任务和归档，用 TDD 管理实现证据。
 - 在明确授权后，对本地目标或网页进行静态／动态逆向观察。
 - 把逆向观察整理成产品视图、设计草案和功能差距报告。
 - 把公开市场研究、验证证据和构建产物带入交付流程。
@@ -70,7 +70,6 @@
 - 一个能读取文件、写入文件并执行命令的 Coding Agent。
 - Python 3.9+；公共框架辅助工具只依赖标准库。
 - 使用 Git 工作区时需要 Git CLI。
-- 使用 OpenSpec 时需要兼容的 OpenSpec CLI。
 - 可选 CodeGraph 需要 Node.js；没有索引时仍可用源码搜索。
 - 逆向、浏览器、设备、部署等工具只在对应任务中单独处理。
 
@@ -102,9 +101,10 @@ project/
 │   ├── runbooks/                   # 已核实的运行和恢复步骤
 │   ├── verification/               # 验证矩阵、证据与差距报告
 │   └── delivery/                   # 候选和渠道公开报告
-├── openspec/
-│   ├── changes/                    # 活跃需求、设计、任务和归档
-│   └── specs/                      # 已同步的正式能力规格
+├── ledger/
+│   ├── changes/                    # 活跃需求、设计、任务
+│   ├── specs/                      # 已同步的正式能力规格
+│   └── archive/                    # 任务全勾、规格已同步、回执合格之后移入
 ├── modules/<module-id>/             # 业务模块，已有源码也可原地保留
 ├── knowledge/project/              # 空项目知识库壳，初始没有知识内容
 └── dist/                           # 已有构建产物
@@ -114,7 +114,7 @@ project/
 
 ```text
 docs/project = 现在是什么
-openspec     = 准备改变什么、当前做到哪一步
+ledger       = 准备改变什么、当前做到哪一步、已经稳定具备什么
 knowledge    = 已验证且以后仍值得复用什么
 .framework   = 这台机器当前的运行状态
 ```
@@ -238,7 +238,7 @@ CLI 常见退出码：0 表示当前命令完成，2 表示输入错误，3 表�
 | # | 工作流 | 解决什么 | 什么时候进入 | 主要产出 |
 |---|---|---|---|---|
 | 1 | 工程初始化 | 把一句需求、已有工程或多模块仓库变成可继续开发的工程结构 | 项目第一次接入 | `docs/project/` 全套 + `framework-project.json` + 关系地图 |
-| 2 | 日常开发 | 把一个明确需求变成经过实现、评审、验证的改动 | 任何一个具体改动 | OpenSpec change + 实现 + 验证证据 |
+| 2 | 日常开发 | 把一个明确需求变成经过实现、评审、验证的改动 | 任何一个具体改动 | 账本 change + 实现 + 验证证据 |
 | 3 | 模块生命周期 | 管住模块的增删移动与对外边界 | 模块结构变了 | 模块资料 + 地图更新 |
 | 4 | 公共壳升级 | 把新版公共壳安全装进业务项目，不覆盖人工内容 | 公共壳出新版 | 受管文件更新 + 冲突报告 |
 | 5 | 知识检索与回流 | 把已验证且可复用的经验沉淀成知识 | 问题解决后，或写新代码前 | `knowledge/project/` 页面 + 索引 + 日志 |
@@ -260,7 +260,7 @@ CLI 常见退出码：0 表示当前命令完成，2 表示输入错误，3 表�
 | # | 工作流 | 用到的技能 |
 |---|---|---|
 | 1 | 工程初始化 | `BOOTSTRAP.md`、`diagnosing-bugs`、`discipline.md`、`project-bootstrap` |
-| 2 | 日常开发 | `brainstorming`、`code-review`、`diagnosing-bugs`、`discipline.md`、`dispatching-parallel-agents`、`executing-plans`、`finishing-a-development-branch`、`framework-rules.md`、`llm-wiki`、`openspec-apply-change`、`openspec-archive-change`、`openspec-explore`、`openspec-propose`、`openspec-sync-specs`、`openspec-update-change`、`plan-format.md`、`receiving-code-review`、`requesting-code-review`、`subagent-driven-development`、`tdd`、`to-tickets`、`using-git-worktrees`、`verification-before-completion`、`writing-for-agents` |
+| 2 | 日常开发 | `brainstorming`、`code-review`、`diagnosing-bugs`、`discipline.md`、`dispatching-parallel-agents`、`executing-plans`、`finishing-a-development-branch`、`framework-rules.md`、`llm-wiki`、`plan-format.md`、`receiving-code-review`、`requesting-code-review`、`subagent-driven-development`、`tdd`、`to-tickets`、`using-git-worktrees`、`verification-before-completion`、`writing-for-agents` |
 | 3 | 模块生命周期 | `codebase-design`、`domain-modeling` |
 | 4 | 公共壳升级 | `code-review`、`framework-rules.md` |
 | 5 | 知识检索与回流 | `llm-wiki` |
@@ -310,7 +310,7 @@ CLI 常见退出码：0 表示当前命令完成，2 表示输入错误，3 表�
 ```text
 启动输入 → intake dry-run → 按输入类型分流 → prepare / clone
 → 有源码则分批建图，无源码则写设计草案 → 生成 dossier 和模块资料
-→ 可选索引、hooks、OpenSpec → accept-docs → doctor → handoff
+→ 可选索引、hooks → accept-docs → doctor → handoff
 ```
 
 ### 路线 A：只有一句全新需求
@@ -318,7 +318,7 @@ CLI 常见退出码：0 表示当前命令完成，2 表示输入错误，3 表�
 ```text
 需求 → 预览 → 建立公共入口和空知识库 → design-input.md
 → 项目资料与 handoff → NEEDS_DESIGN_APPROVAL
-→ 用户确认设计 → OpenSpec 和开发计划
+→ 用户确认设计 → 最小账本和开发计划
 ```
 
 不要为了显得完整而创建拟议业务模块的空目录。设计未确认时可以交付草案，但不能声称业务初始化全部完成。
@@ -342,7 +342,7 @@ BOOTSTRAP 位置：<路径或“当前仓库”>
 1. 推荐模块及职责；
 2. 初始化后的目录树；
 3. 设计草案大纲；
-4. 后续 OpenSpec、TDD 和验证路线；
+4. 后续最小账本、TDD 和验证路线；
 5. 需要我确认的设计决定；
 6. 权限、文件变化和未验证边界。
 
@@ -445,7 +445,7 @@ URL 只是示例，必须换成自己的来源，不要把账号、密码或 Tok
 
 ```text
 AGENTS + handoff + 项目约束 + 模块局部规则
-→ doctor → OpenSpec status/instructions/contextFiles
+→ doctor → 活动 change 的 proposal.md、delta spec、design.md 与 tasks.md
 → KB-first → 核对各仓库 HEAD 和已有修改 → 选择任务路径
 ```
 
@@ -455,7 +455,7 @@ AGENTS + handoff + 项目约束 + 模块局部规则
 请只读审计当前工程的 <目标>。
 重点范围：<目录、模块或工作流>。
 分别给出已核实事实、推断、未验证事项和文件证据位置。
-不要修改文件、更新地图、写入知识库或改变 OpenSpec 状态。
+不要修改文件、更新地图、写入知识库或改变账本 change。
 ```
 
 ### 路径 B：纯文档修改
@@ -494,7 +494,7 @@ DISCOVERY → SPEC_VALIDATED → SPEC_APPROVED → PLAN_APPROVED
 必须满足的场景：<场景列表>。
 兼容性和非目标：<约束>。
 
-请从 handoff、doctor 和真实 OpenSpec 上下文继续。
+请从 handoff、doctor 和活动 change 的 proposal.md、delta spec、design.md 与 tasks.md 继续。
 先只做 DISCOVERY 和只读检查，给出拟议 Requirement、Scenario、
 影响模块、接口变化、验证环境和实施计划。
 在我批准规格和计划前不要写业务代码。
@@ -505,7 +505,7 @@ DISCOVERY → SPEC_VALIDATED → SPEC_APPROVED → PLAN_APPROVED
 ```text
 按已批准的 <change-id> 和计划实现。
 每项任务执行有效 RED、GREEN、REFACTOR 和受影响回归，
-通过后更新对应 OpenSpec task。
+通过后更新对应账本 task。
 需求变化先更新规格；实现失败先定位根因；环境故障记 INFRA_ERROR。
 不要提交、推送、归档或部署，先交付最终 diff 和验证证据。
 ```
@@ -885,7 +885,7 @@ ROLLBACK_READY → 再次 device-change → ROLLED_BACK
 选择自动逆向 ID → design-handoff dry-run
 → 核验请求、计划、契约、观察、目标和保留证据哈希
 → docs/project/design-input.md + 私有交接记录
-→ NEEDS_DESIGN_APPROVAL → 用户确认 → DISCOVERY / OpenSpec
+→ NEEDS_DESIGN_APPROVAL → 用户确认 → DISCOVERY / 最小账本
 ```
 
 **提示词：**
@@ -902,7 +902,7 @@ ROLLBACK_READY → 再次 device-change → ROLLED_BACK
 
 ```text
 我确认当前 docs/project/design-input.md 的设计范围。
-由你计算当前文件哈希并记录设计批准，然后进入 DISCOVERY 和 OpenSpec。
+由你计算当前文件哈希并记录设计批准，然后进入 DISCOVERY 和最小账本。
 该批准不包含业务实现、提交、推送或发布授权。
 ```
 
@@ -1116,7 +1116,6 @@ docs/delivery/<request-id>-channel.md
 ```text
 公共壳变更 → 有效 RED/GREEN 与关联回归 → 更新分发清单
 → python3 tools/check-framework → 全量 unittest
-→ openspec validate --all --strict → openspec validate --archived
 → python3 tools/check-changes → git diff --check
 → 最终 diff 审查 → 提交推送
 → GitHub Actions 双平台检查
@@ -1130,10 +1129,9 @@ docs/delivery/<request-id>-channel.md
 2. 更新并审查 framework-manifest.json；
 3. 运行 python3 tools/check-framework；
 4. 运行全量 unittest；
-5. 运行 openspec validate --all --strict 与 openspec validate --archived；
-6. 运行 python3 tools/check-changes；
-7. 运行 git diff --check；
-8. 审查最终 diff、文件归属和未验证边界。
+5. 运行 python3 tools/check-changes；
+6. 运行 git diff --check；
+7. 审查最终 diff、文件归属和未验证边界。
 先不要提交、推送或发布；失败时定位根因并重跑适用检查。
 ```
 
@@ -1246,7 +1244,7 @@ DISCOVERY（想清楚要做什么）
 **状态怎么变**：
 
 ```text
-openspec/changes/2026-xx-alert-routing/
+ledger/changes/2026-xx-alert-routing/
   tasks.md 逐项从 [ ] 变 [x]
   specs/alert-routing/spec.md 写稳定的要求与场景
 ```
@@ -1254,7 +1252,7 @@ openspec/changes/2026-xx-alert-routing/
 **留下什么**：change 目录、实现代码、测试、验证证据。
 
 **注意什么**：
-- **任务全部勾完之后，这个 change 还欠着两件事**：能力规格没同步进 `openspec/specs/`，change 也没归档。这是欠账，不是完成。
+- **任务全部勾完之后，这个 change 还没完成**：能力规格要同步进 `ledger/specs/`，回执要合格，目录要进入 `ledger/archive/`。有未勾任务时不要求回执。没做完这些是欠账，不是完成。
 - RED 必须是真失败。编译器缺失、设备不可达、网络故障都算 `INFRA_ERROR`，不算有效 RED。
 - 独立评审不可用时如实标"自查"，不要把自查写成独立批准。
 
@@ -1356,7 +1354,7 @@ FAILED     有明确失败项
 **你：**
 
 ```text
-我确认当前设计。请建立第一批核心功能的 OpenSpec 规格和实施计划，
+我确认当前设计。请建立第一批核心功能的账本规格和实施计划，
 先不要写代码。
 ```
 
@@ -1421,7 +1419,7 @@ FAILED     有明确失败项
 第二步：批准指定计划，只安装必要工具并做命名静态观察。
 第三步：根据有效证据整理产品视图，事实和推断分离。
 第四步：设计交接，保持 NEEDS_DESIGN_APPROVAL。
-第五步：确认设计后进入 OpenSpec 和 TDD。
+第五步：确认设计后进入最小账本和 TDD。
 第六步：用真实功能证据生成差距报告，不用逆向证据代替新实现测试。
 ```
 
@@ -1581,8 +1579,9 @@ ingest 只准备 raw 和待办。完整摄入还需要 Agent 阅读实际来源�
 | 渠道目录 | `dist/delivery/<request-id>/` |
 | 渠道公开报告 | `docs/delivery/<request-id>-channel.md` |
 | 渠道私有回执 | `.framework/local-state/delivery/<request-id>-channel.json` |
-| 活跃规格变更 | `openspec/changes/` |
-| 正式能力规格 | `openspec/specs/` |
+| 活跃规格变更 | `ledger/changes/` |
+| 正式能力规格 | `ledger/specs/` |
+| 已收口的 change | `ledger/archive/` |
 | 公共壳分发清单 | `framework-manifest.json` |
 
 ## 35. 每次任务结束的通用检查提示词
@@ -1649,11 +1648,11 @@ ingest 只准备 raw 和待办。完整摄入还需要 Agent 阅读实际来源�
 | 2 | `initialization=COMPLETE` 证明了什么，没证明什么？ | 第一部分 §1、第四部分第 1 步 |
 | 3 | `READY_FOR_PLANNING` 和 `READY` 有什么区别？ | 框架模型速查 §3 |
 | 4 | doctor 的十个维度分别回答什么问题？为什么它不修复？ | 框架模型速查 §1 |
-| 5 | 一个 change 的任务全部勾完，为什么还不算收口？还差哪两步？ | 第四部分第 2 步 |
-| 6 | `docs/project/`、`openspec/`、`knowledge/`、`.framework/` 四处各存什么？为什么不能混？ | 第一部分 §3 |
+| 5 | 一个 change 的任务全部勾完，为什么还不算收口？还差哪几步？ | 第四部分第 2 步 |
+| 6 | `docs/project/`、`ledger/`、`knowledge/`、`.framework/` 四处各存什么？为什么不能混？ | 第一部分 §3 |
 | 7 | 关系地图什么时候必须重建，什么时候不用重建？ | 框架模型速查 §2 |
 | 8 | `STALE_EVIDENCE` 和 `INVALID_ANCHOR` 分别怎么来的，修法有什么不同？ | 框架模型速查 §6.5 |
-| 9 | 十六种授权能力里，为什么给了 `write` 也不等于能提交或发布？ | 第一部分 §4、框架模型速查 §5 |
+| 9 | 十五种授权能力里，为什么给了 `write` 也不等于能提交或发布？ | 第一部分 §4、框架模型速查 §5 |
 | 10 | 什么是有效 RED？哪些情况不能算 RED？ | 第四部分第 2 步 |
 | 11 | `INFRA_ERROR` 和 `FAILED` 有什么区别？为什么不能混？ | 框架模型速查 §6.2 |
 | 12 | 发布候选 `READY` 之后还差哪几步才算真的发布？ | 第四部分第 6、7 步 |

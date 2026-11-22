@@ -10,7 +10,7 @@ never fully taken in. Four real projects were in exactly that state.
 This check reports four kinds of debt:
 
   1. a change whose tasks are complete but whose capability specs are not
-     synced into openspec/specs/
+     synced into ledger/specs/
   2. a change whose specs are synced but which is still active
   3. map evidence that no longer matches the source it points at
   4. dimensions in which the project was not fully taken in

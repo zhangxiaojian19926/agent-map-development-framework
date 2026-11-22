@@ -1,6 +1,6 @@
 # 实施计划：使用者项目收口检查
 
-> 配套 [`openspec/changes/2026-11-01-project-closure-check/`](../../openspec/changes/archive/2026-11-01-project-closure-check/)。
+> 配套 [`ledger/archive/2026-11-01-project-closure-check/`](../../ledger/archive/2026-11-01-project-closure-check/)。
 > 任务状态只在该 change 的 `tasks.md` 里，本文件不重复它，只写文件、接口、命令。
 
 ## 目标

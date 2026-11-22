@@ -71,7 +71,7 @@ The upstream discipline is worth keeping in full for the glossary half:
 
 ## Glossary and the spec
 
-The glossary and the OpenSpec change describe different things and neither
+The glossary and the ledger change describe different things and neither
 replaces the other:
 
 - The **change** says what is being built now, for this scope, with scenarios

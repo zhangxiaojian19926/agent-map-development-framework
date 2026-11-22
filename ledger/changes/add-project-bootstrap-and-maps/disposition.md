@@ -1,0 +1,1 @@
+留下。范围是 `project-bootstrap`、`project-readiness`、`agent-project-maps`、`codegraph-maintenance`、`module-lifecycle`：这些 Requirement 已在现行主规格，不重复并入；`MOD-01` 后来追加的 `.worktrees` 排除留在主规格，不用本 delta 回退。`tasks.md` 的 6.4 未勾，目录仍活动。

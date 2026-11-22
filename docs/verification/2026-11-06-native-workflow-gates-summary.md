@@ -1,6 +1,6 @@
 # 总结报告：add-native-workflow-gates
 
-日期：2026-11-06。变更已同步并归档：能力规格见 [openspec/specs/native-workflow-gates/spec.md](../../openspec/specs/native-workflow-gates/spec.md)，变更原文见 [归档目录](../../openspec/changes/archive/2026-11-06-add-native-workflow-gates/proposal.md)，原生验收证据见 [验收记录](add-native-workflow-gates-native/README.md)。
+日期：2026-11-06。变更已同步并归档：能力规格见 [ledger/specs/native-workflow-gates/spec.md](../../ledger/specs/native-workflow-gates/spec.md)，变更原文见 [归档目录](../../ledger/archive/2026-11-06-add-native-workflow-gates/proposal.md)，原生验收证据见 [验收记录](add-native-workflow-gates-native/README.md)。
 
 ## 一句话结论
 
@@ -39,7 +39,7 @@
 | `test_host_claude_code.py` | 10 | 安装/冲突/校验、缺任务与缺批准都阻断、有效批准放行、未认证工具如实报告 |
 | `test_host_qwen_code.py` | 7 | 跨宿主同事实同判定、Shell 与未知工具为覆盖缺口、故障矩阵 |
 
-**文档**：`docs/guide/daily-development.md`（分流表加路由列、任务路由与批准核验、信任来源配置三行）、`openspec/specs/native-workflow-gates/spec.md`（8 条要求 / 20 个场景）。
+**文档**：`docs/guide/daily-development.md`（分流表加路由列、任务路由与批准核验、信任来源配置三行）、`ledger/specs/native-workflow-gates/spec.md`（8 条要求 / 20 个场景）。
 
 ## 验证
 

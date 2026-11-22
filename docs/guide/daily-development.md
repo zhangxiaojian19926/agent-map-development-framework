@@ -5,7 +5,7 @@
 ## 入口顺序
 
 1. 读取根 `AGENTS.md`、`docs/project/handoff.md`、项目约束和目标模块规则。
-2. 运行只读 doctor，读取当前 OpenSpec status、instructions 和 contextFiles。
+2. 运行只读 doctor，读取活动 change 的 proposal.md、delta spec、design.md 与 tasks.md。
 3. 按项目资源登记做 KB-first；没有注册表时继续只读研究，不自动建库。
 4. 核对每个受影响仓库的 HEAD、工作区和已有修改，再选择任务路径。
 
@@ -58,7 +58,7 @@ python3 tools/framework research --target . --request path/to/research-request.j
 python3 tools/framework research --target . --request path/to/research-request.json --allow write
 ```
 
-正式写入只生成 `docs/project/market-research/<id>.md` 和私有回执 `.framework/local-state/market-research/<id>.json`。报告分区展示来源事实与 Agent 推断，固定 `design_status=NEEDS_DESIGN_APPROVAL`、`source_verification=NOT_RUN` 和 `execution=NOT_RUN`；不覆盖 `docs/project/design-input.md`，不自动创建或批准 OpenSpec，不生成业务代码或发布证据。
+正式写入只生成 `docs/project/market-research/<id>.md` 和私有回执 `.framework/local-state/market-research/<id>.json`。报告分区展示来源事实与 Agent 推断，固定 `design_status=NEEDS_DESIGN_APPROVAL`、`source_verification=NOT_RUN` 和 `execution=NOT_RUN`；不覆盖 `docs/project/design-input.md`，不自动创建或批准账本 change，不生成业务代码或发布证据。
 
 重复输入返回 `UNCHANGED`，合法更新返回 `UPDATED`；人工修改或回执不匹配会形成冲突，不会被静默覆盖。未显式运行此入口时，普通初始化、开发、逆向和发布候选流程不增加研究文件、网络或授权步骤。
 

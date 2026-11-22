@@ -84,7 +84,7 @@ EXCLUDED = {'.git', '.framework', '.agent-framework', '.codegraph', '.agents',
 
 ## 更新后的执行顺序
 
-1. **壳侧**：为 `.worktrees` 排除开一个 OpenSpec change → 改两份 `EXCLUDED` → 加回归用例（构造带 `.worktrees/` 的工程，断言它不进模块目录）→ 同步规格 → 回执 → 归档。
+1. **壳侧**：为 `.worktrees` 排除开一个账本 change → 改两份 `EXCLUDED` → 加回归用例（构造带 `.worktrees/` 的工程，断言它不进模块目录）→ 同步规格 → 回执 → 归档。
 2. **项目侧**：用修好的壳重新 `prepare`/刷新目录 → 幻影模块消失 → 按已重建好的档案接受资料 → `initialization` 回到 `COMPLETE`。
 3. **项目侧**：四个 change 写需求页 + `knowledge-receipt/v2` 回执（含 `influenced`）→ 归档 → `check-project` 不再报欠账。**这是第 1 批的闭环判据。**
 4. **项目侧**：把"幻影模块"这个真问题写成问题页（带 `applies_when` / `not_applicable_when`、来源哈希、置信度）→ 索引与日志更新 → 换一个会话检索命中。**这是第 2 批的闭环判据。**

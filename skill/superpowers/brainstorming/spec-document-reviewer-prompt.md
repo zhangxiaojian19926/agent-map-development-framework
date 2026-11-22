@@ -4,7 +4,7 @@ Use this template when dispatching a spec document reviewer subagent.
 
 **Purpose:** Verify the spec is complete, consistent, and ready for implementation planning.
 
-**Dispatch after:** The design artifact is written in the current OpenSpec change (use the path the OpenSpec CLI returns for that change).
+**Dispatch after:** The design artifact is written at `ledger/changes/<name>/design.md` when an active change exists. The next step is the one the active flow already names.
 
 ```
 Subagent (general-purpose):

@@ -237,8 +237,8 @@ def render(request, request_sha256):
     lines.extend(('- ' + item for item in design['constraints']) if design['constraints'] else ['- 未声明。'])
     lines.extend([
         '', '## 后续门禁', '',
-        '人工确认研究方向和设计草案后，才能进入普通 DISCOVERY 与 OpenSpec SPEC/PLAN 流程。',
-        '本交接不创建或批准 OpenSpec，不覆盖 `docs/project/design-input.md`，不生成业务代码或发布证据。',
+        '人工确认研究方向和设计草案后，才能进入普通 DISCOVERY 与最小账本流程。',
+        '本交接不创建或批准账本 change，不覆盖 `docs/project/design-input.md`，不生成业务代码或发布证据。',
         '<!-- market-research:end -->', '',
     ])
     return '\n'.join(lines)

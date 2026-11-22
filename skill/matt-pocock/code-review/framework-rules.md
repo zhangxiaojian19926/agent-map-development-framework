@@ -11,23 +11,23 @@
 ## Where the spec comes from
 
 The upstream method looks for the originating issue or spec file. In this
-framework, **the specification is the OpenSpec change**:
+framework, **the specification is the active change**:
 
 ```
 1. Find the change the work belongs to
-   → the active change under openspec/changes/, or the archived one the
+   → the active change under ledger/changes/, or the archived one the
      commit series was produced under
 
 2. Read, in this order:
-   → openspec/changes/<change>/specs/<capability>/spec.md
+   → ledger/changes/<change>/specs/<capability>/spec.md
      the Requirement and Scenario definitions
-   → openspec/changes/<change>/tasks.md
+   → ledger/changes/<change>/tasks.md
      the slices, their blocking edges, and which are checked
-   → openspec/changes/<change>/design.md   (when present)
-   → openspec/changes/<change>/proposal.md (when present)
+   → ledger/changes/<change>/design.md   (when present)
+   → ledger/changes/<change>/proposal.md (when present)
 
 3. If the change is archived, read the archived copy under
-   openspec/changes/archive/. The archived task list is the record of what
+   ledger/archive/. The archived task list is the record of what
    was actually claimed done.
 
 4. If no change can be found, say so and report the Spec axis as "no spec
@@ -59,7 +59,7 @@ Add a third dimension this framework requires:
 | Axis | Question | Source |
 |---|---|---|
 | **Standards** | Does the change follow the repository's documented rules? | The repo's own standards, plus the Fowler baseline |
-| **Spec** | Does it faithfully implement the originating Requirement and Scenario? | The OpenSpec change |
+| **Spec** | Does it faithfully implement the originating Requirement and Scenario? | The active change |
 | **Integration** | Does it hold across module boundaries and the declared version combination? | The change's cross-module fields and the integration Scenario |
 
 The Integration axis is skipped only when the change genuinely touches one
@@ -86,7 +86,7 @@ self-review and must never be reported as an independent approval.**
 
 ## 风险分档
 
-纯界面、文案、辅助脚本且没碰到高风险目录，走轻量核对，不要求独立只读上下文。并发、数据格式与迁移、不可逆删除、鉴权、对外契约、打包发布，以及仓库已写明的高风险或禁改目录，才需要独立只读上下文。不为此新造一份目录名册。没有已授权的只读子代理时，报告标明自审。自审必须标明自审。对照活动 OpenSpec change 核对允许修改的路径、本期不做、方案点名必须复用的代码。缺陷修复再核对改动是否在坏数据第一次产生的位置。这些动作不算修复：说不清坏值从哪来，就在报错处加空值判断、try/catch、重试、sleep 或加大超时；只对报告的那一个输入写特判；放宽、跳过或删除失败测试；一次改好几处却说不清是哪一处起作用。兜底如果还要，单独写明，不把它当成根因修复。入口校验如果就是坏数据第一次产生的地方，空值判断仍然算修复。这些句子只追加，不把评审改回改业务源码。flow-04 与 flow-09 只把这些问题写入交付报告，不把修改交回 tdd。独立只读上下文返回的每条问题，回读对应代码后才写入交付报告；读不出依据的标待确认或剔除，不交给 tdd。审完看 git status 没有变化。只 mock 自证、没有业务断言、靠固定长 sleep 的测试，同样只记进报告。
+纯界面、文案、辅助脚本且没碰到高风险目录，走轻量核对，不要求独立只读上下文。并发、数据格式与迁移、不可逆删除、鉴权、对外契约、打包发布，以及仓库已写明的高风险或禁改目录，才需要独立只读上下文。不为此新造一份目录名册。没有已授权的只读子代理时，报告标明自审。自审必须标明自审。对照活动 change 核对允许修改的路径、本期不做、方案点名必须复用的代码。缺陷修复再核对改动是否在坏数据第一次产生的位置。这些动作不算修复：说不清坏值从哪来，就在报错处加空值判断、try/catch、重试、sleep 或加大超时；只对报告的那一个输入写特判；放宽、跳过或删除失败测试；一次改好几处却说不清是哪一处起作用。兜底如果还要，单独写明，不把它当成根因修复。入口校验如果就是坏数据第一次产生的地方，空值判断仍然算修复。这些句子只追加，不把评审改回改业务源码。flow-04 与 flow-09 只把这些问题写入交付报告，不把修改交回 tdd。独立只读上下文返回的每条问题，回读对应代码后才写入交付报告；读不出依据的标待确认或剔除，不交给 tdd。审完看 git status 没有变化。只 mock 自证、没有业务断言、靠固定长 sleep 的测试，同样只记进报告。
 
 ## Evidence binding
 

@@ -19,9 +19,10 @@ project/
 |   |-- project/
 |   |-- runbooks/
 |   `-- verification/
-|-- openspec/
+|-- ledger/
 |   |-- specs/
-|   `-- changes/
+|   |-- changes/
+|   `-- archive/
 |-- modules/<module-id>/
 |-- knowledge/project/
 `-- dist/
@@ -41,8 +42,8 @@ project/
 | `.framework/` | 锁、日志、批准指纹、本机工具和恢复状态 | 框架运行时 | 不提交，不作为共享事实 |
 | `docs/project/` | 当前项目事实、架构、资源、交接和模块资料 | 人工正文与受管生成分开 | 提交；未知和未验证状态如实保留 |
 | `docs/project/GLOSSARY.md` | 项目术语表，人工维护的当前词汇 | 人工正文；首个术语确定时才建立 | 提交；只收录本项目特有的概念 |
-| `openspec/changes/` | 活跃需求、设计、任务与验收 | 当前 change 流程 | 提交，未完成不得冒充归档 |
-| `openspec/specs/` | 同步后的正式能力规格 | 规格同步流程 | 提交，不绕过 change 偷改验收 |
+| `ledger/changes/` | 活跃需求、设计、任务与验收 | 当前 change 流程 | 提交，未完成不得冒充归档 |
+| `ledger/specs/` | 同步后的正式能力规格 | 规格同步流程 | 提交，不绕过 change 偷改验收 |
 | `modules/<module-id>/` | 业务源码、局部规则、模块测试与接口责任 | 模块责任方 | 按各自 Git 边界提交 |
 | `docs/runbooks/` | 已核实的运行、部署和恢复步骤 | 操作责任方 | 提交；未执行命令保持 NOT_RUN |
 | `docs/verification/` | 最终验证矩阵和证据索引 | 验证责任方 | 提交；绑定版本、环境和结果 |
@@ -53,7 +54,7 @@ project/
 
 ```text
 docs/project  = 现在是什么
-openspec      = 准备改变什么、当前做到哪一步
+ledger        = 准备改变什么、当前做到哪一步
 knowledge     = 已验证且以后仍值得复用什么
 .framework    = 这台机器当前的运行状态
 ```
@@ -66,7 +67,7 @@ knowledge     = 已验证且以后仍值得复用什么
 
 ```text
 授权观察 → product-recon.json → 显式设计交接 → design-input.md（待确认）
-→ 人工批准 → DISCOVERY / OpenSpec → modules/<module-id>/ 实现 → 验证
+→ 人工批准 → DISCOVERY / 最小账本 → modules/<module-id>/ 实现 → 验证
 ```
 
 逆向证据不是源码地图证据，产品视图和交接记录不提交，也不代表需求、实现状态或验证证据。业务模块和设备协议适配器只在实际项目获批准后建立，公共壳不预建空控制台或品牌模块；单纯设计交接不改变模块结构，不发布关系地图。详见[逆向工具与授权边界](../framework/reverse-tools.md)。
@@ -74,7 +75,7 @@ knowledge     = 已验证且以后仍值得复用什么
 显式差距报告扩展上述流程：
 
 ```text
-观察 → 设计交接与批准 → OpenSpec → TDD / 适用环境验证
+观察 → 设计交接与批准 → 最小账本 → TDD / 适用环境验证
 → docs/verification/<change>/（结构化证据与 artifact）
 → docs/verification/<change>-parity.md（公开白名单报告）
 → .framework/local-state/parity/<change>.json（私有回执，不提交）

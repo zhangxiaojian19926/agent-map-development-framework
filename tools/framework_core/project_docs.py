@@ -59,7 +59,7 @@ def validate_project_docs(root, catalog, dossier):
     # Explicit public planning files only; never private launch or local-state data.
     for ref in refs:
         if (not isinstance(ref, dict) or not isinstance(ref.get('path'), str)
-                or not ref['path'].startswith(('docs/project/', 'openspec/')) or not ref['path'].endswith('.md')):
+                or not ref['path'].startswith(('docs/project/', 'ledger/')) or not ref['path'].endswith('.md')):
             return ['INVALID_EVIDENCE']
         allowed.add(ref['path'])
         if ref['path'] in generated:
@@ -156,7 +156,7 @@ def project_doc_outputs(root, catalog, dossier):
             link = os.path.relpath(root/rel, (root/agent_rel).parent)
             outputs[agent_rel] = body+'\n项目侧资料：['+mid+']('+link+')。遵循项目根流程。\n'
     handoff = ['# 开发交接', '', '资料不授予业务实现、安装、发布或知识写入权限。', '',
-               '下一步：检查doctor、当前用户批准范围与OpenSpec规格/计划后选择任务。', '', '## 阻塞与规则冲突', '']
+               '下一步：检查doctor、当前用户批准范围与活动 change 的 proposal.md、delta spec、design.md、tasks.md 后选择任务。', '', '## 阻塞与规则冲突', '']
     handoff += dossier['blockers'] + [c['module_id']+': '+c['description'] for c in dossier['rule_conflicts']]
     outputs['docs/project/handoff.md'] = '\n'.join(handoff)+'\n'
     return outputs
@@ -200,7 +200,7 @@ def build_handoff(config, catalog, dossier, checks):
             'versions': checks.get('versions', {}), 'planning_refs': dossier.get('planning_refs', []),
             'approved_design': checks.get('approved_design'), 'blockers': blocked,
             'next_action': 'Review design with user' if status == 'NEEDS_DESIGN_APPROVAL' else
-                ('Resolve listed blockers' if blocked else 'Read current OpenSpec status and approved plan; select next task'),
+                ('Resolve listed blockers' if blocked else 'Read the active change proposal, delta spec, design and tasks plus the approved plan; select next task'),
             'needed_permissions': ['Current request must authorize the selected implementation scope'],
             'verification': 'Use module command prerequisites and approved Scenario tests; runtime NOT_RUN'}
 

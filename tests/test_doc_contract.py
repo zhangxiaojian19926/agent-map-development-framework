@@ -54,7 +54,6 @@ GUIDE = """# 指南
 
 ```text
 公共壳变更 → python3 tools/check-framework → 全量 unittest
-→ openspec validate --all --strict → openspec validate --archived
 → python3 tools/check-changes → git diff --check
 ```
 
@@ -71,14 +70,8 @@ jobs:
   validate:
     steps:
       - uses: actions/checkout@v7
-      - name: Install pinned OpenSpec CLI
-        run: npm install --global @fission-ai/openspec@1.13.2
       - run: python3 tools/check-framework
       - run: python3 -m unittest discover -s tests -v
-      - name: Validate active changes and main specs
-        run: openspec validate --all --strict --no-interactive
-      - name: Validate archived changes have completed tasks
-        run: openspec validate --archived --no-interactive
       - name: Report completed changes that were never archived
         run: python3 tools/check-changes
       - name: Check whitespace errors in this change
@@ -148,8 +141,8 @@ class DocContractTests(unittest.TestCase):
         files = {
             'CHANGELOG.md': SCHEDULE_STALE,
             'docs/archive/plans/old.md': SCHEDULE_STALE,
-            'openspec/changes/archive/old/spec.md': SCHEDULE_STALE,
-            'openspec/changes/active/proposal.md': SCHEDULE_STALE,
+            'ledger/archive/old/spec.md': SCHEDULE_STALE,
+            'ledger/changes/active/proposal.md': SCHEDULE_STALE,
         }
         root = self.make_root(files)
         errors = checker._schedule_time_errors(root, list(files), RELEASE)
@@ -160,12 +153,20 @@ class DocContractTests(unittest.TestCase):
         self.assertEqual(gates, [
             'check-framework',
             'unittest',
-            'openspec validate --all',
-            'openspec validate --archived',
             'check-changes',
             'git diff --check',
         ])
         self.assertEqual(unknown, [])
+
+    def test_openspec_validate_is_not_a_current_gate(self):
+        gates, unknown = checker._ci_gates(
+            "name: Validate\njobs:\n  validate:\n    steps:\n"
+            "      - run: python3 tools/check-framework\n"
+            "      - run: openspec validate --all --strict --no-interactive\n"
+            "      - run: python3 tools/check-changes\n"
+        )
+        self.assertEqual(gates, ['check-framework', 'check-changes'])
+        self.assertTrue(any('openspec validate' in block for block in unknown))
 
     def test_a_new_gate_is_picked_up_without_editing_the_checker(self):
         extended = VALIDATE.replace(
@@ -275,9 +276,9 @@ class SkillRoutingTests(unittest.TestCase):
     def test_a_skill_without_a_landing_is_reported(self):
         files = self.routing_sources()
         files.update({
-            'AGENTS.md': '| 1. DISCOVERY | openspec-explore | 结果 |\n',
-            'docs/framework/development-workflow.md': '## 3. DISCOVERY — x\n\n**技能**:`openspec-explore`。\n',
-            'skill/openspec/openspec-explore/SKILL.md': '---\nname: openspec-explore\n---\n',
+            'AGENTS.md': '| 1. DISCOVERY | sample-skill | 结果 |\n',
+            'docs/framework/development-workflow.md': '## 3. DISCOVERY — x\n\n**技能**:`sample-skill`。\n',
+            'skill/sample/sample-skill/SKILL.md': '---\nname: sample-skill\n---\n',
             'skill/orphan/lonely/SKILL.md': '---\nname: lonely\n---\n',
         })
         root = self.make_root(files)
@@ -288,9 +289,9 @@ class SkillRoutingTests(unittest.TestCase):
     def test_a_skill_routed_to_two_stages_is_reported(self):
         files = self.routing_sources()
         files.update({
-            'AGENTS.md': '| 1. DISCOVERY | openspec-explore | 结果 |\n| 4. WORKSPACE | openspec-explore | 结果 |\n',
-            'docs/framework/development-workflow.md': '## 6. WORKSPACE — x\n\n**技能**:`openspec-explore`。\n',
-            'skill/openspec/openspec-explore/SKILL.md': '---\nname: openspec-explore\n---\n',
+            'AGENTS.md': '| 1. DISCOVERY | sample-skill | 结果 |\n| 4. WORKSPACE | sample-skill | 结果 |\n',
+            'docs/framework/development-workflow.md': '## 6. WORKSPACE — x\n\n**技能**:`sample-skill`。\n',
+            'skill/sample/sample-skill/SKILL.md': '---\nname: sample-skill\n---\n',
         })
         root = self.make_root(files)
         errors = checker.skill_routing_errors(root, list(files))

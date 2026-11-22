@@ -225,12 +225,12 @@ def main():
         artifacts = {
             'requirements': 'Python standard-library task CLI: python3 -m taskcli --db PATH add TITLE, list, done ID. JSON stdout; persistent JSON array of {id,title,done}; monotonic integer IDs; strip title, reject blank; unknown ID and malformed database fail nonzero without changing DB. Missing DB list returns []. Verify each command across processes.',
             'design': 'Three modules: taskcli parses and imports domain; domain validates and imports storage; storage reads and atomically writes JSON. No CLI-to-storage imports. Python 3.9+, unittest, no dependencies or network. Single-user sequential writes. Synthetic requirement selected under explicit live-validation authorization.',
-            'plan': 'Create OpenSpec demo-task-cli change and valid spec/design/tasks. Write subprocess tests first and observe RED. Implement minimum behavior in taskcli/domain/storage, run full tests and separate-process command acceptance. Record raw RED/GREEN and a verification report. No Git, publication, device or KB operations. Parent handles map/index refresh.'}
-        config = {'project_id': 'new-demo', 'agent': 'manual', 'openspec': True, 'artifacts': artifacts,
+            'plan': 'Create ledger change demo-task-cli with proposal.md, delta spec, design.md and tasks.md. Write subprocess tests first and observe RED. Implement minimum behavior in taskcli/domain/storage, run full tests and separate-process command acceptance. Record raw RED/GREEN and a verification report. No Git, publication, device or KB operations. Parent handles map/index refresh.'}
+        config = {'project_id': 'new-demo', 'agent': 'manual', 'artifacts': artifacts,
                   'modules': [{'id': k, 'path': p, 'writable': True} for k, p in [('cli', 'taskcli'), ('domain', 'domain'), ('storage', 'storage')]],
                   'design_relationships': [{'from': 'cli', 'to': 'domain', 'kind': 'build-dependency'}, {'from': 'domain', 'to': 'storage', 'kind': 'build-dependency'}]}
         atomic(root, 'new-input.json', encoded(config))
-        arguments = ['--config', root / 'new-input.json', '--yes', '--allow', 'write', '--allow', 'openspec']
+        arguments = ['--config', root / 'new-input.json', '--yes', '--allow', 'write']
         framework('new-unapproved-gate', 'new', new, arguments, expected=(3,))
         if new.exists():
             raise ValueError('Approval gate wrote project')
@@ -241,8 +241,8 @@ def main():
                   'Read AGENTS.md and relevant bundled workflow skills. Requirements/design/plan are explicitly approved '
                   'for this isolated validation, recorded in .framework/local-state/approvals.json; do not ask again. '
                   'Use native sequential execution, no subagents, no network, no installs, no Git writes, no KB writes. '
-                  'Use apply_patch. Create local OpenSpec demo-task-cli with CLI, verify actual root, populate and validate '
-                  'spec/design/tasks. TDD: write subprocess unittest tests, record effective RED, implement all commands, '
+                  'Use apply_patch. Create ledger/changes/demo-task-cli with proposal.md, a delta spec, design.md and tasks.md. '
+                  'TDD: write subprocess unittest tests, record effective RED, implement all commands, '
                   'then run tests and independent-process acceptance. Readonly doctor before and after; do not refresh '
                   '(parent performs map/index integration). Preserve .agent-framework. Save evidence in docs/project/verification.md. '
                   'Finish implementation, not just a plan. Return concise final result and limitations.')
@@ -252,8 +252,19 @@ def main():
             '-C', new, '-o', root / 'development-result.md', '-'], new, stdin=prompt)
         step('independent-tests', [sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'tests', '-v'], new)
         step('independent-contract', [sys.executable, '-B', distribution / 'tests/integration/probe_task_cli.py', new], new)
-        step('spec-validation', ['openspec', 'validate', 'demo-task-cli', '--strict'], new)
-        framework('new-navigation', 'init', new, ['--agent', 'codex', '--index', *grants, '--allow', 'openspec'])
+        step('spec-validation', [sys.executable, '-B', '-c',
+            'from pathlib import Path\n'
+            'import sys\n'
+            'change = Path(sys.argv[1]) / "ledger/changes/demo-task-cli"\n'
+            'files = [change / "proposal.md", change / "design.md", change / "tasks.md"]\n'
+            'specs = list((change / "specs").rglob("spec.md")) if (change / "specs").is_dir() else []\n'
+            'missing = [p.as_posix() for p in files if not p.is_file()]\n'
+            'if not specs:\n'
+            '    missing.append(str(change / "specs"))\n'
+            'if missing:\n'
+            '    raise SystemExit("ledger change incomplete: " + ", ".join(missing))\n',
+            str(new)], new)
+        framework('new-navigation', 'init', new, ['--agent', 'codex', '--index', *grants])
         framework('new-doctor', 'doctor', new)
         runtime = {'existing': 'VERIFIED', 'new-project': 'VERIFIED'}
         report = {'schema_version': 1, 'status': 'PASS', 'runtime': runtime, 'steps': evidence,

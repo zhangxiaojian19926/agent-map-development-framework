@@ -13,7 +13,7 @@
 ## The review is the framework's, not the skill's
 
 The framework's review contract is [`matt-pocock:code-review`](../../matt-pocock/code-review/SKILL.md):
-two axes, specification compliance sourced from the current OpenSpec change,
+two axes, specification compliance sourced from the current ledger change,
 and code quality, plus an integration axis for cross-module work.
 
 - **Do not dispatch the upstream `task-reviewer-prompt.md`.** It is a second

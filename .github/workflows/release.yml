@@ -29,17 +29,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.9'
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-      - name: Install pinned OpenSpec CLI
-        run: npm install --global @fission-ai/openspec@1.13.2
       - name: Validate before publishing
         run: |
           python3 tools/check-framework
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -q
-          openspec validate --all --strict --no-interactive
-          openspec validate --archived --no-interactive
           python3 tools/check-changes
         env:
           PYTHONDONTWRITEBYTECODE: '1'

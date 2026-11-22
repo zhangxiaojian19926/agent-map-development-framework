@@ -53,7 +53,7 @@
 
 | 交接状态 | 含义 | 下一步 |
 |---|---|---|
-| `READY_FOR_PLANNING` | 资料齐备，可以进计划阶段 | 写 OpenSpec change |
+| `READY_FOR_PLANNING` | 资料齐备，可以进计划阶段 | 写最小账本 change |
 | `NEEDS_DESIGN_APPROVAL` | 设计草案在等人确认 | 先与用户对齐设计 |
 | `MISSING` | 交接记录不在了 | 重新接受 dossier 以恢复 |
 | `STALE` | 交接与当前源码对不上 | 重新接受 dossier |
@@ -61,22 +61,22 @@
 
 **交接 `READY_FOR_PLANNING` 不等于业务实现完成**，它只说明可以开始写计划了。
 
-## 4. OpenSpec 的四个区
+## 4. 最小账本的三个区
 
 ```text
-openspec/changes/         活跃 change：准备改变什么、当前做到哪一步
-openspec/changes/archive/ 已归档 change：做完并留了证据
-openspec/specs/           正式能力规格：这个工程已经稳定具备什么
+ledger/changes/           活跃 change：准备改变什么、当前做到哪一步
+ledger/archive/           已移动的 change：任务全勾、规格已同步、回执合格
+ledger/specs/             正式能力规格：这个工程已经稳定具备什么
 knowledge/project/        已验证且以后仍值得复用什么
 ```
 
-一个 change 的任务全部勾完，就要先把它的能力规格**同步**进 `openspec/specs/`，再把 change **归档**。同步和归档是两个动作，顺序不能颠倒；两者都做完，规格库才与工程实际拥有的能力一致。
+一个 change 的任务全部勾完，就要先把它的能力规格**同步**进 `ledger/specs/`，留下合格回执，再把目录移入 `ledger/archive/`。同步不移动目录。有未勾任务时不要求回执。任务全勾、规格已同步、回执合格、目录已移动，规格库才与工程实际拥有的能力一致。
 
 **规格库记录"要求什么"，不记录"实现了多少"**——实现完成度只看 change 的任务与验证证据。
 
-## 5. 授权：十六种能力分开给
+## 5. 授权：十五种能力分开给
 
-框架把"能做什么"拆成十六种能力，每种单独授权，不会因为给了其中一种就自动得到其余：
+框架把"能做什么"拆成十五种能力，每种单独授权，不会因为给了其中一种就自动得到其余：
 
 | 能力 | 覆盖的动作 |
 |---|---|
@@ -85,7 +85,6 @@ knowledge/project/        已验证且以后仍值得复用什么
 | `index` / `index-install` | 建立或更新源码索引 / 安装索引工具 |
 | `hooks` | 安装工程钩子 |
 | `clone` / `local-clone` | 拉取远程模块仓库 / 拉取本地模块仓库 |
-| `openspec` | 执行 OpenSpec 规格动作 |
 | `auth` | 使用凭据通道 |
 | `reverse` / `reverse-install` | 执行逆向观察 / 安装逆向工具 |
 | `web-fetch` / `browser-observe` / `network-capture` / `web-auth` | 网页获取 / 浏览器观察 / 网络抓取 / 网页认证 |

@@ -10,7 +10,7 @@
 
 **Tech Stack:** Python 3.9+ 标准库、unittest、Git、现有 OpenSpec/CodeGraph 适配；macOS/Linux。模型/网络只在显式真实验收中使用。
 
-**Spec:** [design.md](../../../openspec/changes/agent-led-project-intake/design.md)、同 change 的 specs/project-intake、named-module-acquisition、host-neutral-onboarding 及 tasks.md。
+**Spec:** [design.md](../../../ledger/changes/agent-led-project-intake/design.md)、同 change 的 specs/project-intake、named-module-acquisition、host-neutral-onboarding 及 tasks.md。
 
 ## Global Constraints
 

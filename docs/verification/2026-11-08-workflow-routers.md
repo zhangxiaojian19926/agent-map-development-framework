@@ -29,7 +29,7 @@
 
 ## 规格落点
 
-任务全部勾完之后，CI 的 `tools/check-changes` 要求能力规格进入 `openspec/specs/`，并把变更移入归档。因此 `agent-workflow-routers` 已写入主规格，`skill-routing`、`invocation-forms`、`native-workflow-gates` 已并入原规格，变更目录为 `openspec/changes/archive/2026-11-08-add-agent-workflow-routers/`。
+任务全部勾完之后，当时的完成检查要求能力规格进入规格目录并归档；这次记录里的路径是 `openspec/specs/` 与 `openspec/changes/archive/2026-11-08-add-agent-workflow-routers/`。现行 `python3 tools/check-changes` 要求规格在 `ledger/specs/`、目录进入 `ledger/archive/`。因此 `agent-workflow-routers` 已写入主规格，`skill-routing`、`invocation-forms`、`native-workflow-gates` 已并入原规格。
 
 任务清单勾完和规格归档只表示安装轴上的检查已经跑过，不表示现场拦截已经验证。
 

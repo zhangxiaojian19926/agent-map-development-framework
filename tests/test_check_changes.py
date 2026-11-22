@@ -22,7 +22,7 @@ def load_tool():
 
 
 def make_change(root, name, done, todo, capability=None, synced=False, skip_specs=False):
-    change = root / 'openspec' / 'changes' / name
+    change = root / 'ledger' / 'changes' / name
     change.mkdir(parents=True)
     lines = ['## 1. Work', '']
     lines += ['- [x] %d.1 step' % i for i in range(1, done + 1)]
@@ -31,14 +31,14 @@ def make_change(root, name, done, todo, capability=None, synced=False, skip_spec
     meta = 'schema: spec-driven\ncreated: 2026-11-01\n'
     if skip_specs:
         meta += 'skip_specs: true\n'
-    (change / '.openspec.yaml').write_text(meta, encoding='utf-8')
+    (change / '.change.yaml').write_text(meta, encoding='utf-8')
     if capability:
         spec = change / 'specs' / capability
         spec.mkdir(parents=True)
         (spec / 'spec.md').write_text(
             '## Purpose\n\nx\n\n## ADDED Requirements\n\n### Requirement: R\ntext\n', encoding='utf-8')
     if synced and capability:
-        target = root / 'openspec' / 'specs' / capability
+        target = root / 'ledger' / 'specs' / capability
         target.mkdir(parents=True)
         (target / 'spec.md').write_text(
             '# %s Specification\n\n## Purpose\n\nx\n\n## Requirements\n\n### Requirement: R\ntext\n' % capability,
@@ -64,7 +64,7 @@ def page_body(digest, kind='requirement', applies=None, not_applies=None, extra=
 def install_receipt(root, name, capability, digest=None, page_kind='requirement',
                      source_rel=None, problem=None, schema=None, influenced=None):
     """Put a project alias, one page, and a receipt into a fixture repository."""
-    source_rel = source_rel or ('openspec/specs/%s/spec.md' % capability)
+    source_rel = source_rel or ('ledger/specs/%s/spec.md' % capability)
     source = root / source_rel
     if digest is None:
         digest = hashlib.sha256(source.read_bytes()).hexdigest()
@@ -94,7 +94,7 @@ def install_receipt(root, name, capability, digest=None, page_kind='requirement'
         receipt['schema'] = schema
     if influenced is not None:
         receipt['influenced'] = influenced
-    change = root / 'openspec' / 'changes' / name
+    change = root / 'ledger' / 'changes' / name
     (change / 'knowledge-receipt.json').write_text(
         json.dumps(receipt, ensure_ascii=False) + '\n', encoding='utf-8')
     return receipt
@@ -114,7 +114,7 @@ class OutstandingChangeTests(unittest.TestCase):
     def test_change_without_tasks_is_not_flagged(self):
         with tempfile.TemporaryDirectory() as base:
             root = Path(base) / 'repo'
-            change = root / 'openspec' / 'changes' / 'no-tasks'
+            change = root / 'ledger' / 'changes' / 'no-tasks'
             change.mkdir(parents=True)
             self.assertEqual(self.tool.find_outstanding(root), [])
 
@@ -172,7 +172,7 @@ class OutstandingChangeTests(unittest.TestCase):
             make_change(root, 'done', done=2, todo=0, capability='demo-cap', synced=True)
             install_receipt(root, 'done', 'demo-cap')
             record = {'id': 'p-1', 'conclusion': 'pass', 'evidence': 'unit', 'limits': 'none'}
-            change = root / 'openspec' / 'changes' / 'done'
+            change = root / 'ledger' / 'changes' / 'done'
             (change / 'verified-problem.json').write_text(json.dumps(record) + '\n', encoding='utf-8')
             findings = self.tool.find_outstanding(root)
             self.assertEqual(len(findings), 1)
@@ -183,10 +183,10 @@ class OutstandingChangeTests(unittest.TestCase):
             root = Path(base) / 'repo'
             make_change(root, 'done', done=2, todo=0, capability='demo-cap', synced=True)
             install_receipt(root, 'done', 'demo-cap')
-            change = root / 'openspec' / 'changes' / 'done'
+            change = root / 'ledger' / 'changes' / 'done'
             record = {'id': 'p-1', 'conclusion': 'pass', 'evidence': 'unit', 'limits': 'root cause remains'}
             (change / 'verified-problem.json').write_text(json.dumps(record) + '\n', encoding='utf-8')
-            source_rel = 'openspec/changes/done/verified-problem.json'
+            source_rel = 'ledger/changes/done/verified-problem.json'
             digest = hashlib.sha256((change / 'verified-problem.json').read_bytes()).hexdigest()
             page_rel = 'knowledge/project/wiki/topics/problems/p-1.md'
             page = root / page_rel
@@ -218,7 +218,7 @@ class OutstandingChangeTests(unittest.TestCase):
                 'pages': [],
                 'problem': {'status': 'not_applicable', 'reason': 'no verified problem'},
             }
-            change = root / 'openspec' / 'changes' / 'done'
+            change = root / 'ledger' / 'changes' / 'done'
             (change / 'knowledge-receipt.json').write_text(json.dumps(receipt) + '\n', encoding='utf-8')
             findings = self.tool.find_outstanding(root)
             self.assertEqual(len(findings), 1)
@@ -229,7 +229,7 @@ class OutstandingChangeTests(unittest.TestCase):
         page = root / page_rel
         page.parent.mkdir(parents=True, exist_ok=True)
         page.write_text(body, encoding='utf-8')
-        change = root / 'openspec' / 'changes' / name
+        change = root / 'ledger' / 'changes' / name
         receipt = json.loads((change / 'knowledge-receipt.json').read_text(encoding='utf-8'))
         receipt['pages'].append({
             'path': page_rel,
@@ -250,10 +250,10 @@ class OutstandingChangeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as base:
             root = Path(base) / 'repo'
             make_change(root, 'done', done=2, todo=0, capability='demo-cap', synced=True)
-            change = root / 'openspec' / 'changes' / 'done'
+            change = root / 'ledger' / 'changes' / 'done'
             record = {'id': 'p-1', 'conclusion': 'pass', 'evidence': 'unit', 'limits': 'none'}
             (change / 'verified-problem.json').write_text(json.dumps(record) + '\n', encoding='utf-8')
-            source_rel = 'openspec/changes/done/verified-problem.json'
+            source_rel = 'ledger/changes/done/verified-problem.json'
             digest = hashlib.sha256((change / 'verified-problem.json').read_bytes()).hexdigest()
             install_receipt(root, 'done', 'demo-cap')
             self.add_receipt_page(root, 'done', 'knowledge/project/wiki/topics/problems/p-1.md',
@@ -575,9 +575,9 @@ class OutstandingChangeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as base:
             root = Path(base) / 'repo'
             make_change(root, 'done', done=2, todo=0, capability='demo-cap')
-            archive = root / 'openspec' / 'changes' / 'archive'
+            archive = root / 'ledger' / 'archive'
             archive.mkdir(parents=True)
-            (root / 'openspec' / 'changes' / 'done').rename(archive / 'done')
+            (root / 'ledger' / 'changes' / 'done').rename(archive / 'done')
             self.assertEqual(self.tool.find_outstanding(root), [])
 
     def test_skip_specs_change_without_a_knowledge_base_is_not_configured(self):

@@ -39,7 +39,7 @@
       "name": "日常开发",
       "scope": "把一个明确需求变成经过实现、评审、验证的改动",
       "enters_when": "任何一个具体改动",
-      "outputs": "OpenSpec change + 实现 + 验证证据",
+      "outputs": "账本 change + 实现 + 验证证据",
       "roles": [
         "business",
         "shell"
@@ -55,7 +55,7 @@
       "intent_gate": null,
       "entries": [
         "framework flow --request",
-        "openspec change",
+        "ledger/changes/<name>",
         "framework doctor"
       ],
       "skills": [
@@ -68,12 +68,6 @@
         "finishing-a-development-branch",
         "framework-rules.md",
         "llm-wiki",
-        "openspec-apply-change",
-        "openspec-archive-change",
-        "openspec-explore",
-        "openspec-propose",
-        "openspec-sync-specs",
-        "openspec-update-change",
         "plan-format.md",
         "receiving-code-review",
         "requesting-code-review",
@@ -356,7 +350,7 @@
         "tools/check-framework",
         "tools/check-changes",
         "tools/pre-commit-check",
-        "openspec validate --all --strict"
+        "python3 -m unittest discover -s tests"
       ],
       "skills": [
         "diagnosing-bugs",

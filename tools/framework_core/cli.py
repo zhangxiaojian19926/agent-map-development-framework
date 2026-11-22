@@ -10,7 +10,7 @@ from .modules import discover, catalog_update, find_candidates, source_files
 from .storage import apply_files, owned_changes, read_json, resume_run, safe_path, project_lock, fingerprint
 from .readiness import inspect_project
 from .workflow import refresh, sync_catalog, save
-from .adapters import clone, ensure_openspec
+from .adapters import clone
 from .hooks import mark_dirty
 
 
@@ -28,7 +28,6 @@ def parser():
     p.add_argument('--summary', action='store_true', help='Human summary for doctor or automatic reverse')
     p.add_argument('--index', action='store_true')
     p.add_argument('--hooks', action='store_true')
-    p.add_argument('--openspec', action='store_true')
     p.add_argument('--path')
     p.add_argument('--id')
     p.add_argument('--url')
@@ -66,7 +65,7 @@ def main(argv=None):
         root = root.resolve()
         if args.action == 'host':
             unsupported = (args.operation, args.config, args.project_id, args.agent, args.summary,
-                           args.index, args.hooks, args.openspec, args.path, args.id, args.url, args.ref,
+                           args.index, args.hooks, args.path, args.id, args.url, args.ref,
                            args.run_id, args.scope, args.product_recon, args.design_handoff, args.staging,
                            args.result, args.session_id, args.batch_id, args.ssh_agent, args.yes)
             if args.approve or args.protocol != 'v1' or set(args.allow) - {'write', 'hooks'}:
@@ -106,7 +105,7 @@ def main(argv=None):
             raise ValueError('INVALID_REQUEST: operation must be preview, apply, verify, coverage or record')
         if args.action == 'flow':
             unsupported = (args.operation, args.config, args.project_id, args.agent, args.summary,
-                           args.index, args.hooks, args.openspec, args.path, args.id, args.url, args.ref,
+                           args.index, args.hooks, args.path, args.id, args.url, args.ref,
                            args.run_id, args.scope, args.product_recon, args.design_handoff, args.staging,
                            args.result, args.session_id, args.batch_id, args.ssh_agent, args.yes)
             if (not args.request or any(unsupported) or args.approve or args.protocol != 'v1'
@@ -134,7 +133,7 @@ def main(argv=None):
             raise ValueError('INVALID_REQUEST: operation must be route, check, record or report')
         if args.action == 'research':
             unsupported = (args.operation, args.config, args.project_id, args.agent, args.summary,
-                           args.index, args.hooks, args.openspec, args.path, args.id, args.url, args.ref,
+                           args.index, args.hooks, args.path, args.id, args.url, args.ref,
                            args.run_id, args.scope, args.product_recon, args.design_handoff, args.staging,
                            args.result, args.session_id, args.batch_id, args.ssh_agent, args.yes)
             if (not args.request or any(unsupported) or args.approve or args.protocol != 'v1'
@@ -146,7 +145,7 @@ def main(argv=None):
             return output(generate(root, args.request, dry_run=args.dry_run))
         if args.action == 'channel':
             unsupported = (args.operation, args.config, args.project_id, args.agent, args.summary,
-                           args.index, args.hooks, args.openspec, args.path, args.id, args.url, args.ref,
+                           args.index, args.hooks, args.path, args.id, args.url, args.ref,
                            args.run_id, args.scope, args.product_recon, args.design_handoff, args.staging,
                            args.result, args.session_id, args.batch_id, args.ssh_agent, args.yes)
             if (not args.request or any(unsupported) or args.approve or args.protocol != 'v1'
@@ -158,7 +157,7 @@ def main(argv=None):
             return output(generate(root, args.request, dry_run=args.dry_run))
         if args.action == 'candidate':
             unsupported = (args.operation, args.config, args.project_id, args.agent, args.summary,
-                           args.index, args.hooks, args.openspec, args.path, args.id, args.url, args.ref,
+                           args.index, args.hooks, args.path, args.id, args.url, args.ref,
                            args.run_id, args.scope, args.product_recon, args.design_handoff, args.staging,
                            args.result, args.session_id, args.batch_id, args.ssh_agent, args.yes)
             if (not args.request or any(unsupported) or args.approve or args.protocol != 'v1'
@@ -171,7 +170,7 @@ def main(argv=None):
             return output(result, 5 if result['overall'] in ('GAPS_OPEN', 'FAILED') else 0)
         if args.action == 'parity':
             unsupported = (args.operation, args.config, args.project_id, args.agent, args.summary,
-                           args.index, args.hooks, args.openspec, args.path, args.id, args.url, args.ref,
+                           args.index, args.hooks, args.path, args.id, args.url, args.ref,
                            args.run_id, args.scope, args.product_recon, args.design_handoff, args.staging,
                            args.result, args.session_id, args.batch_id, args.ssh_agent, args.yes)
             if not args.request or any(unsupported) or args.approve or args.protocol != 'v1':
@@ -329,7 +328,7 @@ def main(argv=None):
             value = getattr(args, key)
             if value:
                 config[key] = value
-        for key in ('index', 'hooks', 'openspec'):
+        for key in ('index', 'hooks'):
             if getattr(args, key):
                 config[key] = True
         if args.action in ('init', 'prepare') and 'modules' not in config:
@@ -396,8 +395,6 @@ def execute(root, args, config, grants, approvals):
         apply_files(root, changes, 'bootstrap')
     if args.action == 'module' and args.operation == 'sync':
         return output({'status': 'SYNCED', 'catalog': sync_catalog(root, config)})
-    if config.get('openspec') and args.action != 'resume':
-        ensure_openspec(root, grants)
     if args.action == 'new':
         save(root, {'.framework/local-state/approvals.json': encoded(approvals)}, 'approvals')
     if args.action == 'prepare':

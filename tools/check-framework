@@ -15,7 +15,7 @@ SKIP = {".git", "__pycache__", ".DS_Store", ".superpowers", ".memsearch",
         ".workflow-15-preview.html"}
 ROOT_FILES = {"AGENTS.md", "BOOTSTRAP.md", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md",
               "CHANGELOG.md", ".gitignore", ".gitattributes", "llm-wiki-aliases.json", MANIFEST}
-ROOT_DIRS = {"docs", "skill", "templates", "tests", "tools", ".github", "openspec", "knowledge"}
+ROOT_DIRS = {"docs", "skill", "templates", "tests", "tools", ".github", "ledger", "knowledge"}
 
 def inventory(root):
     result = {}
@@ -157,7 +157,6 @@ STATUS_TOKEN = re.compile(r"`([A-Z][A-Z0-9_]*(?:/[A-Z]+)?)`")
 # matched text, so a gate added to CI is picked up without editing this table.
 GATE_SHAPES = (
     (re.compile(r"tools/(check-[A-Za-z0-9._-]+)"), r"\1"),
-    (re.compile(r"openspec\s+validate\s+(--[a-z-]+)"), r"openspec validate \1"),
     (re.compile(r"\bunittest\b"), "unittest"),
     (re.compile(r"git\s+diff\s+--check"), "git diff --check"),
 )
@@ -166,7 +165,7 @@ SETUP_SHAPES = (re.compile(r"^\s*(?:npm|pip|brew)\s+install\b", re.MULTILINE),)
 # Documents that record what happened rather than what is true now. A change
 # body quotes the value it replaces, so changes are history in both states.
 HISTORICAL_FILES = ("CHANGELOG.md", "docs/maintainer/optimization-log.md")
-HISTORICAL_PREFIXES = ("docs/archive/", "openspec/changes/")
+HISTORICAL_PREFIXES = ("docs/archive/", "ledger/archive/", "ledger/changes/")
 # A UTC time only reads as a release schedule in a document that talks about one.
 SCHEDULE_CONTEXT = ("release.yml", "每周一", "定时发布")
 UTC_TIME = re.compile(r"(\d{1,2}:\d{2})\s*UTC")

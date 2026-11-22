@@ -45,7 +45,7 @@ def digest(path):
 
 def change_dir(root, change):
     identity(change)
-    return Path(root) / 'openspec' / 'changes' / change
+    return Path(root) / 'ledger' / 'changes' / change
 
 
 def approved_files(change_root):

@@ -69,7 +69,7 @@ def concept_source_allowed(source_rel):
     """A concept page points at the glossary or at a synced capability spec."""
     if source_rel in CONCEPT_SOURCES:
         return True
-    return source_rel.startswith('openspec/specs/') and source_rel.endswith('/spec.md')
+    return source_rel.startswith('ledger/specs/') and source_rel.endswith('/spec.md')
 
 
 def knowledge_page_index(root):
@@ -130,20 +130,20 @@ def status_machine_errors(index, scope):
 def knowledge_references(root):
     """How often each knowledge page is named by a knowledge receipt."""
     counts = {}
-    changes = root / 'openspec' / 'changes'
-    if not changes.is_dir():
-        return counts
-    for receipt_path in sorted(changes.rglob('knowledge-receipt.json')):
-        try:
-            data = json.loads(receipt_path.read_text(encoding='utf-8'))
-        except (OSError, ValueError):
+    for changes in (root / 'ledger' / 'changes', root / 'ledger' / 'archive'):
+        if not changes.is_dir():
             continue
-        if not isinstance(data, dict):
-            continue
-        for page in data.get('pages') or []:
-            if isinstance(page, dict) and page.get('path'):
-                ref = page_ref(page['path'])
-                counts[ref] = counts.get(ref, 0) + 1
+        for receipt_path in sorted(changes.rglob('knowledge-receipt.json')):
+            try:
+                data = json.loads(receipt_path.read_text(encoding='utf-8'))
+            except (OSError, ValueError):
+                continue
+            if not isinstance(data, dict):
+                continue
+            for page in data.get('pages') or []:
+                if isinstance(page, dict) and page.get('path'):
+                    ref = page_ref(page['path'])
+                    counts[ref] = counts.get(ref, 0) + 1
     return counts
 
 
@@ -249,7 +249,7 @@ def declared_capabilities(change_dir):
 
 def skips_specs(change_dir):
     """True when the change declares that it has no delta specs."""
-    meta = change_dir / '.openspec.yaml'
+    meta = change_dir / '.change.yaml'
     return meta.is_file() and 'skip_specs' in meta.read_text(encoding='utf-8')
 
 
@@ -282,7 +282,7 @@ def _page_detail(root, page):
         return 'knowledge receipt page is incomplete'
     if source_rel.startswith('/') or '..' in Path(source_rel).parts:
         return 'knowledge receipt source escapes the project'
-    if kind == 'requirement' and not (source_rel.startswith('openspec/specs/') and source_rel.endswith('/spec.md')):
+    if kind == 'requirement' and not (source_rel.startswith('ledger/specs/') and source_rel.endswith('/spec.md')):
         return 'requirement source is not a synced spec'
     if kind == 'problem' and not source_rel.endswith('/verified-problem.json'):
         return 'problem source is not verified-problem.json'
@@ -339,7 +339,7 @@ def knowledge_receipt_detail(root, change, capabilities):
         return influence[0]
     if capabilities:
         sources = {page.get('source_path') for page in pages if page.get('artifact_kind') == 'requirement'}
-        missing = ['openspec/specs/%s/spec.md' % cap for cap in capabilities if 'openspec/specs/%s/spec.md' % cap not in sources]
+        missing = ['ledger/specs/%s/spec.md' % cap for cap in capabilities if 'ledger/specs/%s/spec.md' % cap not in sources]
         if missing:
             return 'missing requirement page for ' + ', '.join(missing)
     record_path = change / 'verified-problem.json'
@@ -349,7 +349,7 @@ def knowledge_receipt_detail(root, change, capabilities):
         except (OSError, json.JSONDecodeError):
             return 'verified problem record is not json'
         if isinstance(record, dict) and record.get('conclusion') == 'pass':
-            expected = 'openspec/changes/%s/verified-problem.json' % change.name
+            expected = 'ledger/changes/%s/verified-problem.json' % change.name
             matched = any(page.get('artifact_kind') == 'problem' and page.get('source_path') == expected for page in pages)
             if not matched:
                 return 'missing problem page'
@@ -366,8 +366,8 @@ def knowledge_receipt_detail(root, change, capabilities):
 def outstanding_changes(root):
     """Complete changes that are still active, with what is missing."""
     root = Path(root)
-    changes = root / 'openspec' / 'changes'
-    specs = root / 'openspec' / 'specs'
+    changes = root / 'ledger' / 'changes'
+    specs = root / 'ledger' / 'specs'
     findings = []
     if not changes.is_dir():
         return findings
@@ -383,7 +383,7 @@ def outstanding_changes(root):
         capabilities = declared_capabilities(change)
         unsynced = [c for c in capabilities if not (specs / c / 'spec.md').is_file()]
         if unsynced:
-            problem = 'capabilities are not synced into openspec/specs/'
+            problem = 'capabilities are not synced into ledger/specs/'
             detail = ', '.join(unsynced)
         else:
             detail = knowledge_receipt_detail(root, change, capabilities)

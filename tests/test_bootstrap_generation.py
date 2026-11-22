@@ -85,7 +85,7 @@ class GenerationTests(unittest.TestCase):
                 'modules/api/AGENTS.md': '# Module-local rules\n',
                 'src/app.py': 'VALUE = 1\n',
                 'knowledge/project/purpose.md': '# Approved reusable knowledge\n',
-                'openspec/changes/active-change/tasks.md': '- [ ] NOT_RUN\n',
+                'ledger/changes/active-change/tasks.md': '- [ ] NOT_RUN\n',
             }
             for rel, content in protected.items():
                 path = root / rel

@@ -97,10 +97,10 @@ your path and complete them in order.
 3. **Ask clarifying questions** — one at a time, understand purpose/constraints/success criteria
 4. **Propose 2-3 approaches** — with trade-offs and your recommendation
 5. **Present design** — in sections scaled to their complexity, get user approval after each section
-6. **Write design doc** — when an OpenSpec change already exists, write the validated design into that change's design artifact, at the path the OpenSpec CLI returns. When no change exists yet, keep the design in the conversation instead of writing a second copy of the spec. 收尾指向活动 flow 的下一项。Do not commit it here
+6. **Write design doc** — when an active change already exists, write the validated design into `ledger/changes/<name>/design.md`. When no change exists yet, keep the design in the conversation instead of writing a second copy of the spec. 收尾指向活动 flow 的下一项。Do not commit it here
 7. **Spec self-review** — quick inline check for placeholders, contradictions, ambiguity, scope (see below)
 8. **User reviews written spec** — ask user to review the spec file before proceeding
-9. **Close** — 收尾指向活动 flow 的下一项。Do not invoke `openspec-propose` or `to-tickets` unless the active flow names them
+9. **Close** — 收尾指向活动 flow 的下一项。只做活动 flow 已经写明的那一个下一步。
 
 ## Process Flow
 
@@ -162,7 +162,7 @@ is the whole process.
 
 - Check out the current project state first (files, docs, recent commits)
 - Before asking detailed questions, assess scope: if the request describes multiple independent subsystems (e.g., "build a platform with chat, file storage, billing, and analytics"), flag this immediately. Don't spend questions refining details of a project that needs to be decomposed first.
-- If the project is too large for a single spec, help the user decompose into sub-projects: what are the independent pieces, how do they relate, what order should they be built? Then brainstorm the first sub-project through the normal design flow. 每个子项目单独做一轮设计对话，结束时指向当时活动 flow 的下一项；本技能不替它启动 spec、plan、implementation。flow-08 不创建 OpenSpec change。
+- If the project is too large for a single spec, help the user decompose into sub-projects: what are the independent pieces, how do they relate, what order should they be built? Then brainstorm the first sub-project through the normal design flow. 每个子项目单独做一轮设计对话，结束时指向当时活动 flow 的下一项；本技能不替它启动 spec、plan、implementation。flow-08 不创建账本 change，也不把最小账本或 to-tickets 写成下一项。
 - For appropriately-scoped projects, ask questions one at a time to refine the idea
 - Prefer multiple choice questions when possible, but open-ended is fine too
 - Only one question per message - if a topic needs more exploration, break it into multiple questions
@@ -217,7 +217,7 @@ MIT, copyright Matt Pocock; see `THIRD_PARTY_NOTICES.md`.)*
 
 **Documentation:**
 
-- Write the validated design into the current OpenSpec change's design artifact, at the path the OpenSpec CLI returns for that change. Use the artifact name the schema actually declares rather than assuming a fixed file name.
+- Write the validated design into the current change's `design.md` at `ledger/changes/<name>/design.md`. When no change exists yet, keep the design in the conversation.
   - When no change exists yet, keep the design in the conversation. 收尾指向活动 flow 的下一项。Extra design or plan files are not written beside the conversation as a second copy.
   - (User preferences for spec location override this default, but the same requirement is never duplicated into two files.)
 - Do not commit or push the design document. Commit, push, deploy and release are authorized separately from design.
@@ -241,8 +241,7 @@ Wait for the user's response. If they request changes, make them and re-run the 
 
 **Next item:**
 
-- 收尾指向活动 flow 的下一项。
-- Do not invoke `to-tickets` or `openspec-propose` unless the active flow names them.
+- 收尾指向活动 flow 的下一项。只做活动 flow 已经写明的那一个下一步。
 
 ## Visual Companion
 

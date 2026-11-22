@@ -1,7 +1,7 @@
 # 实施计划：知识层的概念语义与可纠正性
 
 > 配套维护者 [roadmap 第 8 批](../maintainer/roadmap.md)。
-> **配套的 OpenSpec change 尚未创建**——按本计划 Phase 0，字段最终定稿并获评审后才建 change，任务状态只在该 change 的 `tasks.md` 里。
+> 两个 change 已归档在 `ledger/archive/2026-11-14-add-concept-pages-and-applicability/` 与 `ledger/archive/2026-11-14-add-knowledge-correction-and-influence/`。现行规格在 `ledger/specs/`。任务状态只在对应 `tasks.md`。不要另建旧规格 change，也不要把已退出的规格 CLI 当作门禁。
 > 本文件只写文件、字段、命令与判据，不重复任务状态。
 
 ## 目标
@@ -17,7 +17,7 @@
 | 层 | 工程壳实体 | 现状 |
 |---|---|---|
 | 第一层 工程事实 | `framework-manifest.json` 580 条指纹、关系地图、CodeGraph | 满 |
-| 第二层 项目语义 | [`openspec/specs/`](../../openspec/specs/) 39 规格 / 234 Requirement / 519 Scenario、`knowledge/project/` | 规格满，知识层薄 |
+| 第二层 项目语义 | [`ledger/specs/`](../../ledger/specs/) 39 规格 / 234 Requirement / 519 Scenario、`knowledge/project/` | 规格满，知识层薄 |
 | 第三层 错误与经验 | `wiki/topics/problems/`、`verified-problem.json`、`knowledge-receipt.json` | 空壳 |
 
 **第三层从未被填过**：知识库 5 篇页面全是需求规格的镜像，`problems/`、`entities/modules/`、`synthesis/decisions/`、`sources/verifications/`、`topics/constraints/` 全部只剩 `.gitkeep`。补第三层的收益远大于新造一层。
@@ -152,7 +152,7 @@
 - Change A `add-concept-pages-and-applicability`：capability `concept-pages`、`knowledge-applicability`
 - Change B `add-knowledge-correction-and-influence`：capability `knowledge-correction`、`knowledge-influence-tracking`
 
-判据：`openspec validate --all --strict --no-interactive` 结构有效；用户认可与 schema 校验分别记录。**Phase 2 涉及改既定规则，这一期就要过评审，不能拖到实现期。**
+判据：delta spec 写全 Requirement 与 Scenario，并用 `python3 tools/check-changes` 看完成条件；用户认可与 schema 校验分别记录。不执行已退出的规格 CLI。**Phase 2 涉及改既定规则，这一期就要过评审，不能拖到实现期。**
 
 ### Phase 1 · 字段能填
 
@@ -188,7 +188,7 @@ lint 增校验；改 `knowledge-policy.md:162` 与 `domain-modeling/framework-ru
 | `check-framework` `skill_routing_errors` | 不触发 | 不新增技能即不触发 | — |
 | `check-framework` `unexpected file` | 不触发 | 不新增顶层目录 | — |
 | `check-changes` | 回执格式加 `influenced` | v2 才校验，v1 按老规则放行 | Phase 4 |
-| `openspec validate --strict` | 新增两个 change 与四个 capability | delta spec 写全 Requirement 与 Scenario | Phase 0 起每期 |
+| 规格账本 | 新增 change 与 capability | delta spec 写全 Requirement 与 Scenario，主规格在 `ledger/specs/`；不执行已退出的规格 CLI | Phase 0 起每期 |
 | `unittest` | lint 规则、closure 规则、状态机有新行为 | 先写会失败的测试再实现，新增用例挂在既有测试文件 | Phase 1/3/4 |
 
 **没有一条需要新增门禁。** 这是"只扩字段、不加机制"的直接收益。

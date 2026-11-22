@@ -7,17 +7,13 @@
 ```bash
 python3 tools/check-framework
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
-openspec validate --all --strict --no-interactive
-openspec validate --archived --no-interactive
 python3 tools/check-changes
 git diff --check <base>...HEAD
 ```
 
-这六道检查由 `.github/workflows/validate.yml` 在 Ubuntu 与 macOS 上执行，发布流水线在打 tag 前跑同一套。OpenSpec CLI 在 CI 里以固定版本安装（`@fission-ai/openspec@1.13.2`，与清单登记的上游提交 `db230978` 同版本），不随包分发，也不在业务项目里自动安装。
+这四道检查由 `.github/workflows/validate.yml` 在 Ubuntu 与 macOS 上执行，发布流水线在打 tag 前跑同一套。
 
-`openspec validate` 的两个范围不能互相替代：`--all` 校验活动 change 的 delta 规格和 `openspec/specs/` 下的正式规格；`--archived` 单独校验归档目录里每个 change 的任务是否全部完成。带未完成任务归档的 change 只有第二道能发现，因此两道都要跑。
-
-`tools/check-changes` 补的是第三个方向：**任务已全部完成的 change 却还留在活动区**。这种 change 的能力规格没进 `openspec/specs/`，规格库因此低估了工程壳实际拥有的能力——读规格的人分不清"已完成的能力"和"不存在的能力"。它只读不写：报出哪些 change 完成了、缺哪些能力的同步、该走归档流程了，不代替规格同步与归档。
+`tools/check-changes` 报的是：**任务已全部完成的 change 却还留在活动区**。完成是任务全勾、能力规格已同步进 `ledger/specs/`、回执合格、目录进入 `ledger/archive/`。有未勾任务时不要求回执。规格库因此不会把还没收口的 change 当成已经具备的能力。它只读不写：报出哪些 change 完成了、缺哪些能力的同步、回执哪里不合格、该移动目录了，不代替规格同步与移动。
 
 `git diff --check` 需要显式给出比较基点，否则在干净工作树上等于空检查。推送用 `github.event.before`，拉取请求用 `github.event.pull_request.base.sha`，都没有时退回 `HEAD^`。
 

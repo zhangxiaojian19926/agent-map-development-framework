@@ -19,7 +19,7 @@
 | `tools/framework`、`tools/framework_core/` | 目标项目 CLI 与实现 | 是 |
 | `tools/check-framework`、`tools/update-manifest`、`tools/prepare-release` | 公共壳维护工具 | 否 |
 | `tests/` | 公共壳回归与集成场景 | 否 |
-| `openspec/` | 公共壳自身规格与活跃变更 | 否 |
+| `ledger/` | 公共壳自身规格、活跃变更与已收口变更 | 否 |
 | `llm-wiki-aliases.json` | 本仓库项目知识库 alias `project` | 否 |
 | `knowledge/project/` | 本仓库初始化知识库壳与已授权写入的需求页 | 否 |
 | `.github/` | 公共壳 CI 与发布 | 否 |
@@ -42,7 +42,7 @@
 | `docs/superpowers/plans/` | `docs/archive/plans/` | 已迁移并修正链接；新计划改写入 `docs/plans/`，完成后归档到 `docs/archive/plans/` |
 | `docs/acceptance.md` | `docs/archive/acceptance.md` | 已保留历史内容并修正链接 |
 | `docs/verification/` | `docs/archive/verification/` | 已保留历史证据并修正链接；新验证按现行指南归置 |
-| 活跃 OpenSpec change | 原位 | 不作为历史资料移动 |
+| 活跃账本 change | `ledger/changes/` | 不作为历史资料移动 |
 
 ## 所有权和状态
 

@@ -5,23 +5,21 @@
 
 ## 怎么用这份计划
 
-- **一批一个 OpenSpec change**，走完整闭环：建 change → 实施 → 六道门禁 → 同步规格 → 归档 → 提交推送 → CI 双平台绿。
+- **一批一个最小账本 change**，走完整闭环：建 change → 实施 → 门禁 → 同步规格 → 回执 → 移入 ledger/archive → 提交推送 → CI 双平台绿。
 - **按价值排序，不按依赖排序**。只有真正被阻塞的项才往后放。
 - **闭环判据是门禁通过，不是"看起来做完了"**。判据不明确的项，先把判据写清楚再动手。
 - **做完了的写进[优化记录](optimization-log.md)**，那里记起因、改动、验证证据和结论。
 
-每批的六道门禁：
+每批的门禁：
 
 ```bash
 python3 tools/check-framework
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
-openspec validate --all --strict --no-interactive
-openspec validate --archived --no-interactive
 python3 tools/check-changes
 git diff --check <base>...HEAD
 ```
 
-`python3 tools/pre-commit-check` 是这六道在本地的一次性版本，提交前跑它，提交后跑 `--committed`。
+`python3 tools/pre-commit-check` 是这些门禁在本地的一次性版本，提交前跑它，提交后跑 `--committed`。
 
 ---
 
@@ -32,19 +30,19 @@ git diff --check <base>...HEAD
 **当前状态（2026-11-15）**：项目已授权为 `61.videohao-generator`。已完成两步：
 
 - 项目侧 `e41bf75`：四个已完成 change 的实现与验收证据进版本库（业务代码、测试、资产、验收报告），安装载荷升级到当前分发版；`pytest tests` 563 passed, 1 skipped。
-- 项目侧 `fc412ba`：六个能力规格同步进 `openspec/specs/`。
+- 项目侧 `fc412ba`：六个能力规格当时同步进该项目的规格目录（该提交记录的路径是 `openspec/specs/`）。本仓库现行规格目录是 `ledger/specs/`，不要在本仓库重建旧目录。
 
 **余下**：写需求页与 `knowledge-receipt/v2` 回执 → 归档四个 change → `check-project` 不再报欠账。资料接受被一个框架侧缺陷卡住，见第 8 批。详细状态与顺序见 [`docs/plans/2026-11-15-remaining-batches-and-project-closure.md`](../plans/2026-11-15-remaining-batches-and-project-closure.md)。
 
 **为什么**：**这份计划最初写错了前提。** 当时写的是"所有证据都来自它自己和自己造的合成样例，没有一项在真实项目上跑过"。2026-11-01 复查后确认不对：工作区里有四个真实项目接过公共壳——`61.videohao-generator`（207 个源文件、101 个测试文件，5 个 change、69 个已完成任务）、`23.auto_cut`（1 个 change、7 个已完成任务）、`prntscr-web`（逆向项目，6 份真实逆向分析）、`64.onzon`（Swift/iOS，3 个模块、13 个源文件）。`docs/guide/from-zero-to-one.md` 的图文版验证记录也早于这次复查。
 
-**但没有一个走完闭环**，这才是真问题：videohao 与 auto_cut 的 `openspec/specs/` 与 `openspec/changes/archive/` 全空，doctor 一律报 `initialization=PARTIAL` 与 `handoff=READY_FOR_PLANNING`。onzon 也一样——它的 `documentation` 因仓库新增了工程壳自身而变成 `STALE`。videohao 还有 43 项改动从未提交，两个 change 目录从未进 git。**"做"发生了，"收"没发生。**框架的成熟度不能靠技能数量量，只能靠真实项目里闭环的数量。
+**但没有一个走完闭环**，这才是真问题：videohao 与 auto_cut 当时的规格目录与归档目录全空（观察到的路径是 `openspec/specs/` 与 `openspec/changes/archive/`），doctor 一律报 `initialization=PARTIAL` 与 `handoff=READY_FOR_PLANNING`。那两条路径不是本仓库的现行账本，本仓库也不把 `initialization=PARTIAL` 修成完成。onzon 也一样——它的 `documentation` 因仓库新增了工程壳自身而变成 `STALE`。videohao 还有 43 项改动从未提交，两个 change 目录从未进 git。**"做"发生了，"收"没发生。**框架的成熟度不能靠技能数量量，只能靠真实项目里闭环的数量。
 
 **怎么做**：
 1. 你提供一个真实项目（仓库地址或本地路径）与模块划分——或者授权直接用 `61.videohao-generator` 收口。
 2. 用当前 `main` 做一次完整接入，过程产物落在项目里，不污染本仓库。
 3. 按 `docs/guide/from-zero-to-one.md` 的 15 条工作流走一遍真实任务，而不是走初始化。
-4. 走完把规格同步进 `openspec/specs/`、把 change 归档，让 doctor 不再报 PARTIAL。
+4. 走完把规格同步进 `ledger/specs/`、把 change 移入 `ledger/archive/`，让 doctor 不再报 PARTIAL。
 
 **工具已经就位**：2026-11-01 交付的 `tools/check-project` 随公共包分发，使用者项目装上就能自己跑出欠账清单。缺的是**在真实项目上真的走一遍收口**——那一步要写目标仓库，步骤与实测现状见 [`docs/plans/2026-11-01-project-closure-check.md`](../plans/2026-11-01-project-closure-check.md)。
 
@@ -85,7 +83,7 @@ git diff --check <base>...HEAD
 
 ## 4. 计划与评审阶段的端到端探针
 
-**是什么**：给 `tools/verify-live` 增加对计划阶段（切片写入 `tasks.md`、阻塞边）与评审阶段（两轴评审、Spec 轴来源是 OpenSpec change）的探针。
+**是什么**：给 `tools/verify-live` 增加对计划阶段（切片写入 `tasks.md`、阻塞边）与评审阶段（两轴评审、Spec 轴来源是账本 change）的探针。
 
 **为什么**：这轮把计划阶段的核心产物从"计划文档里的微步骤"改成了"`tasks.md` 里的垂直切片加阻塞边"，把评审阶段从"单评审者"改成"双轴"。两处都是**流程语义**的改动，却只有契约测试覆盖——契约测试能证明配置写对了，证明不了流程跑得通。
 
@@ -97,7 +95,7 @@ git diff --check <base>...HEAD
 
 ## 5. 规格库与阶段路由的一致性复核
 
-**是什么**：把 `openspec/specs/` 的 32 份能力规格与 `AGENTS.md` 的阶段路由表逐条对照，找出"规格存在但没有阶段用它"和"阶段用了但规格缺失"。
+**是什么**：把 `ledger/specs/` 的能力规格与 `AGENTS.md` 的阶段路由表逐条对照，找出"规格存在但没有阶段用它"和"阶段用了但规格缺失"。
 
 **为什么**：规格库和阶段表是两套手工维护的真相，这轮连续替换技能时已经出现过偏差（`AGENTS.md` 里"另有两个参考技能"在 matt-pocock 扩到 8 个后就过时了，靠人读出来的；2026-11-01 又出现"引入 `domain-modeling` 却没接路由"）。32 份规格对 11 行阶段表，人工对不完。
 
@@ -155,7 +153,7 @@ EXCLUDED = {'.git', '.framework', '.agent-framework', '.codegraph', '.agents',
 **为什么不能靠删工作树绕过**：`61.videohao-generator/.worktrees/feishu-preflight` 里有 10 处未提交改动与一个未跟踪的计划文档，删它就是毁掉未完成的工作。
 
 **怎么做**：
-1. 开一个 OpenSpec change，声明"源码发现排除清单要包含工作树目录"。
+1. 开一个账本 change，声明"源码发现排除清单要包含工作树目录"。
 2. 在两份 `EXCLUDED` 里加入 `.worktrees`（保持两份一致——它们今天完全相同）。
 3. 加回归用例：构造一个带 `.worktrees/` 的工程，断言其中的文件不进模块目录、不进覆盖统计。
 4. 同步规格、写知识回执、归档 change。
@@ -182,10 +180,10 @@ EXCLUDED = {'.git', '.framework', '.agent-framework', '.codegraph', '.agents',
 
 ## 明确不做（附理由，避免反复讨论）
 
-- **不引入上游的编排型技能**（`to-spec` / `implement` / `implement-spec` / `wayfinder` / `triage` / `setup-matt-pocock-skills`）：它们是与 OpenSpec 竞争的规格体系，且依赖 issue tracker。
+- **不引入上游的编排型技能**（`to-spec` / `implement` / `implement-spec` / `wayfinder` / `triage` / `setup-matt-pocock-skills`）：它们是与最小账本竞争的规格体系，且依赖 issue tracker。
 - **不引入上游的 issue-tracker 依赖族**（`ask-matt` / `grill-with-docs` / `improve-codebase-architecture` / `teach` / `to-questionnaire` / `wait-what` / `harness` 等）：路由目标不存在或是个人工作流形态。
 - **不引入上游 `misc/`（4 个）与 `in-progress/`（7 个）**：上游自述冻结或未稳定。
-- **不建独立 ADR 集合**：OpenSpec change 的 design 产物与 `docs/project/architecture.md` 已经是决策记录，再来一套就是第二个来源。
+- **不建独立 ADR 集合**：账本 change 的 design 产物与 `docs/project/architecture.md` 已经是决策记录，再来一套就是第二个来源。
 - **不追溯改造既有技能的形态声明**：形态机制前向落地，新技能按需选用，存量技能保持现状。
 - **不建本体层、不引 OWL 2 / SHACL / 图数据库**：工程壳已是三层结构，本体落在语义层与经验层；形式化工具不是当前需要，"连接更多节点"与"表达更准确的关系"也不是同一个目标。
 - **不把术语表搬进知识库**：那是推翻既定规则而不是集成。术语表继续留在 `docs/project/` 管定义，知识库以 concept 页管扩展语义，用来源哈希双向锚定。
@@ -214,4 +212,4 @@ EXCLUDED = {'.git', '.framework', '.agent-framework', '.codegraph', '.agents',
 | 14 | 原生工作流门禁：十五条目录 + 只读路由 + 批准核验 + 任务记录 + Claude Code / Qwen Code 两个宿主适配；原生验收实测出信任锚点可被代理改写，据此加 WF-08 | `6d18fa1` |
 | 15 | 知识层的概念语义与可纠正性：概念页、适用条件、可纠正状态机、v2 回执与失败归因五层；两个 change 已归档 | `7f2e4e8` |
 
-证据索引：[归档的 change](../../openspec/changes/archive/)与[复盘记录](retro-findings.md)。
+证据索引：[归档的 change](../../ledger/archive/)与[复盘记录](retro-findings.md)。

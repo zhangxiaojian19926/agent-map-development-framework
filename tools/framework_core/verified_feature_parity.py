@@ -111,7 +111,7 @@ def parse_specs(root, refs, change):
     scenarios = {}
     hashes = {}
     for ref in refs:
-        rel, raw = bound_file(root, ref, 'openspec/changes/' + change + '/')
+        rel, raw = bound_file(root, ref, 'ledger/changes/' + change + '/')
         if not rel.endswith('.md'):
             input_error()
         hashes[rel] = ref['sha256']
@@ -138,7 +138,7 @@ def parse_specs(root, refs, change):
 
 def parse_tasks(root, ref, change):
     source_ref(ref)
-    rel, raw = bound_file(root, ref, 'openspec/changes/' + change + '/')
+    rel, raw = bound_file(root, ref, 'ledger/changes/' + change + '/')
     try:
         text = raw.decode('utf-8')
     except UnicodeDecodeError:

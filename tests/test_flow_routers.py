@@ -58,7 +58,14 @@ class RouterContractTests(unittest.TestCase):
         self.assertIn('不把 subagent-driven-development 或 dispatching-parallel-agents 列为当前步骤必读', text)
         self.assertIn('规格同步完成后：下一项是把该需求写入初始化知识库', text)
         self.assertIn('knowledge-receipt.json', text)
-        self.assertIn('回执留下之后，下一项才是 openspec-archive-change', text)
+        self.assertIn('进入规格时下一项只点名最小账本的新建', text)
+        self.assertIn('下一项是读该活动 change 的 proposal.md、delta spec、design.md 与 tasks.md', text)
+        self.assertIn('下一项只点名把已认可的 delta 写入 ledger/specs/', text)
+        self.assertIn('回执留下之后，下一项只点名把该 change 目录移动到 ledger/archive/', text)
+        self.assertNotIn('openspec-propose', text)
+        self.assertNotIn('openspec status', text)
+        self.assertNotIn('openspec-sync-specs', text)
+        self.assertNotIn('openspec-archive-change', text)
         self.assertNotIn('归档完成后：下一项是询问是否摄入', text)
         self.assertIn('仍进入规格和 to-tickets', text)
         self.assertIn('诊断停在红信号、最小复现和根因', text)
@@ -157,11 +164,12 @@ class RouterContractTests(unittest.TestCase):
         self.assertIn('[brainstorming](../../superpowers/brainstorming/SKILL.md)', text)
         self.assertIn('[framework-rules.md](../../superpowers/brainstorming/framework-rules.md)', text)
         self.assertIn('停在设计对话', text)
-        self.assertIn('不把 openspec-propose 或 to-tickets 当作下一项', text)
-        self.assertIn('不创建 OpenSpec change，包括未批准的 change。', text)
-        self.assertIn('不创建 OpenSpec change。', text)
-        self.assertNotIn('不创建已批准的 OpenSpec change', text)
+        self.assertIn('不把最小账本或 to-tickets 当作下一项', text)
+        self.assertIn('不创建账本 change，包括未批准的 change。', text)
+        self.assertIn('不创建账本 change。', text)
+        self.assertNotIn('不创建已批准的账本 change', text)
         self.assertNotIn('下一项是 openspec-propose', text)
+        self.assertNotIn('openspec', text)
         self.assertNotIn('下一项是 to-tickets', text)
         flows = {item['id']: item for item in load_combinations()['flows']}
         self.assertEqual(flows['flow-08']['mentions'],
@@ -173,7 +181,8 @@ class RouterContractTests(unittest.TestCase):
         self.assertNotIn("change's task list", rules)
         self.assertNotIn('**Important** findings must be fixed before the work proceeds', rules)
         self.assertIn('评审不改业务源码，不往 tasks.md 追加切片。', rules)
-        self.assertIn('→ openspec/changes/<change>/tasks.md', rules)
+        self.assertIn('→ ledger/changes/<change>/tasks.md', rules)
+        self.assertNotIn('openspec/changes/', rules)
         upstream = (ROOT / 'skill/matt-pocock/code-review/SKILL.md').read_text(encoding='utf-8')
         self.assertNotIn('发现只写入交付报告，不往 tasks.md 追加切片。', upstream)
         flow04 = (ROOT / 'skill/flows/flow-04/SKILL.md').read_text(encoding='utf-8')
@@ -222,8 +231,10 @@ class RouterContractTests(unittest.TestCase):
         self.assertNotIn('1. The next step is `openspec-propose` or `openspec-update-change`.', rules)
         self.assertNotIn('2. After the spec, the next step is `to-tickets` and `plan-format.md`.', rules)
         self.assertIn('下一项只由活动中的 flow 正文宣布。', rules)
-        self.assertIn('flow-02 宣布进入规格时才是 openspec-propose 或 openspec-update-change，然后再 to-tickets。', rules)
-        self.assertIn('flow-08 已宣布停在设计对话、不创建 OpenSpec change、不把 openspec-propose 或 to-tickets 当作下一项。这句优先。', rules)
+        self.assertIn('flow-02 宣布进入规格时，下一项只是活动 flow 已经写明的新建。', rules)
+        self.assertIn('flow-08 已宣布停在设计对话、不创建账本 change、不把最小账本或 to-tickets 当作下一项。这句优先。', rules)
+        self.assertNotIn('openspec-propose', rules)
+        self.assertNotIn('openspec-update-change', rules)
         self.assertIn('该收尾不是下一项，除非活动 flow 点名它们。', rules)
         self.assertIn('to-tickets', rules)
         self.assertNotIn('invoke to-tickets skill to create the implementation slices', skill)
@@ -235,7 +246,7 @@ class RouterContractTests(unittest.TestCase):
         self.assertIn('活动 flow 的下一项', skill)
         flow08 = (ROOT / 'skill/flows/flow-08/SKILL.md').read_text(encoding='utf-8')
         self.assertIn('停在设计对话', flow08)
-        self.assertIn('不把 openspec-propose 或 to-tickets 当作下一项', flow08)
+        self.assertIn('不把最小账本或 to-tickets 当作下一项', flow08)
 
     def test_flow_02_readonly_audit_names_the_brief_and_hygiene_list(self):
         """Seam: the rendered flow-02 read-only audit section.
@@ -251,7 +262,7 @@ class RouterContractTests(unittest.TestCase):
         self.assertIn('按熟悉度分档：单点问题直接检索；单模块再读该模块约束；陌生或跨模块才做结构快照。', audit)
         self.assertIn('简报至少含文件与行号、可复用代码、仓库里已经存在的局部快测命令、要用户拍板的问题。', audit)
         self.assertIn('只有用户已授权且宿主提供子代理时，才按互不重叠的目录做只读切片；否则主 Agent 自己读。', audit)
-        self.assertIn('结束仍停在只读审计，不把 openspec-explore、openspec-propose 或 to-tickets 写成下一项。', audit)
+        self.assertIn('结束仍停在只读审计，不把最小账本或 to-tickets 写成下一项。', audit)
         self.assertIn('用户要看仓库卫生时，只出清单：死链、长期未改的文档是否和当前代码矛盾、没有任何入口执行的测试目录、嵌在主仓库目录里的 worktree、分支合入状态。', audit)
         self.assertIn('清单不改文件。', audit)
         self.assertIn('仍走纯文档并点名 [writing-for-agents](../../matt-pocock/writing-for-agents/SKILL.md)。', audit)
@@ -310,7 +321,7 @@ class RouterContractTests(unittest.TestCase):
             '走轻量核对，不要求独立只读上下文。',
             '并发、数据格式与迁移、不可逆删除、鉴权、对外契约、打包发布，以及仓库已写明的高风险或禁改目录，才需要独立只读上下文。',
             '没有已授权的只读子代理时，报告标明自审。',
-            '对照活动 OpenSpec change 核对允许修改的路径、本期不做、方案点名必须复用的代码。',
+            '对照活动 change 核对允许修改的路径、本期不做、方案点名必须复用的代码。',
             '缺陷修复再核对改动是否在坏数据第一次产生的位置。',
             '亲自跑一次与本次改动相关的局部快测。',
             '这次通过不能代替 verification-before-completion。',
@@ -329,7 +340,8 @@ class RouterContractTests(unittest.TestCase):
         self.assertIn('走轻量核对，不要求独立只读上下文。', rules)
         self.assertIn('才需要独立只读上下文。', rules)
         self.assertIn('没有已授权的只读子代理时，报告标明自审。', rules)
-        self.assertIn('对照活动 OpenSpec change 核对允许修改的路径、本期不做、方案点名必须复用的代码。', rules)
+        self.assertIn('对照活动 change 核对允许修改的路径、本期不做、方案点名必须复用的代码。', rules)
+        self.assertNotIn('OpenSpec', rules)
         self.assertIn('缺陷修复再核对改动是否在坏数据第一次产生的位置。', rules)
         self.assertIn('不把评审改回改业务源码。', rules)
         self.assertIn('flow-04 与 flow-09 只把这些问题写入交付报告，不把修改交回 tdd。', rules)
@@ -379,13 +391,21 @@ class RouterContractTests(unittest.TestCase):
         previous = subprocess.check_output(['git', 'show', 'HEAD:AGENTS.md'], cwd=ROOT, text=True)
         self.assertIn('<!-- AGENT_PERSONA_START -->', agents)
         self.assertIn('<!-- AGENT_PERSONA_END -->', agents)
+        current_persona = agents.split('<!-- AGENT_PERSONA_START -->', 1)[1].split('<!-- AGENT_PERSONA_END -->', 1)[0]
+        previous_persona = previous.split('<!-- AGENT_PERSONA_START -->', 1)[1].split('<!-- AGENT_PERSONA_END -->', 1)[0]
         self.assertEqual(
-            agents.split('<!-- AGENT_PERSONA_START -->', 1)[1].split('<!-- AGENT_PERSONA_END -->', 1)[0],
-            previous.split('<!-- AGENT_PERSONA_START -->', 1)[1].split('<!-- AGENT_PERSONA_END -->', 1)[0],
+            current_persona,
+            previous_persona.replace('只通过评审过的 OpenSpec 变更修改', '只通过评审过的账本 change 修改', 1),
         )
+        self.assertIn('只通过评审过的账本 change 修改', current_persona)
+        self.assertNotIn('OpenSpec', current_persona)
         self.assertIn('| 查询、解释、审计 | 路由 → 只读探索 → 事实、推断、未验证项与来源;不修改文件 |', agents)
         section = agents.split('<!-- AGENT_PERSONA_END -->', 1)[1].split('## 3.', 1)[0]
-        self.assertIn('OpenSpec 独占可校验的规格账本', section)
+        self.assertIn('最小账本独占 proposal、delta spec、design、主规格以及新建、修订、同步、移动', section)
+        self.assertNotIn('openspec-propose', section)
+        self.assertNotIn('openspec status', section)
+        self.assertNotIn('openspec-sync-specs', section)
+        self.assertNotIn('openspec-archive-change', section)
         self.assertIn('`tasks.md` 的切片正文只由 `to-tickets` 写入', section)
         self.assertIn('主 Agent 用 `tdd` 实现', section)
         rows = {line.split('|')[1].strip(): line for line in agents.splitlines() if line.startswith('| ')}
@@ -402,14 +422,26 @@ class RouterContractTests(unittest.TestCase):
         workflow = (ROOT / 'docs/framework/development-workflow.md').read_text(encoding='utf-8')
         old_workflow = subprocess.check_output(
             ['git', 'show', 'HEAD:docs/framework/development-workflow.md'], cwd=ROOT, text=True)
-        self.assertEqual(
-            workflow.split('## 2. OpenSpec', 1)[1].split('## 3.', 1)[0],
-            old_workflow.split('## 2. OpenSpec', 1)[1].split('## 3.', 1)[0],
-        )
+        section2 = workflow.split('## 2.', 1)[1].split('## 3.', 1)[0]
+        self.assertIn('最小账本独占 proposal、delta spec、design、主规格以及新建、修订、同步、移动', section2)
+        self.assertNotIn('openspec-propose', section2)
+        self.assertNotIn('openspec-update-change', section2)
+        apply = workflow.split('## 7. APPLY', 1)[1].split('## 8.', 1)[0]
+        self.assertIn('proposal.md', apply)
+        self.assertIn('delta spec', apply)
+        self.assertIn('design.md', apply)
+        self.assertIn('tasks.md', apply)
+        self.assertNotIn('openspec status', apply)
+        self.assertNotIn('openspec instructions', apply)
+        integrate = workflow.split('## 12. INTEGRATE', 1)[1].split('## 13.', 1)[0]
+        self.assertIn('ledger/specs/', integrate)
+        self.assertIn('ledger/archive/', integrate)
+        self.assertNotIn('openspec-sync-specs', integrate)
+        self.assertNotIn('openspec-archive-change', integrate)
+        del old_workflow
         implement = workflow.split('## 8. IMPLEMENT', 1)[1].split('## 9.', 1)[0]
         review = workflow.split('## 10. REVIEW', 1)[1].split('## 11.', 1)[0]
         verify = workflow.split('## 11. VERIFY', 1)[1].split('## 12.', 1)[0]
-        integrate = workflow.split('## 12. INTEGRATE', 1)[1].split('## 13.', 1)[0]
         self.assertIn('1. RED:', implement)
         self.assertIn('切片自己的一次 RED 失败测试保留。', implement)
         self.assertIn('写这一轮生产代码时，额外检查只跑编译、类型检查这类秒级检查。', implement)
@@ -438,21 +470,51 @@ class RouterContractTests(unittest.TestCase):
         self.assertEqual([item['id'] for item in current], [item['id'] for item in previous])
         for now, before in zip(current, previous):
             if now['id'] == 'flow-02':
+                for banned in (
+                    'openspec-apply-change',
+                    'openspec-archive-change',
+                    'openspec-explore',
+                    'openspec-propose',
+                    'openspec-sync-specs',
+                    'openspec-update-change',
+                ):
+                    self.assertNotIn(banned, now['mentions'])
+                self.assertIn('to-tickets', now['mentions'])
+                self.assertIn('tdd', now['mentions'])
+                self.assertEqual(now['name'], before['name'])
+                self.assertEqual(now['trigger'], before['trigger'])
+                continue
+            if now['id'] == 'flow-08':
                 self.assertEqual(now['mentions'], before['mentions'])
                 self.assertEqual(now['name'], before['name'])
                 self.assertEqual(now['trigger'], before['trigger'])
-                self.assertEqual(now['purpose'], before['purpose'])
+                self.assertIn('不创建账本 change', now['purpose'])
+                self.assertNotIn('OpenSpec', now['purpose'])
                 continue
             self.assertEqual(now, before)
             text = (ROOT / 'skill/flows' / now['id'] / 'SKILL.md').read_text(encoding='utf-8')
             old = subprocess.check_output(
                 ['git', 'show', 'HEAD:skill/flows/%s/SKILL.md' % now['id']], cwd=ROOT, text=True)
             self.assertEqual(text, old)
-        bound = subprocess.check_output(
-            ['git', 'diff', '--name-only', 'HEAD', '--',
-             'openspec/changes/bind-skill-endings-to-active-flow'],
-            cwd=ROOT, text=True)
-        self.assertEqual(bound, '')
+        old_change = 'openspec/changes/bind-skill-endings-to-active-flow'
+        names = subprocess.check_output(
+            ['git', 'ls-tree', '-r', '--name-only', 'HEAD', old_change], cwd=ROOT, text=True)
+        for rel in names.splitlines():
+            moved = ROOT / rel.replace('openspec/changes/', 'ledger/changes/', 1)
+            previous = subprocess.check_output(['git', 'show', 'HEAD:' + rel], cwd=ROOT)
+            if rel.endswith('.openspec.yaml'):
+                self.assertEqual(moved.with_name('.change.yaml').read_bytes(), previous)
+                continue
+            if rel.endswith(('proposal.md', 'design.md', 'tasks.md', 'specs/agent-workflow-routers/spec.md')):
+                text = moved.read_text(encoding='utf-8')
+                self.assertNotIn('openspec-propose', text)
+                self.assertNotIn('openspec/changes', text)
+                self.assertNotIn('openspec/specs', text)
+                if rel.endswith('specs/agent-workflow-routers/spec.md'):
+                    self.assertIn('to-tickets', text)
+                    self.assertIn('tdd', text)
+                continue
+            self.assertEqual(moved.read_bytes(), previous)
         rendered = (ROOT / 'skill/flows/flow-02/SKILL.md').read_text(encoding='utf-8')
         self.assertEqual(rendered, render_skill(next(item for item in current if item['id'] == 'flow-02')))
         for name in ('oil-plan', 'oil-delegate', 'oil-bug-fix'):
@@ -553,10 +615,7 @@ class RouterContractTests(unittest.TestCase):
             'skill/openspec/openspec-propose/SKILL.md',
             'skill/openspec/openspec-update-change/SKILL.md',
         ):
-            current = (ROOT / rel).read_text(encoding='utf-8')
-            previous = subprocess.check_output(['git', 'show', 'HEAD:' + rel], cwd=ROOT, text=True)
-            self.assertEqual(current, previous)
-            self.assertIn('generatedBy:', current)
+            self.assertFalse((ROOT / rel).exists())
 
     def test_unmatched_conclusions_are_not_forwarded(self):
         """Seam: verification claims and review findings taken from someone else.
@@ -610,7 +669,17 @@ class RouterContractTests(unittest.TestCase):
         self.assertEqual(text, rendered)
         agents = (ROOT / 'AGENTS.md').read_text(encoding='utf-8')
         previous = subprocess.check_output(['git', 'show', 'HEAD:AGENTS.md'], cwd=ROOT, text=True)
-        self.assertEqual(agents, previous)
+        def persona(text):
+            return text.split('<!-- AGENT_PERSONA_START -->', 1)[1].split('<!-- AGENT_PERSONA_END -->', 1)[0]
+        current_persona = persona(agents)
+        previous_persona = persona(previous)
+        self.assertEqual(
+            current_persona,
+            previous_persona.replace('只通过评审过的 OpenSpec 变更修改', '只通过评审过的账本 change 修改', 1),
+        )
+        self.assertIn('只通过评审过的账本 change 修改', current_persona)
+        self.assertNotIn('OpenSpec', current_persona)
+        self.assertIn('最小账本独占 proposal、delta spec、design、主规格以及新建、修订、同步、移动', agents)
         finishing = (ROOT / 'skill/superpowers/finishing-a-development-branch/SKILL.md').read_text(encoding='utf-8')
         old_finishing = subprocess.check_output(
             ['git', 'show', 'HEAD:skill/superpowers/finishing-a-development-branch/SKILL.md'],
@@ -620,9 +689,24 @@ class RouterContractTests(unittest.TestCase):
             'openspec/changes/bind-skill-endings-to-active-flow',
             'openspec/changes/absorb-five-flow-02-practices',
         ):
-            diff = subprocess.check_output(
-                ['git', 'diff', '--name-only', 'HEAD', '--', change], cwd=ROOT, text=True)
-            self.assertEqual(diff, '')
+            names = subprocess.check_output(
+                ['git', 'ls-tree', '-r', '--name-only', 'HEAD', change], cwd=ROOT, text=True)
+            for rel in names.splitlines():
+                moved = ROOT / rel.replace('openspec/changes/', 'ledger/changes/', 1)
+                previous = subprocess.check_output(['git', 'show', 'HEAD:' + rel], cwd=ROOT)
+                if rel.endswith('.openspec.yaml'):
+                    self.assertEqual(moved.with_name('.change.yaml').read_bytes(), previous)
+                    continue
+                if rel.endswith(('proposal.md', 'design.md', 'tasks.md', 'specs/agent-workflow-routers/spec.md')):
+                    text = moved.read_text(encoding='utf-8')
+                    self.assertNotIn('openspec-propose', text)
+                    self.assertNotIn('openspec status --json', text)
+                    self.assertNotIn('openspec/changes', text)
+                    self.assertNotIn('openspec/specs', text)
+                    if rel.endswith('specs/agent-workflow-routers/spec.md'):
+                        self.assertIn('to-tickets', text)
+                    continue
+                self.assertEqual(moved.read_bytes(), previous)
 
     def test_diagnosis_has_one_next_step(self):
         """Seam: diagnosing-bugs symptom purpose and the no-fix exit.
@@ -673,7 +757,8 @@ class RouterContractTests(unittest.TestCase):
         self.assertIn('本技能不按有界路径直接写实现', skill)
         self.assertIn('每个子项目单独做一轮设计对话', skill)
         self.assertIn('本技能不替它启动 spec、plan、implementation', skill)
-        self.assertIn('flow-08 不创建 OpenSpec change', skill)
+        self.assertIn('flow-08 不创建账本 change', skill)
+        self.assertNotIn('openspec-propose', skill)
         self.assertIn('收尾指向活动 flow 的下一项', skill)
         self.assertIn('下一项只由活动中的 flow 正文宣布。', rules)
         self.assertIn('不按有界路径直接写实现。', rules)
@@ -712,7 +797,8 @@ class RouterContractTests(unittest.TestCase):
         self.assertNotIn('Issue both sub-agent calls', skill)
         self.assertNotIn('A spec file under', skill)
         self.assertNotIn('runs Standards and Spec as parallel sub-agents', rules)
-        self.assertIn('规格就是活动 OpenSpec change', skill)
+        self.assertIn('规格就是活动 change', skill)
+        self.assertNotIn('OpenSpec', skill)
         self.assertIn('不把 docs/、specs/ 或 .scratch/ 写成规格来源', skill)
         self.assertIn('无可用规格', skill)
         self.assertIn('低风险不派独立上下文', skill)
@@ -769,7 +855,9 @@ class RouterContractTests(unittest.TestCase):
         self.assertIn('不再提供子代理执行或当轮执行的选择', plan)
         self.assertIn('勾选仍等该切片 TASK_VERIFIED', plan)
         self.assertIn('下一项由活动 flow 宣布', plan)
-        self.assertIn('Write them into the current OpenSpec', plan)
+        self.assertIn('ledger/changes/<change>/tasks.md', plan)
+        self.assertNotIn('openspec/changes/', plan)
+        self.assertNotIn('current OpenSpec', plan)
         self.assertIn('Spec coverage', plan)
 
 
@@ -852,6 +940,28 @@ class RouterFalsificationTests(unittest.TestCase):
 
 
 class SingleChainDocumentTests(unittest.TestCase):
+    def test_spec_front_does_not_keep_openspec_as_the_next_step(self):
+        text = (ROOT / 'ledger/specs/agent-workflow-routers/spec.md').read_text(encoding='utf-8')
+        front = text.split('### Requirement: WR-37', 1)[0]
+        for banned in (
+            'openspec-propose',
+            'openspec-update-change',
+            'openspec status',
+            'openspec instructions',
+            'openspec-sync-specs',
+            'openspec-archive-change',
+            'openspec-apply-change',
+            'openspec-explore',
+            'openspec/changes',
+            'openspec/specs',
+            'OpenSpec change',
+            'OpenSpec 技能',
+        ):
+            self.assertNotIn(banned, front)
+        delta = (ROOT / 'ledger/changes/bind-six-cause-and-claim-checks/specs/agent-workflow-routers/spec.md').read_text(encoding='utf-8')
+        self.assertNotIn('openspec-propose', delta)
+        self.assertNotIn('openspec-update-change', delta)
+        self.assertIn('落盘前', delta)
     def test_stage_table_follows_the_single_chain(self):
         agents = (ROOT / 'AGENTS.md').read_text(encoding='utf-8')
         self.assertIn('<!-- AGENT_PERSONA_START -->', agents)
@@ -859,7 +969,11 @@ class SingleChainDocumentTests(unittest.TestCase):
         section = agents.split('<!-- AGENT_PERSONA_END -->', 1)[1].split('## 3.', 1)[0]
         self.assertIn('| 1. DISCOVERY |', section)
         self.assertNotIn('宏观任务状态', section)
-        self.assertIn('独占可校验的规格账本', section)
+        self.assertIn('最小账本独占 proposal、delta spec、design、主规格以及新建、修订、同步、移动', section)
+        self.assertNotIn('openspec-propose', section)
+        self.assertNotIn('openspec status', section)
+        self.assertNotIn('openspec-sync-specs', section)
+        self.assertNotIn('openspec-archive-change', section)
         self.assertIn('Phase 5 不应用修复', section)
         self.assertIn('Execution handoff 不是下一项', section)
         self.assertIn('不往 tasks.md 追加切片', section)
@@ -880,21 +994,17 @@ class SingleChainDocumentTests(unittest.TestCase):
         self.assertIn('SPECS_SYNCED → KNOWLEDGE_RECEIPT → ARCHIVED', text)
 
     def test_planning_skills_are_not_a_second_author_or_implementer(self):
-        propose = (ROOT / 'skill/openspec/openspec-propose/SKILL.md').read_text(encoding='utf-8')
-        update = (ROOT / 'skill/openspec/openspec-update-change/SKILL.md').read_text(encoding='utf-8')
-        apply = (ROOT / 'skill/openspec/openspec-apply-change/SKILL.md').read_text(encoding='utf-8')
+        for rel in (
+            'skill/openspec/openspec-propose/SKILL.md',
+            'skill/openspec/openspec-update-change/SKILL.md',
+            'skill/openspec/openspec-apply-change/SKILL.md',
+        ):
+            self.assertFalse((ROOT / rel).exists())
+        flow = (ROOT / 'skill/flows/flow-02/SKILL.md').read_text(encoding='utf-8')
+        self.assertIn('不创建 tasks.md', flow)
+        self.assertIn('读该活动 change 的 proposal.md、delta spec、design.md 与 tasks.md', flow)
+        self.assertIn('读四份文件不改业务源码', flow)
         plans = (ROOT / 'skill/superpowers/executing-plans/SKILL.md').read_text(encoding='utf-8')
-        self.assertNotIn('tasks.md (implementation steps)', propose)
-        self.assertNotIn('ask me to apply this change', propose)
-        self.assertIn('Do not create `tasks.md`', propose)
-        self.assertIn('to-tickets', propose)
-        self.assertNotIn('carry the delta into code', update)
-        self.assertIn('Do not create `tasks.md`', update)
-        self.assertIn('Do not write implementation steps', update)
-        self.assertNotIn('Make the code changes required', apply)
-        self.assertNotIn('Mark task complete in the tasks file', apply)
-        self.assertIn('Do not edit business source', apply)
-        self.assertIn('TASK_VERIFIED', apply)
         self.assertNotIn('Codex App', plans)
         self.assertNotIn('Mark as completed', plans)
         self.assertIn('does not implement', plans)

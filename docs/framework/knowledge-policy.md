@@ -55,7 +55,7 @@ staleness:
 ### 11.4 读取边界
 - 不加载完整知识库
 - 不把检索结果原样复制给后续 Agent
-- 不把 wiki 当成活跃 OpenSpec change
+- 不把 wiki 当成活跃账本 change
 - 不用无来源的知识覆盖用户当前决定
 - 高漂移事实保留版本、日期、来源
 - 页面冲突 → 报告冲突,不自动拼成结论
@@ -85,7 +85,7 @@ staleness:
 
 ### 11.7 发布后回流
 ```
-OpenSpec archive
+ledger archive
   → 发布说明
   → 最终验证摘要
   → 按 §11.1 路由并按 §11.5 确认写入范围
@@ -102,7 +102,7 @@ OpenSpec archive
 - **不回流**:当前 task、未确认假设、单次偶发日志、完整 CodeGraph 输出、**密钥/密码/Token/设备账号**、未发布的功能承诺
 
 ### 11.8 冲突处理
-- wiki vs 活跃 OpenSpec → OpenSpec 控制当前变更,wiki 标待更新
+- wiki vs 活跃账本 change → 账本 change 控制当前变更,wiki 标待更新
 - wiki vs 已发布产品行为 → 用发布证据修订 wiki,保留来源
 - 功能 vs 工程库混淆 → 按"产品语义"或"跨项目工程经验"重路由
 - 来源无法验证 → 保留不确定性,不定结论
@@ -162,4 +162,4 @@ OpenSpec archive
 
 不摄入未批准草案、整份关系地图、CodeGraph 输出、REA 原始输出、反编译文本、目标软件、源码 diff、密钥和一次性日志。命令卡片见 [llm-wiki 技能](../../skill/llm-wiki/SKILL.md)。
 
-术语的**定义**不属于知识库内容：定义是项目当前的词汇，落在 `docs/project/GLOSSARY.md`，人工维护。术语的**扩展语义**以 `concept` 页入库——适用条件、易混淆对象、状态作用域、工程映射、关键约束与验证入口——并用 `source_path` 与 `source_sha256` 指向术语表。定义只有一份在术语表，扩展语义只有一份在知识库，两边互指但不互相复制。决策记录仍落在 OpenSpec change 的 design 产物与 `docs/project/architecture.md`，随变更归档。这条边界记作 `KB-GLOSSARY-SPLIT`，同一处边界在 [`skill/matt-pocock/domain-modeling/framework-rules.md`](../../skill/matt-pocock/domain-modeling/framework-rules.md) 用同一个标记声明，两处措辞必须一起改。
+术语的**定义**不属于知识库内容：定义是项目当前的词汇，落在 `docs/project/GLOSSARY.md`，人工维护。术语的**扩展语义**以 `concept` 页入库——适用条件、易混淆对象、状态作用域、工程映射、关键约束与验证入口——并用 `source_path` 与 `source_sha256` 指向术语表。定义只有一份在术语表，扩展语义只有一份在知识库，两边互指但不互相复制。决策记录仍落在账本 change 的 design 产物与 `docs/project/architecture.md`，随变更归档。这条边界记作 `KB-GLOSSARY-SPLIT`，同一处边界在 [`skill/matt-pocock/domain-modeling/framework-rules.md`](../../skill/matt-pocock/domain-modeling/framework-rules.md) 用同一个标记声明，两处措辞必须一起改。

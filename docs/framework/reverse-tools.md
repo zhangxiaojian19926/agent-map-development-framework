@@ -40,7 +40,7 @@ Ghidra 使用已公布的 SHA-256 `ddac49f903da9d5bac833e5cc79395098b9c33cfd3279
 
 交接核验产品 schema 与预算、请求/计划/契约哈希、观察 request 指纹、目标新鲜度和保留证据哈希。工具后来卸载不否定已固定证据，但目标、契约、观察或保留原文变化会拒绝交接。公开 `docs/project/design-input.md` 只含来源 ID/哈希、S/F/C/E ID、provenance、confidence、安全状态 token 和排除分类；私有自由文本与原文仍只留在 `.framework/local-state/reverse/`。
 
-私有 `design-handoff.json` 记录来源、文档指纹和 `NEEDS_DESIGN_APPROVAL`，同一来源确定性幂等或原子更新。人工文档、跨来源、记录不一致和交接后人工编辑均冲突保留；第二份写入失败恢复旧公开草案。设计确认后仍走普通 DISCOVERY、OpenSpec、计划、TDD、评审和验证，交接不创建或批准需求，不生成业务代码，也不改变 `runtime_validation=NOT_RUN`。
+私有 `design-handoff.json` 记录来源、文档指纹和 `NEEDS_DESIGN_APPROVAL`，同一来源确定性幂等或原子更新。人工文档、跨来源、记录不一致和交接后人工编辑均冲突保留；第二份写入失败恢复旧公开草案。设计确认后仍走普通 DISCOVERY、最小账本、计划、TDD、评审和验证，交接不创建或批准需求，不生成业务代码，也不改变 `runtime_validation=NOT_RUN`。
 
 ## 证据驱动功能差距报告
 

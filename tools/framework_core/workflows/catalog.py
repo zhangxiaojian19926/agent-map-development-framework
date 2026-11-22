@@ -202,7 +202,7 @@ def route(root, request):
     if classification['needs_confirmation']:
         next_actions.extend([
             '只读读取目标目录的 AGENTS.md 与适用局部规则，确认任务性质',
-            '只读列出目标工程已有流程产物与 OpenSpec 状态',
+            '只读列出目标工程已有流程产物与活动 change 的 proposal.md、delta spec、design.md、tasks.md',
             '补充 task_category 或更明确的 intent 后重新路由',
         ])
     development = None

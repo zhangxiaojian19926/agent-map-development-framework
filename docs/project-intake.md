@@ -82,7 +82,7 @@ PREPARED：基础入口已建立，不保证完整资料。`documentation` 在�
 ```
 
 - status：KNOWN、NOT_VERIFIED、NOT_CONFIGURED、NOT_APPLICABLE；provenance：STATIC_SUPPORTED、DECLARED、INFERRED。schema 校验不证明语义正确，Agent 仍须逐字段核对；不能把未知职责标成不适用以绕过分析。
-- KNOWN/NOT_VERIFIED 必须有当前hash和精确anchor。源码证据须在catalog；用户声明/设计证据须来自 planning_refs。后者只允许明确列出的 `docs/project/*.md` 或 `openspec/*.md` 公开文件，同样带 path/hash/anchor，不能引用私有启动区或 local-state。
+- KNOWN/NOT_VERIFIED 必须有当前hash和精确anchor。源码证据须在catalog；用户声明/设计证据须来自 planning_refs。后者只允许明确列出的 `docs/project/*.md` 或 `ledger/**/*.md` 公开文件，同样带 path/hash/anchor，不能引用私有启动区或 local-state。
 - planning_refs 不得引用本次即将生成的overview/architecture/collaboration/constraints/resources/handoff或模块资料页，否则SELF_REFERENTIAL_EVIDENCE（写入会使自身证据失效）。使用独立的design-input等公开源文档，保留已有人工资料，不覆盖它来凑hash。
 - NOT_CONFIGURED 仅用于 resources/knowledge，必须 reason；NOT_APPLICABLE 也必须具体 reason。它们可不带 evidence，但仍需有意义的 value。关键事实缺失时加 blockers，不能用此状态虚假完结。
 - commands 正常为 NOT_VERIFIED，value 是列表，每项含 command、cwd（目标相对路径）、prerequisites、execution=NOT_RUN，并提供命令依据。没有适用命令时可 NOT_APPLICABLE，value 为说明文字及 reason。这里不执行命令、不安装依赖。
@@ -91,4 +91,4 @@ PREPARED：基础入口已建立，不保证完整资料。`documentation` 在�
 
 新工程将拟议模块和接口写入公开 `docs/project/design-input.md`，作为 DECLARED planning_ref；此时 catalog 可为空，不建空目录冒充实现。用户真实批准该设计后由 Agent 计算 hash，附 `--approve design=SHA256` 接收资料；修改设计使旧批准失效。此记录仅代表设计决定，继续实施仍核对当前请求和获批计划。
 
-输出包含 overview/architecture/collaboration/constraints/resources、模块局部入口及 handoff。handoff 的机器记录包含版本/模块/规划证据/下一步和权限缺口。doctor 同时检查当前内容指纹，不因文件存在就认为齐全。已有批准的后续任务从实际 OpenSpec上下文继续，不把初始化重新跑一遍。
+输出包含 overview/architecture/collaboration/constraints/resources、模块局部入口及 handoff。handoff 的机器记录包含版本/模块/规划证据/下一步和权限缺口。doctor 同时检查当前内容指纹，不因文件存在就认为齐全。已有批准的后续任务从活动 change 的 proposal.md、delta spec、design.md 与 tasks.md 继续，不把初始化重新跑一遍。

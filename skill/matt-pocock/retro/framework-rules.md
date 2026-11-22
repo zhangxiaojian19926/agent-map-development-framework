@@ -55,7 +55,7 @@ unwired is the finding; a new check is the last resort.
 ```bash
 python3 tools/check-framework        # distribution: fingerprints, links, syntax, skill count
 python3 tools/pre-commit-check       # the full maintainer sequence, in order
-openspec validate --all --strict --no-interactive   # spec and archive integrity
+python3 tools/check-changes                        # ledger/changes and ledger/specs completion
 python3 -m unittest discover -s tests -q            # behaviour
 git diff --check <base> HEAD         # whitespace in the committed range
 ```
@@ -69,7 +69,7 @@ and the tests; the release also runs the spec validation.
 - **Mechanical** — file placement, manifest fingerprints, skill counts, link
   resolution, whitespace, spec structure, archive task completion. These
   belong in a check. `tools/check-framework` already covers the first group;
-  the OpenSpec CLI covers the last.
+  `python3 tools/check-changes` covers ledger completion.
 - **Judgement** — whether a change is the right decomposition, whether an
   interface is the right shape, whether a requirement is faithfully met,
   whether a doc says what the code does. These belong in the review stage,

@@ -27,7 +27,7 @@ def write(path, text):
 
 
 def make_change(root, name, done, todo, capability=None, synced=False, skip_specs=False):
-    change = root / 'openspec' / 'changes' / name
+    change = root / 'ledger' / 'changes' / name
     change.mkdir(parents=True)
     lines = ['## 1. Work', '']
     for index in range(done):
@@ -39,9 +39,9 @@ def make_change(root, name, done, todo, capability=None, synced=False, skip_spec
         spec = change / 'specs' / capability / 'spec.md'
         write(spec, '## ADDED Requirements\n\n### Requirement: %s\n' % capability)
         if synced:
-            write(root / 'openspec' / 'specs' / capability / 'spec.md', '## Requirements\n')
+            write(root / 'ledger' / 'specs' / capability / 'spec.md', '## Requirements\n')
     if skip_specs:
-        (change / '.openspec.yaml').write_text('schema: spec-driven\nskip_specs: true\n', encoding='utf-8')
+        (change / '.change.yaml').write_text('schema: spec-driven\nskip_specs: true\n', encoding='utf-8')
 
 
 class ProjectClosureTests(unittest.TestCase):

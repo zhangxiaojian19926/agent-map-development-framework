@@ -30,7 +30,7 @@ def ordinary_next(report):
     if handoff != 'READY_FOR_PLANNING':
         return '解决 handoff 中的阻塞与权限缺口。'
     if report.get('initialization') == 'COMPLETE':
-        return '为首个已批准能力创建 OpenSpec change。'
+        return '为首个已批准能力在 ledger/changes/ 建立 change。'
     return '按 doctor 缺口完成初始化后重新检查。'
 
 
@@ -80,7 +80,7 @@ def render_ordinary(root, report):
             ('modules', True, '没有已创建的业务模块；拟议模块不以空目录冒充实现'),
             ('docs/project/design-input.md', False, '尚无新工程设计草案；已有源码项目不需要'),
             ('docs/project/module-map.generated.md', False, '无白名单源码或尚未发布地图'),
-            ('openspec', True, '尚未进入或初始化 OpenSpec 流程'),
+            ('ledger', True, '尚未进入最小账本'),
             ('docs/runbooks', True, '尚无已核实的运行内容'),
             ('docs/verification', True, '尚无最终验证内容'),
             ('dist', True, '初始化不构建业务项目'),
@@ -124,7 +124,7 @@ def reverse_next(report):
     if 'NOT_AUTHORIZED' in statuses:
         return '补齐观察所需的明确授权后恢复当前计划。'
     if report.get('observation_status') == 'RECORDED' and report.get('behavior_contract') != 'NOT_READY':
-        return '将行为契约交回普通工程的设计与 OpenSpec 开发流程。'
+        return '将行为契约交回普通工程的设计与最小账本开发流程。'
     if report.get('observation_status') == 'RECORDED':
         return '运行 doctor 核对已记录观察与行为契约的完整性。'
     return '处理未完成的观察项后恢复当前计划。'

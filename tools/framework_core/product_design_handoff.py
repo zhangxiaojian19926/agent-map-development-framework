@@ -174,7 +174,7 @@ def render_design(product, product_sha256):
     lines = [
         '<!-- product-design-handoff:' + product['id'] + ' -->',
         '# 产品观察设计输入（待确认）', '',
-        '本草案仅用于后续 DISCOVERY 与 OpenSpec 设计讨论，不是已批准需求或实现证明。', '',
+        '本草案仅用于后续 DISCOVERY 与最小账本设计讨论，不是已批准需求或实现证明。', '',
         '## 来源与门禁', '',
         '- 逆向 ID：`' + product['id'] + '`',
         '- 产品视图 SHA-256：`' + product_sha256 + '`',
@@ -201,7 +201,7 @@ def render_design(product, product_sha256):
         lines.append('- 无已声明排除项。')
     lines.extend([
         '', '## 后续流程', '',
-        '人工确认设计后，依次进入 DISCOVERY、OpenSpec SPEC/PLAN、TDD、评审和适用环境验证。',
+        '人工确认设计后，依次进入 DISCOVERY、最小账本的新建、TDD、评审和适用环境验证。',
         '未观察、排除及推断内容不得自动转为已实现或已验证事实。',
         '完整私有自由文本和原始证据不复制到本草案。',
         '<!-- product-design-handoff:end -->', '',
@@ -271,7 +271,7 @@ def handoff(root, request_id, dry_run=False):
         'design_input': DESIGN_INPUT, 'design_input_sha256': design_sha256,
         'handoff_receipt': receipt_rel, 'runtime_validation': 'NOT_RUN',
         'source_map_evidence': False, 'implementation_approved': False,
-        'next_action': 'Review design input, then enter ordinary DISCOVERY and OpenSpec planning',
+        'next_action': 'Review design input, then enter ordinary DISCOVERY and ledger planning',
     }
     if dry_run:
         return dict(result, status='DRY_RUN', write='NOT_RUN')

@@ -18,7 +18,7 @@
 | [模块生命周期](../docs/guide/module-lifecycle.md) | 新增、修改、移动和跨模块交接 |
 | [测试与交付](../docs/guide/testing-and-delivery.md) | 测试分层、证据矩阵和完成门禁 |
 | [框架升级](../docs/guide/framework-upgrade.md) | 公共包升级、人工内容保护和回滚 |
-| [公共开发流程](../docs/framework/development-workflow.md) | OpenSpec/Superpowers 全周期规则 |
+| [公共开发流程](../docs/framework/development-workflow.md) | 最小账本/Superpowers 全周期规则 |
 | [高级 CLI](../docs/bootstrap.md) | 初始化与维护命令参考 |
 | [集成](../docs/integrations.md) | 技能入口及外部工具边界 |
 | [第三方说明](../THIRD_PARTY_NOTICES.md) | 来源、许可证和本地适配 |

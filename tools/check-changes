@@ -3,9 +3,9 @@
 
 A change whose every task is checked has finished its work. It still has to
 reach three places: the capability specs it declares have to be synced into
-openspec/specs/, a knowledge receipt has to match the initialized project
+ledger/specs/, a knowledge receipt has to match the initialized project
 knowledge base, and the change itself has to move into
-openspec/changes/archive/. When that does not happen, the spec store
+ledger/archive/. When that does not happen, the spec store
 understates what the repository actually contains, and the next reader
 cannot tell a finished capability from an absent one.
 

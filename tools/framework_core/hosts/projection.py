@@ -9,8 +9,6 @@ from .base import Adapter
 DISTRIBUTION = Path(__file__).resolve().parents[3]
 ROSTER_PATH = Path(__file__).with_name('roster.json')
 FLOW_IDS = tuple('flow-%02d' % number for number in range(1, 16))
-MEMBER_PREFIXES = ('openspec/', 'superpowers/', 'matt-pocock/', 'llm-wiki/', 'project-bootstrap/', 'reverse-engineer/')
-
 
 def load_roster():
     return json.loads(ROSTER_PATH.read_text(encoding='utf-8'))
