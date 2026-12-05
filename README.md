@@ -25,6 +25,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
 |---|---|
 | [项目布局](docs/guide/project-layout.md) | 业务目录所有权、提交规则和模块归置 |
 | [日常开发](docs/guide/daily-development.md) | 任务分流、TDD、评审和交付入口 |
+| [工作流引导](docs/guide/workflow-guide.md) | 选哪条工作流、进入与继续的固定提示词、术语表与常见误区；[网页版](docs/guide/workflow-guide.html) 可点选 |
 | [模块生命周期](docs/guide/module-lifecycle.md) | 新增、修改、移动和跨模块交接 |
 | [测试与交付](docs/guide/testing-and-delivery.md) | 测试分层、证据矩阵和完成门禁 |
 | [框架升级](docs/guide/framework-upgrade.md) | 公共包升级、人工内容保护和回滚 |

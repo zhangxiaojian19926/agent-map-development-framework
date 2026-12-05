@@ -86,6 +86,8 @@
 
 文档若改变产品接口或验收含义仍走规格流程。不适用步骤记 N/A 并解释,不能记 PASS。
 
+用户说“不知道该走哪条”“我该怎么说”时，读[工作流引导与提示词卡](docs/guide/workflow-guide.md)，给出**一个**推荐、理由和可复制的第一句话，不要让用户自己从 15 条里挑；用户只需要说目标，路由、命令、JSON 和门禁都由你执行。
+
 ## 2. 最小账本与 Superpowers 如何配合
 
 最小账本独占 proposal、delta spec、design、主规格以及新建、修订、同步、移动。`tasks.md` 的切片正文只由 `to-tickets` 写入；`- [ ]` 改成 `- [x]` 只发生在该切片 `TASK_VERIFIED` 之后，并且这个文件仍在活动 change 目录。Superpowers 与 matt-pocock 把账本谈清楚、切成切片、用测试改代码并交出证据。同一段源码只有一个实现器：没有委派授权，或宿主不提供子代理能力时，主 Agent 用 `tdd` 实现，并用 `code-review` 做评审判断；两者都有时，被委派者仍用 `tdd`，主 Agent 不再改同一段。评审判断只走 `code-review`。每个计划步骤关联 Req/Scenario/task ID,不维护竞争的规格或完成状态。已有设计产物优先复用,其他计划用链接关联。活动 change 放在 `ledger/changes/<name>/`，主规格放在 `ledger/specs/<capability>/spec.md`，归档放在 `ledger/archive/`。

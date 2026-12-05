@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工作流引导与提示词卡</title>
+<style>
+:root{
+  --bg:#f7f5f0; --card:#ffffff; --line:#e6dfd2; --line-soft:#f0ebe0;
+  --ink:#14171e; --body:#3a4256; --muted:#7c7a72;
+  --primary:#2f6f5e; --primary-soft:#e7f0ed; --primary-line:#cfe0da;
+  --warn:#9a6a2f; --warn-soft:#fbf3e6;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--ink)}
+body{margin:0;padding:0 20px 80px;font:400 15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto}
+a{color:var(--primary)}
+h1{font-size:30px;line-height:1.25;margin:0 0 10px;letter-spacing:-.01em}
+h2{font-size:21px;margin:44px 0 6px;display:flex;align-items:center;gap:10px}
+h2 .n{font:600 12px/1 var(--mono);color:var(--primary);background:var(--primary-soft);padding:6px 8px;border-radius:6px}
+.sub{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+.hero{padding:34px 0 24px;border-bottom:1px solid var(--line)}
+.lead{font-size:16px;color:var(--body);margin:0 0 18px;max-width:760px}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0;padding:0;list-style:none}
+.rules li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px}
+.rules b{display:block;color:var(--ink);margin-bottom:4px;font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.ask{font-size:18px;color:var(--ink);margin:0 0 14px;font-weight:600}
+.opts{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.opts button{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:inherit;font-size:14.5px;color:var(--body);cursor:pointer;transition:border-color .12s,background .12s}
+.opts button:hover{border-color:var(--primary);background:var(--primary-soft);color:var(--ink)}
+.nav{display:flex;gap:10px;margin-top:14px}
+.ghost{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;color:var(--muted);cursor:pointer}
+.ghost:hover{border-color:var(--primary);color:var(--primary)}
+.result{border-color:var(--primary-line);background:#fbfdfc}
+.result .tag{display:inline-block;font:600 12px/1 var(--mono);color:var(--primary);background:var(--primary-soft);padding:6px 9px;border-radius:6px;margin-bottom:10px}
+.result h3{margin:0 0 6px;font-size:19px;color:var(--ink)}
+.chain{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+pre{background:#fbfaf7;border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin:10px 0;white-space:pre-wrap;word-break:break-word;font:400 13.5px/1.6 var(--mono);color:var(--ink)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.copy{background:var(--primary);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer}
+.copy:hover{filter:brightness(1.08)}
+.copy.ok{background:#4b8b78}
+.copy.ghostbtn{background:none;color:var(--primary);border:1px solid var(--primary-line)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.tabs button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;color:var(--muted);cursor:pointer}
+.tabs button[aria-pressed="true"]{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+.grid{display:grid;gap:14px}
+.flow h3{margin:0 0 4px;font-size:16.5px;color:var(--ink);display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.flow .no{font:600 12px/1 var(--mono);color:var(--primary);background:var(--primary-soft);padding:5px 8px;border-radius:6px}
+.pill{font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.pill.shell{color:var(--warn);border-color:#ecdcc0;background:var(--warn-soft)}
+.when{color:var(--muted);font-size:13.5px;margin:0 0 8px}
+dl{display:grid;grid-template-columns:92px 1fr;gap:6px 14px;margin:12px 0 0;font-size:13.5px}
+dt{color:var(--muted)}
+dd{margin:0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{color:var(--muted);font-weight:500}
+td.sym{width:210px;color:var(--ink)}
+td.term{width:170px;color:var(--ink);font-weight:600}
+td.wrong{width:300px;color:var(--ink)}
+footer{margin-top:52px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media(max-width:720px){.rules{grid-template-columns:1fr}dl{grid-template-columns:1fr}td.sym,td.term,td.wrong{width:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <h1>工作流引导与提示词卡</h1>
+  <p class="lead">你不需要记住 15 条工作流，也不需要自己跑任何命令。说清你要什么，Agent 自己路由、自己跑内部工具。卡住的时候，从这里复制一句话发给它。</p>
+  <ul class="rules">
+    <li><b>说目标，不说命令</b>不用写 JSON，不用自己跑 <code>python3 tools/framework ...</code>，那些是 Agent 的事。</li>
+    <li><b>批准要说明确</b>「批准」或者「不批准，先改 X」。含糊的「行吧」「你看着办」不算批准。</li>
+    <li><b>不确定就问它</b>「现在停在哪一步、下一步要我做什么？」它答不上来，就让它先只读看清楚再答。</li>
+  </ul>
+</div>
+
+<h2><span class="n">1</span>30 秒选出该走哪条</h2>
+<p class="sub">按顺序回答，命中就停。选完会给出该走哪一条、可以直接复制的第一句话，以及它会被什么拦下。</p>
+<div class="card" id="decider">
+  <p class="ask" id="q"></p>
+  <ul class="opts" id="opts"></ul>
+  <div id="res"></div>
+  <div class="nav">
+    <button class="ghost" id="back" type="button">上一步</button>
+    <button class="ghost" id="reset" type="button">重新开始</button>
+  </div>
+</div>
+<div class="card" style="margin-top:14px">
+  <p class="when" style="margin:0 0 6px">还是拿不准？把这一句发给它，它会替你选并说明理由：</p>
+  <pre id="fallback"></pre>
+  <div class="row"><button class="copy" type="button" data-copy-target="fallback">复制这句话</button></div>
+</div>
+
+<h2><span class="n">2</span>15 条速查与进入提示词</h2>
+<p class="sub">把尖括号里的内容换成你的实际情况，尖括号本身也删掉。业务工程日常只用 1、2、3、4、5；6 到 13 是按需支线；14、15 只在维护公共壳时出现。</p>
+<div class="tabs" id="tabs">
+  <button type="button" data-filter="all" aria-pressed="true">全部 15 条</button>
+  <button type="button" data-filter="biz" aria-pressed="false">业务工程常用</button>
+  <button type="button" data-filter="shell" aria-pressed="false">仅维护公共壳</button>
+</div>
+<div class="grid" id="flows"></div>
+
+<h2><span class="n">3</span>继续：接着上次做</h2>
+<p class="sub">新会话、换电脑、隔了几天，直接用这些句子开头。</p>
+<div class="grid" id="continues"></div>
+
+<h2><span class="n">4</span>卡住了怎么说</h2>
+<p class="sub">看到什么现象，就复制对应的那一句。</p>
+<div class="card"><table id="stuck"><thead><tr><th>你看到的现象</th><th>复制这句</th></tr></thead><tbody></tbody></table></div>
+
+<h2><span class="n">5</span>小白术语表</h2>
+<p class="sub">Agent 说的这些词，用大白话讲是什么意思。</p>
+<div class="card"><table id="glossary"><thead><tr><th>词</th><th>大白话</th></tr></thead><tbody></tbody></table></div>
+
+<h2><span class="n">6</span>常见误区</h2>
+<p class="sub">左边是容易踩的做法，右边是换成什么。</p>
+<div class="card"><table id="pitfalls"><thead><tr><th>容易踩的</th><th>换成这样</th></tr></thead><tbody></tbody></table></div>
+
+<footer>
+  本页是 <a href="workflow-guide.md">workflow-guide.md</a> 的可点选版本，两边内容应该一致；不一致时以 Markdown 为准。
+  15 条的完整说明见 <a href="from-zero-to-one.md">从零到一玩转工程壳</a>，全周期规则见 <a href="../framework/development-workflow.md">公共开发流程</a>。
+</footer>
+
+</div>
+
+<script type="application/json" id="guide-data">
+{
+  "fallback": "我不知道该走哪条工作流。请按 docs/guide/workflow-guide.md 的决策树，告诉我你推荐哪一条、为什么，以及我该复制的第一句话。",
+  "flows": [
+    {"no":1,"name":"工程初始化","tag":"biz","when":"项目第一次接入工程壳。",
+     "prompt":"初始化工程。这是一个 <已有工程 / 全新项目>，目标是 <一句话目标>。模块与仓库：<模块名 = 仓库 URL，没有源码就写「无源码」>。请按 BOOTSTRAP.md 自己完成接入，跑 doctor 并给我开发交接；设计没批准前不要开始写业务代码。",
+     "does":"按 BOOTSTRAP.md 预览并获取模块、生成 docs/project/ 全套、建空知识库、跑 doctor、留下开发交接。",
+     "done":"initialization=COMPLETE 并给你开发交接；全新项目的设计还没确认时，它给设计草案和待确认项。",
+     "stop":"设计没批准就停在草案，不会开始写业务代码。"},
+    {"no":2,"name":"日常开发 · 只读审计","tag":"biz","when":"只想知道答案、现状、原因，不想改任何文件。",
+     "prompt":"先别改任何文件。我想知道 <问题>。请给我事实、你的推断、还缺什么证据，并带上文件与行号。",
+     "does":"只读检索，给结论、来源和未验证项。","done":"你看到结论与来源，且没有任何文件被改。","stop":"它不会顺手改代码；要改得另说一句。"},
+    {"no":2,"name":"日常开发 · 纯文档","tag":"biz","when":"只改文档，且不改接口和验收含义。",
+     "prompt":"只改文档，不改接口和验收：<文档范围> 要 <改成什么>。改完校验链接和 diff。",
+     "does":"确认范围后精确修改，校验链接、内容一致性与 diff。","done":"链接通、内容一致、diff 干净。","stop":"这次文档改动如果其实改了接口或验收含义，它会改走「新行为」。"},
+    {"no":2,"name":"日常开发 · 既有规格修复","tag":"biz","when":"某个已批准的场景，实际表现和规格不符。",
+     "prompt":"<change 名> 里的场景 <Scenario ID> 实际表现和规格不符：<现象>。请先复现出有效 RED，再最小修复并跑回归，结果关联回原 change。",
+     "does":"先诊断到根因并复现，再最小修复、跑关联回归。","done":"原 change 关联到实际测试与回归证据。","stop":"诊断阶段不会顺手改代码；环境故障记 INFRA_ERROR，不算 RED。"},
+    {"no":2,"name":"日常开发 · 新行为","tag":"biz","when":"新功能、新接口，或者要改验收标准。",
+     "prompt":"我要加一个新行为：<一句话目标>。验收是 <怎么算对>。请先跟我确认设计和规格，批准后再切计划、写代码；每到需要批准的地方停下来问我。",
+     "does":"按 DISCOVERY → SPEC → PLAN → APPLY → TDD → REVIEW → VERIFY 推进。","done":"规格与计划获批准、切片逐个验证、评审与整体验证有证据。","stop":"没有有效批准时不会动源码。"},
+    {"no":3,"name":"模块生命周期","tag":"biz","when":"模块新增、删除、移动，或对外职责改变。",
+     "prompt":"模块结构要变：<新增 / 删除 / 移动 / 改对外职责> <模块名>。请更新模块资料与关系地图，并告诉我哪些调用方受影响。",
+     "does":"更新模块资料、发布一次关系地图、列出受影响的调用方。","done":"模块资料与地图一致，doctor 通过。","stop":"只是模块内部改动时不会重建地图。"},
+    {"no":4,"name":"公共壳升级","tag":"biz","when":"公共工程壳出了新版本，业务项目要跟进。",
+     "prompt":"公共工程壳发布了新版本，请把新版装进这个项目。先只读预览哪些文件会变、有没有和我手写内容冲突的地方；有冲突就停下来问我。",
+     "does":"先只读预览归属与差异，再更新受管文件与入口。","done":"受管文件更新完成，冲突报告为空或已处理。","stop":"发现你手写的内容会被覆盖时停下。"},
+    {"no":5,"name":"知识检索与回流 · 查询","tag":"biz","when":"写新代码前，想知道知识库里有没有可复用的结论。",
+     "prompt":"写代码前先查一下知识库里有没有 <主题> 的已有结论，告诉我能复用什么、哪些已经过时。",
+     "does":"只读检索知识库并给出可复用结论。","done":"你拿到结论与出处。","stop":"查询不会写入任何内容。"},
+    {"no":5,"name":"知识检索与回流 · 回流","tag":"biz","when":"问题已经验证解决，想把经验留下来。",
+     "prompt":"这个问题已经验证解决了：<问题>。请把可复用的经验写成知识页，先列出要写的内容、目标和 alias，我确认后再写。",
+     "does":"先列出内容、目标与 alias，你确认后写入知识页、索引与日志。","done":"知识页、索引、日志与校验都齐了。","stop":"没有你这次授权不会写入知识库。"},
+    {"no":6,"name":"逆向观察","tag":"biz","when":"你明确要求逆向一个还不了解的目标。",
+     "prompt":"我明确要求逆向：<本地目录或网页>。请只做取证，产出可复核的观察证据，不要开始改代码。",
+     "does":"只做取证，产出可复核的观察证据。","done":"docs/project/reverse/<id>.md 与私有证据齐了。","stop":"没有明确要求逆向时，它不会安装逆向工具，也不会自己开始。"},
+    {"no":7,"name":"产品行为观察","tag":"biz","when":"已经有观察证据，要整理成产品视图。",
+     "prompt":"把刚才的观察证据整理成一份产品行为视图，标清哪些是证据、哪些是你的推断。",
+     "does":"归并证据，输出有证据层级的产品视图。","done":"私有 product-recon.json 产出。","stop":"不会开始写代码。"},
+    {"no":8,"name":"产品设计交接","tag":"biz","when":"要把产品视图接进开发流程。",
+     "prompt":"把产品视图转成待确认的设计草案，停在设计对话。不要创建 change，也不要开始实现。",
+     "does":"产出待确认的设计草案，然后停在设计对话。","done":"docs/project/design-input.md 等你批准。","stop":"不创建 change，不开始实现。"},
+    {"no":9,"name":"已验证功能差距追踪","tag":"biz","when":"规格已批准、代码也写完了，想知道还差什么。",
+     "prompt":"<change 名> 的规格已批准、代码也写完了。请对照规格和证据，报告还差什么，输出差距报告。",
+     "does":"对照规格与证据做差距评审。","done":"docs/verification/<change>-parity.md 报告产出。","stop":"找不到 change 时它会直说没有可用规格。"},
+    {"no":10,"name":"公开市场研究交接","tag":"biz","when":"需要市场或竞品的外部事实。",
+     "prompt":"我需要 <市场 / 竞品> 的外部事实：<问题>。请整理成带来源的研究交接，标明哪些是来源事实、哪些是你的推断；工具不联网的部分要说明。",
+     "does":"整理带来源的研究交接，区分来源事实与推断。","done":"docs/project/market-research/<id>.md 产出，且状态是待批准、来源未核验。","stop":"不会替你抓网页，也不会把研究直接写成规格。"},
+    {"no":13,"name":"构建产物登记","tag":"biz","when":"已经构建出 dist/，要登记产物。",
+     "prompt":"已经构建出 dist/ 了，请登记产物哈希与来源。",
+     "does":"登记产物的哈希与来源。","done":".framework/local-state/package-manifest.json 产出。","stop":"没有 dist/ 时没东西可登记。"},
+    {"no":11,"name":"发布候选检查","tag":"biz","when":"产物已登记，要判断够不够格进入发布准备。",
+     "prompt":"产物已登记，请检查它够不够格进入发布准备；前置没完成就直说，不要判成 READY。",
+     "does":"检查候选是否够格。","done":"docs/delivery/<id>-candidate.md 给出结论。","stop":"产物还没登记时不会判 READY。"},
+    {"no":12,"name":"发布渠道适配","tag":"biz","when":"候选已 READY，要为具体渠道准备材料。",
+     "prompt":"候选已 READY，请为 <渠道名> 准备可复核的发布材料。",
+     "does":"为指定渠道准备可复核的发布材料。","done":"dist/delivery/<request-id>/ 与渠道报告产出。","stop":"候选不是 READY 时停下。"},
+    {"no":14,"name":"公共工程壳验证与 CI","tag":"shell","when":"你在改公共工程壳本身。",
+     "prompt":"我在改公共工程壳本身：<改了什么>。请按门禁验证一遍，告诉我哪一道没过、为什么。",
+     "does":"按门禁验证公共壳自身。","done":"门禁与 CI 结果齐了。","stop":"排障模式只停在根因，不顺手改。"},
+    {"no":15,"name":"公共工程壳版本发布","tag":"shell","when":"公共壳有未发布内容，要发版本。",
+     "prompt":"公共壳有未发布内容，请做发布前验证；前序验证证据齐了再发版本。",
+     "does":"做发布前验证，然后发版本、tag 与 Release。","done":"版本提交、tag 与 Release 都完成。","stop":"没有工作流 14 的验证证据时不会发布。"}
+  ],
+  "tree": {
+    "q1":{"q":"这个项目第一次接入工程壳吗？（根目录还没有 framework-project.json）","opts":[{"t":"是，第一次接入","to":"r1"},{"t":"不是，已经接入过","to":"q2"}]},
+    "q2":{"q":"你现在是要改东西，还是只要一个答案？","opts":[{"t":"只要答案 / 排查 / 解释，不改文件","to":"r2a"},{"t":"要改东西","to":"q3"}]},
+    "q3":{"q":"改的是哪一类？","opts":[{"t":"只改文档，不改接口和验收","to":"r2b"},{"t":"已有规格里的某个场景没实现对","to":"r2c"},{"t":"新功能、新接口，或要改验收标准","to":"r2d"},{"t":"模块要新增 / 删除 / 移动 / 改对外职责","to":"r3"},{"t":"以上都不是","to":"q4"}]},
+    "q4":{"q":"是哪一类专门的事？","opts":[{"t":"公共工程壳出了新版本要跟进","to":"r4"},{"t":"想查已有知识，或把经验沉淀下来","to":"r5"},{"t":"明确要求逆向一个还不了解的目标","to":"q5"},{"t":"规格已批准、代码写完，想知道还差什么","to":"r9"},{"t":"需要市场或竞品的外部事实","to":"r10"},{"t":"要发布","to":"r13"},{"t":"我在改公共工程壳本身","to":"r14"}]},
+    "q5":{"q":"手上有观察证据了吗？","opts":[{"t":"还没有，先取证","to":"r6"},{"t":"有了，要整理成产品视图","to":"r7"},{"t":"有了，要转成设计草案接进开发","to":"r8"}]}
+  },
+  "results": {
+    "r1":{"no":1,"chain":""},
+    "r2a":{"no":2,"key":"只读审计","chain":""},
+    "r2b":{"no":2,"key":"纯文档","chain":""},
+    "r2c":{"no":2,"key":"既有规格修复","chain":""},
+    "r2d":{"no":2,"key":"新行为","chain":""},
+    "r3":{"no":3,"chain":""},
+    "r4":{"no":4,"chain":""},
+    "r5":{"no":5,"key":"查询","chain":"要把经验写回知识库时，同一条里改用「回流」那句。"},
+    "r6":{"no":6,"chain":"取证之后：工作流 7 整理成产品视图，再由工作流 8 转成设计草案。"},
+    "r7":{"no":7,"chain":"之后由工作流 8 转成设计草案。"},
+    "r8":{"no":8,"chain":"设计草案批准后，回到工作流 2 的「新行为」继续。"},
+    "r9":{"no":9,"chain":""},
+    "r10":{"no":10,"chain":""},
+    "r13":{"no":13,"chain":"发布链顺序：13 登记产物 → 11 候选检查 → 12 渠道适配。"},
+    "r14":{"no":14,"chain":"验证通过后，由工作流 15 发版本。"}
+  },
+  "continues": [
+    {"t":"通用继续","p":"继续当前 change。先读 handoff 和活动 change 的 proposal、delta spec、design、tasks，告诉我现在停在哪一步、下一步是什么，再往下做。"},
+    {"t":"只想先看进度，不写代码","p":"先别写代码。告诉我：已完成哪些切片、还剩哪些、现在卡在什么地方、需要我决定什么。"},
+    {"t":"一步一停","p":"继续，但这一步做完就停下来给我看结果，不要一路做到底。"},
+    {"t":"不知道自己在哪个 change","p":"我不知道现在在哪个 change。请只读列出活动 change 和每个的进度，告诉我你建议接哪一个、为什么。"},
+    {"t":"换会话或换电脑","p":"这是新会话，项目在 <项目路径>。请先只读恢复上下文（handoff、doctor、活动 change 的四份文件），再告诉我上次做到哪、下一步是什么。"}
+  ],
+  "stuck": [
+    {"s":"测试红了","p":"测试红了，先别改代码。请诊断到根因：红信号、最小复现、为什么会这样。定位完再问我。"},
+    {"s":"需求变了","p":"需求变了：<哪里变了>。请先修订已存在的 proposal、delta spec 或 design，重新校验并让我确认，再更新计划；不要为了让测试通过而改规格。"},
+    {"s":"环境、依赖或设备报错","p":"<报错内容>。请先判断这是环境问题还是代码问题；如果是环境问题，记成 INFRA_ERROR，不要当成测试失败。"},
+    {"s":"实际行为和规格对不上","p":"实际行为和规格不一致：<现象>。请记为 SPEC_MISMATCH，先判断是实现错还是规格要改，再问我。"},
+    {"s":"不确定要不要批准","p":"这一步需要我批准吗？请告诉我：你要改什么、为什么需要批准、我批准后会发生什么。"},
+    {"s":"它说不确定你要改什么","p":"我补充一下：这次 <会 / 不会> 改文件，<会 / 不会> 影响接口或验收。"},
+    {"s":"它跑偏了","p":"停一下。你现在做的和我要的不一样：<差在哪>。先回到 <该回的那一步>，再说下一步。"}
+  ],
+  "glossary": [
+    {"term":"工程壳","plain":"一套让 Agent 按固定规矩干活的框架；你只说目标，它负责路由、跑命令和留证据。"},
+    {"term":"工作流","plain":"一条固定路径，规定一件事从开始到交付怎么走；一共 15 条。"},
+    {"term":"路由","plain":"Agent 判断你这件事该走哪条工作流。"},
+    {"term":"change","plain":"一次改动的档案袋，里面装着提案、规格、设计和任务清单。"},
+    {"term":"账本","plain":"存放 change 和主规格的目录，路径是 ledger/。"},
+    {"term":"规格","plain":"把「怎么算对」写成能验收的句子；Scenario 是其中一条可验收的场景。"},
+    {"term":"切片","plain":"把一个大改动切成能单独演示的小步。"},
+    {"term":"RED / GREEN","plain":"先写一个会失败的测试（RED），再写代码让它通过（GREEN）。"},
+    {"term":"回归","plain":"改完之后把相关测试再跑一遍，确认没弄坏别的。"},
+    {"term":"评审","plain":"让另一份独立上下文检查改动；没有独立上下文时必须标明是自审。"},
+    {"term":"验证","plain":"最后用全量、端到端或打包的证据确认真的完成；局部快测不算。"},
+    {"term":"doctor","plain":"只读体检，检查工程接入是否正常。"},
+    {"term":"handoff","plain":"上次做到哪、下一步是什么的交接记录。"},
+    {"term":"关系地图","plain":"模块之间谁调用谁的结构图。"},
+    {"term":"知识库","plain":"存放已验证经验的地方，路径是 knowledge/project/。"},
+    {"term":"INFRA_ERROR","plain":"环境坏了，不是代码错；不能当成测试失败。"},
+    {"term":"SPEC_MISMATCH","plain":"实际行为和规格对不上。"},
+    {"term":"READY","plain":"发布候选够格进入发布准备；不够格就不是 READY。"},
+    {"term":"托管段","plain":"框架自动维护、不能手改的那段文件内容。"}
+  ],
+  "pitfalls": [
+    {"wrong":"我先把命令跑一下","right":"命令都由 Agent 跑；你跑容易跑错环境或目录。"},
+    {"wrong":"你看着办","right":"不算批准；要么说「批准」，要么说「不批准，先改 X」。"},
+    {"wrong":"先写代码，规格后面补","right":"新行为必须先有规格和计划，否则改完也没法验收。"},
+    {"wrong":"测试红了就是代码错","right":"先分清是环境坏了还是代码错；环境问题记 INFRA_ERROR。"},
+    {"wrong":"文档改动不算改动","right":"改了接口或验收含义的文档，按新行为走。"},
+    {"wrong":"上一轮说完成了就是完成了","right":"要证据：跑了什么命令、结果是什么、文件在哪。"},
+    {"wrong":"不知道在哪个 change 就重开一个","right":"先让它只读列出活动 change 和进度。"},
+    {"wrong":"一次让它把所有事做完","right":"容易跑偏；用「一步一停」那句。"},
+    {"wrong":"逆向就是抄代码","right":"逆向只产出观察证据，不产出实现。"},
+    {"wrong":"知识库就是文档堆","right":"只有验证过的经验才写进去，写入还要你授权。"}
+  ]
+}
+</script>
+
+<script>
+var DATA = JSON.parse(document.getElementById("guide-data").textContent);
+var FLOWS = DATA.flows, TREE = DATA.tree, RESULTS = DATA.results;
+var CONTINUES = DATA.continues, STUCK = DATA.stuck, GLOSSARY = DATA.glossary, PITFALLS = DATA.pitfalls;
+
+function el(tag, cls, text){
+  var node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+}
+
+function copyText(text, btn){
+  function ok(){
+    var old = btn.textContent;
+    btn.textContent = "已复制"; btn.classList.add("ok");
+    setTimeout(function(){ btn.textContent = old; btn.classList.remove("ok"); }, 1400);
+  }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); ok(); } catch (e) { window.prompt("自动复制失败，请手动复制：", text); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(ok, fallback);
+  } else { fallback(); }
+}
+
+function promptBlock(text){
+  var box = el("div");
+  box.appendChild(el("pre", null, text));
+  var row = el("div", "row");
+  var btn = el("button", "copy", "复制这句话");
+  btn.type = "button";
+  btn.addEventListener("click", function(){ copyText(text, btn); });
+  row.appendChild(btn);
+  box.appendChild(row);
+  return box;
+}
+
+function detailList(flow){
+  var dl = el("dl");
+  [["它会做什么", flow.does], ["算完成", flow.done], ["会被拦下", flow.stop]].forEach(function(pair){
+    dl.appendChild(el("dt", null, pair[0]));
+    dl.appendChild(el("dd", null, pair[1]));
+  });
+  return dl;
+}
+
+function findFlow(no, key){
+  for (var i = 0; i < FLOWS.length; i++) {
+    if (FLOWS[i].no === no && (!key || FLOWS[i].name.indexOf(key) >= 0)) return FLOWS[i];
+  }
+  for (var j = 0; j < FLOWS.length; j++) { if (FLOWS[j].no === no) return FLOWS[j]; }
+  return null;
+}
+
+var steps = [];
+function show(node){
+  var q = document.getElementById("q");
+  var opts = document.getElementById("opts");
+  var res = document.getElementById("res");
+  opts.innerHTML = ""; res.innerHTML = "";
+  document.getElementById("back").style.display = steps.length ? "" : "none";
+  if (TREE[node]) {
+    q.textContent = TREE[node].q;
+    TREE[node].opts.forEach(function(o){
+      var li = el("li");
+      var b = el("button", null, o.t);
+      b.type = "button";
+      b.addEventListener("click", function(){ steps.push(node); show(o.to); });
+      li.appendChild(b); opts.appendChild(li);
+    });
+    return;
+  }
+  var r = RESULTS[node];
+  var flow = findFlow(r.no, r.key);
+  q.textContent = "推荐：工作流 " + flow.no + " · " + flow.name;
+  var card = el("div", "card result");
+  card.appendChild(el("span", "tag", "工作流 " + flow.no));
+  card.appendChild(el("h3", null, flow.name));
+  card.appendChild(el("p", "when", "什么时候用：" + flow.when));
+  if (r.chain) card.appendChild(el("p", "chain", r.chain));
+  card.appendChild(promptBlock(flow.prompt));
+  card.appendChild(detailList(flow));
+  res.appendChild(card);
+}
+
+function renderFlows(filter){
+  var box = document.getElementById("flows");
+  box.innerHTML = "";
+  FLOWS.forEach(function(f){
+    if (filter === "biz" && f.tag !== "biz") return;
+    if (filter === "shell" && f.tag !== "shell") return;
+    var card = el("article", "card flow");
+    var h = el("h3");
+    h.appendChild(el("span", "no", String(f.no)));
+    h.appendChild(document.createTextNode(f.name));
+    h.appendChild(el("span", "pill" + (f.tag === "shell" ? " shell" : ""), f.tag === "shell" ? "仅维护公共壳" : "业务 / 壳"));
+    card.appendChild(h);
+    card.appendChild(el("p", "when", "什么时候用：" + f.when));
+    card.appendChild(promptBlock(f.prompt));
+    card.appendChild(detailList(f));
+    box.appendChild(card);
+  });
+}
+
+function renderContinues(){
+  var box = document.getElementById("continues");
+  CONTINUES.forEach(function(c){
+    var card = el("article", "card flow");
+    card.appendChild(el("h3", null, c.t));
+    card.appendChild(promptBlock(c.p));
+    box.appendChild(card);
+  });
+}
+
+function renderStuck(){
+  var body = document.querySelector("#stuck tbody");
+  STUCK.forEach(function(item){
+    var tr = el("tr");
+    tr.appendChild(el("td", "sym", item.s));
+    var td = el("td");
+    td.appendChild(el("pre", null, item.p));
+    var row = el("div", "row");
+    var btn = el("button", "copy ghostbtn", "复制");
+    btn.type = "button";
+    btn.addEventListener("click", function(){ copyText(item.p, btn); });
+    row.appendChild(btn);
+    td.appendChild(row);
+    tr.appendChild(td);
+    body.appendChild(tr);
+  });
+}
+
+function renderGlossary(){
+  var body = document.querySelector("#glossary tbody");
+  GLOSSARY.forEach(function(item){
+    var tr = el("tr");
+    tr.appendChild(el("td", "term", item.term));
+    tr.appendChild(el("td", null, item.plain));
+    body.appendChild(tr);
+  });
+}
+
+function renderPitfalls(){
+  var body = document.querySelector("#pitfalls tbody");
+  PITFALLS.forEach(function(item){
+    var tr = el("tr");
+    tr.appendChild(el("td", "wrong", item.wrong));
+    tr.appendChild(el("td", null, item.right));
+    body.appendChild(tr);
+  });
+}
+
+document.getElementById("fallback").textContent = DATA.fallback;
+document.querySelectorAll("[data-copy-target]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    copyText(document.getElementById(btn.getAttribute("data-copy-target")).textContent, btn);
+  });
+});
+document.getElementById("back").addEventListener("click", function(){ if (steps.length) show(steps.pop()); });
+document.getElementById("reset").addEventListener("click", function(){ steps = []; show("q1"); });
+document.querySelectorAll("#tabs button").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    document.querySelectorAll("#tabs button").forEach(function(b){ b.setAttribute("aria-pressed", "false"); });
+    btn.setAttribute("aria-pressed", "true");
+    renderFlows(btn.getAttribute("data-filter"));
+  });
+});
+
+show("q1");
+renderFlows("all");
+renderContinues();
+renderStuck();
+renderGlossary();
+renderPitfalls();
+</script>
+</body>
+</html>
