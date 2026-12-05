@@ -31,15 +31,15 @@
 ```typescript
 function createProject(name: string, workingDirectory: string) {
   if (!workingDirectory || workingDirectory.trim() === '') {
-    throw new Error('workingDirectory cannot be empty');
+    throw new Error('工作目录不能为空');
   }
   if (!existsSync(workingDirectory)) {
-    throw new Error(`workingDirectory does not exist: ${workingDirectory}`);
+    throw new Error(`工作目录不存在：${workingDirectory}`);
   }
   if (!statSync(workingDirectory).isDirectory()) {
-    throw new Error(`workingDirectory is not a directory: ${workingDirectory}`);
+    throw new Error(`工作目录不是目录：${workingDirectory}`);
   }
-  // ... proceed
+  // ……继续
 }
 ```
 
@@ -50,9 +50,9 @@ function createProject(name: string, workingDirectory: string) {
 ```typescript
 function initializeWorkspace(projectDir: string, sessionId: string) {
   if (!projectDir) {
-    throw new Error('projectDir required for workspace initialization');
+    throw new Error('初始化工作区需要 projectDir');
   }
-  // ... proceed
+  // ……继续
 }
 ```
 
@@ -62,18 +62,18 @@ function initializeWorkspace(projectDir: string, sessionId: string) {
 
 ```typescript
 async function gitInit(directory: string) {
-  // In tests, refuse git init outside temp directories
+  // 测试里拒绝在临时目录之外 git init
   if (process.env.NODE_ENV === 'test') {
     const normalized = normalize(resolve(directory));
     const tmpDir = normalize(resolve(tmpdir()));
 
     if (!normalized.startsWith(tmpDir)) {
       throw new Error(
-        `Refusing git init outside temp dir during tests: ${directory}`
+        `测试期间拒绝在临时目录之外 git init：${directory}`
       );
     }
   }
-  // ... proceed
+  // ……继续
 }
 ```
 
@@ -84,12 +84,12 @@ async function gitInit(directory: string) {
 ```typescript
 async function gitInit(directory: string) {
   const stack = new Error().stack;
-  logger.debug('About to git init', {
+  logger.debug('即将 git init', {
     directory,
     cwd: process.cwd(),
     stack,
   });
-  // ... proceed
+  // ……继续
 }
 ```
 

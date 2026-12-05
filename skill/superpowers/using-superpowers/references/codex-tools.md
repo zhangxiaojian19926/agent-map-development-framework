@@ -32,7 +32,7 @@ multi_agent = true
 
 ```toml
 [agents]
-default_subagent_model = "<a mid-tier model from your spawn allowlist>"
+default_subagent_model = "<从生成允许列表里选一个中档模型>"
 default_subagent_reasoning_effort = "medium"
 ```
 

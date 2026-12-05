@@ -1,6 +1,6 @@
-# {{TOPIC}} — log
+# {{TOPIC}} — 日志
 
 Created: {{DATE}}
 Language: en
 
-No content ingested yet. Update only within authorized scope.
+还没有摄入内容。只在已授权的范围内更新。

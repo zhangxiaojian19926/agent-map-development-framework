@@ -113,7 +113,7 @@ skills/
 
 ```markdown
 ---
-name: Skill-Name-With-Hyphens
+name: 用连字符的技能名
 description: 在 [具体触发条件和症状] 时使用
 ---
 
@@ -237,7 +237,7 @@ description: 使用 React Router 并处理认证重定向时使用
 
 ```bash
 # 坏：在 SKILL.md 里写下全部标志
-search-conversations supports --text, --both, --after DATE, --before DATE, --limit N
+search-conversations 支持 --text、--both、--after DATE、--before DATE、--limit N
 
 # 好：指向 --help
 search-conversations 支持多种模式和过滤。细节跑 --help。
@@ -649,15 +649,15 @@ example-js.js、example-py.py、example-go.go
 ### 流程图里写代码
 
 ```dot
-step1 [label="import fs"];
-step2 [label="read file"];
+step1 [label="import fs（这是代码）"];
+step2 [label="读文件"];
 ```
 
 **为什么坏：** 不能复制粘贴，难读。
 
 ### 通用标签
 
-helper1、helper2、step3、pattern4
+helper1、helper2、step3、pattern4（无语义标签）
 
 **为什么坏：** 标签应该有语义。
 

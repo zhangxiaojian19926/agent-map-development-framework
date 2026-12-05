@@ -39,7 +39,7 @@ digraph when_to_use {
 ### 1. 观察症状
 
 ```
-Error: git init failed in ~/project/packages/core
+错误：git init 失败于 ~/project/packages/core
 ```
 
 ### 2. 找直接原因
@@ -54,9 +54,9 @@ await execFileAsync('git', ['init'], { cwd: projectDir });
 
 ```typescript
 WorktreeManager.createSessionWorktree(projectDir, sessionId)
-  → called by Session.initializeWorkspace()
-  → called by Session.create()
-  → called by test at Project.create()
+  → 调用者 Session.initializeWorkspace()
+  → 调用者 Session.create()
+  → 调用者是测试里的 Project.create()
 ```
 
 ### 4. 继续往上追
@@ -72,8 +72,8 @@ WorktreeManager.createSessionWorktree(projectDir, sessionId)
 **空字符串从哪来？**
 
 ```typescript
-const context = setupCoreTest(); // Returns { tempDir: '' }
-Project.create('name', context.tempDir); // Accessed before beforeEach!
+const context = setupCoreTest(); // 返回 { tempDir: '' }
+Project.create('name', context.tempDir); // 在 beforeEach 之前就访问了
 ```
 
 写出根因就停。本文件不把上面的例子改成生产代码。
@@ -83,7 +83,7 @@ Project.create('name', context.tempDir); // Accessed before beforeEach!
 手工追不了时，加插桩：
 
 ```typescript
-// Before the problematic operation
+// 出问题的操作之前
 async function gitInit(directory: string) {
   const stack = new Error().stack;
   console.error('DEBUG git init:', {

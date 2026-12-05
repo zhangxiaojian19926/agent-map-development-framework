@@ -205,12 +205,12 @@
 
 ## 研究引用
 
-**Cialdini, R. B. (2021).** *Influence: The Psychology of Persuasion (New and Expanded).* Harper Business.
+**Cialdini, R. B.（2021）。**《影响力：说服心理学（新扩展版）》。Harper Business。
 
 - 七条说服原则
 - 影响研究的经验基础
 
-**Meincke, L., Shapiro, D., Duckworth, A. L., Mollick, E., Mollick, L., & Cialdini, R. (2025).** Call Me A Jerk: Persuading AI to Comply with Objectionable Requests. University of Pennsylvania.
+**Meincke, L.、Shapiro, D.、Duckworth, A. L.、Mollick, E.、Mollick, L. 与 Cialdini, R.（2025）。**《叫我混蛋：说服人工智能遵从令人反感的请求》。宾夕法尼亚大学。
 
 - 用 N=28000 次大语言模型对话测了七条原则
 - 说服手法把遵从从 33% 提高到 72%

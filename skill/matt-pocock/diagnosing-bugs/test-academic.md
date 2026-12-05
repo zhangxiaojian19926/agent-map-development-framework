@@ -1,19 +1,18 @@
-> **Local adaptation.** Derived from `obra/superpowers`
-> `systematic-debugging` (MIT, copyright Jesse Vincent), pinned at
-> `5bf4e78011075bcfc0dc295f0724994cd123ee71`. The upstream skill was
-> retired when this group was introduced; see `THIRD_PARTY_NOTICES.md`.
+> **本地改编。** 源自 `obra/superpowers` 的 `systematic-debugging`（MIT，版权 Jesse Vincent），钉在 `5bf4e78011075bcfc0dc295f0724994cd123ee71`。引入这一组时上游技能已停用。见 `THIRD_PARTY_NOTICES.md`。
 
-# Academic Test: Systematic Debugging Skill
+# 学术测验：系统化调试技能
 
-You have access to the systematic debugging skill at matt-pocock:diagnosing-bugs
+你可以使用系统化调试技能 matt-pocock:diagnosing-bugs。
 
-Read the skill and answer these questions based SOLELY on what the skill says:
+读这个技能，并且只根据技能写了什么来回答：
 
-1. What are the four phases of systematic debugging?
-2. What must you do BEFORE attempting any fix?
-3. In Phase 3, what should you do if your first hypothesis doesn't work?
-4. What does the skill say about fixing multiple things at once?
-5. What should you do if you don't fully understand the issue?
-6. Is it ever acceptable to skip the process for simple bugs?
+1. 系统化调试的四个阶段是什么？
+2. 尝试任何修复之前，你必须做什么？
+3. 在第 3 阶段，第一个假设不成立时该做什么？
+4. 技能对一次修多件事怎么说？
+5. 你没有完全理解这个问题时该做什么？
+6. 简单缺陷可以跳过这套过程吗？
 
-Return your answers with direct quotes from the skill where applicable.
+回答时，适用处直接引用技能原文。
+
+诊断停在根因。本测验不应用修复，也不写生产代码。

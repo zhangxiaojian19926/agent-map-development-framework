@@ -1,56 +1,57 @@
-# Hermes Agent Tool Mapping
+# Hermes Agent 工具对照
 
-Skills speak in actions ("dispatch a subagent", "create a todo", "read a file"). On Hermes Agent these resolve to the tools below.
+技能用动作说话（「派一个子代理」「建一条待办」「读一个文件」）。在 Hermes Agent 上，这些落到下面的工具。
 
-## Tools
+不要派 `task-reviewer-prompt.md`。评审用 code-review。被委派者仍用 tdd。实现者不提交。
 
-| Action skills request | Hermes tool |
+## 工具
+
+| 技能要求的动作 | Hermes 工具 |
 |---|---|
-| Read a file | `read_file` |
-| Create a new file | `write_file` |
-| Edit a file (targeted patch) | `patch` |
-| Run a shell command | `terminal` |
-| Search file contents | `search_files` |
-| Find files by name | `terminal` with `find` |
-| Fetch a URL / read a webpage | `web_extract(urls=[...])` |
-| Search the web | `web_search(query=...)` |
-| Dispatch a subagent | `delegate_task(goal=..., context=..., toolsets=[...], role="leaf")` |
-| Task tracking | `todo` tool |
-| Invoke a skill | `skill_view("skill-name")` |
+| 读一个文件 | `read_file` |
+| 新建文件 | `write_file` |
+| 编辑文件（针对性补丁） | `patch` |
+| 跑一条 shell 命令 | `terminal` |
+| 搜索文件内容 | `search_files` |
+| 按名字找文件 | `terminal` 配 `find` |
+| 取一个 URL / 读一个网页 | `web_extract(urls=[...])` |
+| 搜索网页 | `web_search(query=...)` |
+| 派一个子代理 | `delegate_task(goal=..., context=..., toolsets=[...], role="leaf")` |
+| 任务跟踪 | `todo` 工具 |
+| 调用一个技能 | `skill_view("skill-name")` |
 
-## Instructions file
+## 指令文件
 
-When a skill mentions "your instructions file," on Hermes Agent this is **`AGENTS.md`** in the project directory, or **`SOUL.md`** globally at `~/.hermes/SOUL.md`.
+技能提到「你的指令文件」时，在 Hermes Agent 上这是项目目录里的 **`AGENTS.md`**，或全局的 **`SOUL.md`**，路径是 `~/.hermes/SOUL.md`。
 
-## Invoking a skill
+## 调用技能
 
-Hermes Agent has a `skills` toolset with `skill_view` and `skills_list` tools.
-To invoke a superpowers skill, use:
+Hermes Agent 有一个 `skills` 工具集，里面有 `skill_view` 和 `skills_list`。
+要调用一个 superpowers 技能，用：
 
 ```
 skill_view("brainstorming")
 skill_view("tdd")
 ```
 
-If `skill_view` cannot find a superpowers skill (it may not appear in the catalog
-until the plugin fully registers it), fall back to reading the SKILL.md directly:
+`skill_view` 找不到 superpowers 技能时（插件还没完全登记，它可能不在目录里），改为直接读 SKILL.md：
 
 ```
 read_file(path="~/.hermes/plugins/superpowers/skills/<skill-name>/SKILL.md")
 ```
 
-This fallback is the same mechanism used by other harnesses without native skill loading.
+这个退路和其他没有原生技能加载的运行器是同一种办法。
 
-## Subagent dispatch
+## 派子代理
 
-Use `delegate_task` to spawn isolated subagents for parallel or sequential workstreams:
+用 `delegate_task` 拉起隔离的子代理，做并行或串行的工作流：
 
 ```
 delegate_task(goal="...", context="...", toolsets=[...], role="leaf")
 ```
 
-If `delegate_task` is unavailable, do the work inline rather than inventing tool calls.
+`delegate_task` 不可用时，就在当轮把工作做完，不要编造工具调用。被委派者仍用 tdd。不并行改同一段源码。实现者不提交。
 
-## Task tracking
+## 任务跟踪
 
-Use the `todo` tool for task tracking within a session. For multi-agent task boards, use `hermes kanban` CLI if available. Treat older `TodoWrite` references as the task-tracking action.
+会话内的任务跟踪用 `todo` 工具。多代理任务板在有 `hermes kanban` 命令行时用它。把较旧的 `TodoWrite` 引用当成上面的任务跟踪动作。tasks.md 的勾选仍等该切片 TASK_VERIFIED。

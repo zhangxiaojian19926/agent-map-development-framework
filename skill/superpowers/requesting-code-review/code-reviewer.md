@@ -151,7 +151,7 @@
 
 ### 问题
 
-#### Important
+#### Important（重要）
 1. **命令行包装缺帮助文本**
    - 文件：index-conversations:1-31
    - 问题：没有 --help 标志，用户发现不了 --concurrency

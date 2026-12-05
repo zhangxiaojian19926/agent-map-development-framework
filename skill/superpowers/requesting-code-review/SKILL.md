@@ -30,7 +30,7 @@ description: 任务做完、大功能实现之后，或合并之前，用来核�
 **1. 取得 git SHA：**
 
 ```bash
-BASE_SHA=$(git rev-parse HEAD~1)  # or origin/main
+BASE_SHA=$(git rev-parse HEAD~1)  # 或 origin/main
 HEAD_SHA=$(git rev-parse HEAD)
 ```
 

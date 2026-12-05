@@ -55,7 +55,7 @@ scripts/start-server.sh --project-dir /path/to/project --open
 
 **按平台启动服务器：**
 
-**Claude Code：**
+**Claude Code（产品）：**
 
 ```bash
 # 默认模式可用。脚本自己把服务器放到后台。
@@ -64,7 +64,7 @@ scripts/start-server.sh --project-dir /path/to/project --open
 
 在 Windows 上，脚本自动检测并切到前台模式（这会堵住工具调用）。在 Bash 工具调用上用 `run_in_background: true`，让服务器跨对话轮次活着。下一轮读 `$STATE_DIR/server-info` 拿 URL 和端口。
 
-**Codex：**
+**Codex（产品）：**
 
 ```bash
 # Codex 会收割后台进程。脚本检测到 CODEX_CI 就切到前台模式。
@@ -72,7 +72,7 @@ scripts/start-server.sh --project-dir /path/to/project --open
 scripts/start-server.sh --project-dir /path/to/project --open
 ```
 
-**Gemini CLI：**
+**Gemini CLI（命令行）：**
 
 ```bash
 # 用 --foreground，并在 shell 工具调用上设 is_background: true，
@@ -80,7 +80,7 @@ scripts/start-server.sh --project-dir /path/to/project --open
 scripts/start-server.sh --project-dir /path/to/project --open --foreground
 ```
 
-**Copilot CLI：**
+**Copilot CLI（命令行）：**
 
 ```bash
 # 用 Copilot CLI 的非阻塞或后台 shell 机制启动，让服务器跨轮次活着。

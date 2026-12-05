@@ -159,21 +159,21 @@ python scripts/migrate.py --verify --backup
 
 **好的命名（动名词）：**
 
-* Processing PDFs
-* Analyzing spreadsheets
-* Managing databases
-* Testing code
-* Writing documentation
+* 处理 PDF（Processing PDFs）
+* 分析表格（Analyzing spreadsheets）
+* 管理数据库（Managing databases）
+* 测试代码（Testing code）
+* 写文档（Writing documentation）
 
 **可接受的替代：**
 
-* 名词短语：PDF Processing、Spreadsheet Analysis
-* 面向动作：Process PDFs、Analyze Spreadsheets
+* 名词短语：PDF 处理（PDF Processing）、表格分析（Spreadsheet Analysis）
+* 面向动作：处理 PDF（Process PDFs）、分析表格（Analyze Spreadsheets）
 
 **避免：**
 
-* 含糊的名字：Helper、Utils、Tools
-* 过于通用：Documents、Data、Files
+* 含糊的名字：助手（Helper）、工具集（Utils）、工具（Tools）
+* 过于通用：文档（Documents）、数据（Data）、文件（Files）
 * 你的技能集合内部模式不一致
 
 一致的命名让这些更容易：
@@ -265,7 +265,7 @@ pdf/
 
 ````markdown
 ---
-name: PDF Processing
+name: 处理 PDF
 description: 从 PDF 文件提取文本和表格、填写表单、合并文档。处理 PDF 文件，或用户提到 PDF、表单、文档提取时使用。
 ---
 
@@ -658,28 +658,28 @@ v1 接口用的是：`api.example.com/v1/messages`
 输入：用 JWT 令牌加上了用户认证
 输出：
 ```
-feat(auth): implement JWT-based authentication
+feat(auth)：实现基于 JWT 的认证
 
-Add login endpoint and token validation middleware
+增加登录端点，以及令牌校验中间件
 ```
 
 **例子 2：**
 输入：修了报告里日期显示不正确的缺陷
 输出：
 ```
-fix(reports): correct date formatting in timezone conversion
+fix(reports)：修正时区转换里的日期格式
 
-Use UTC timestamps consistently across report generation
+报告生成各处一致使用 UTC 时间戳
 ```
 
 **例子 3：**
 输入：更新了依赖，并重构了错误处理
 输出：
 ```
-chore: update dependencies and refactor error handling
+chore：更新依赖，并重构错误处理
 
-- Upgrade lodash to 4.17.21
-- Standardize error response format across endpoints
+- 把 lodash 升到 4.17.21
+- 统一各端点的错误响应格式
 ```
 
 遵循这个风格：类型(范围)：简短描述，然后是详细解释。
@@ -853,13 +853,13 @@ def process_file(path):
             return f.read()
     except FileNotFoundError:
         # 用默认内容创建文件，而不是失败
-        print(f"File {path} not found, creating default")
+        print(f"找不到文件 {path}，正在创建默认内容")
         with open(path, 'w') as f:
             f.write('')
         return ''
     except PermissionError:
         # 提供替代，而不是失败
-        print(f"Cannot access {path}, using default")
+        print(f"无法访问 {path}，改用默认内容")
         return ''
 ```
 

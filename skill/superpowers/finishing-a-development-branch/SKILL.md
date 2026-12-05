@@ -32,8 +32,8 @@ description: 实现已经完成、需要决定如何集成时使用。提交、�
 ```bash
 GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
 GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
-# Capture now, while still inside the workspace — Step 5 changes directory
-# before cleanup (Step 6) needs this value
+# 现在记下，人还在这个工作区里。第 5 步会换目录
+# 清理（第 6 步）需要这个值
 WORKTREE_PATH=$(git rev-parse --show-toplevel)
 ```
 
@@ -83,16 +83,16 @@ WORKTREE_PATH=$(git rev-parse --show-toplevel)
 ### 选项 1：本地合并
 
 ```bash
-# Get main repo root for CWD safety
+# 先拿到主仓库根，避免当前目录不安全
 MAIN_ROOT=$(git -C "$(git rev-parse --git-common-dir)/.." rev-parse --show-toplevel)
 cd "$MAIN_ROOT"
 
-# Merge first — verify success before removing anything
+# 先合并。确认成功之后再删任何东西
 git checkout <base-branch>
 git pull
 git merge <feature-branch>
 
-# Verify tests on merged result
+# 在合并结果上核对测试
 <test command>
 ```
 
@@ -108,7 +108,7 @@ git branch -d <feature-branch>
 
 ```bash
 git push -u origin <feature-branch>
-# From a detached HEAD, name the new branch on the remote:
+# 从游离的 HEAD 推送时，在远端给新分支起名：
 # git push origin HEAD:refs/heads/<new-branch>
 ```
 
@@ -156,7 +156,7 @@ git branch -D <feature-branch>
 
 ```bash
 git worktree remove "$WORKTREE_PATH"
-git worktree prune  # Self-healing: clean up any stale registrations
+git worktree prune  # 自愈：清掉过期登记
 ```
 
 **若移除被拒绝**（`contains modified or untracked files`）：工作区里有别处不存在的文件，未提交的计划、笔记或草稿。不要自己加上 `--force`。把利害展示给合作人并询问：

@@ -28,7 +28,7 @@ BRANCH=$(git branch --show-current)
 **子模块防护：** `GIT_DIR != GIT_COMMON` 在 git 子模块里也成立。下结论「已经在工作区里」之前，确认你不在子模块里：
 
 ```bash
-# If this returns a path, you're in a submodule, not a worktree — treat as normal repo
+# 这里若印出路径，你在子模块里，不是工作区。按普通仓库处理
 git rev-parse --show-superproject-working-tree 2>/dev/null
 ```
 
@@ -72,8 +72,8 @@ git rev-parse --show-superproject-working-tree 2>/dev/null
 2. **看项目里是否已有本地工作区目录：**
 
    ```bash
-   ls -d .worktrees 2>/dev/null     # Preferred (hidden)
-   ls -d worktrees 2>/dev/null      # Alternative
+   ls -d .worktrees 2>/dev/null     # 优先（隐藏目录）
+   ls -d worktrees 2>/dev/null      # 另一种
    ```
 
    找到了就用它。两个都在，`.worktrees` 赢。
@@ -95,7 +95,7 @@ git check-ignore -q .worktrees 2>/dev/null || git check-ignore -q worktrees 2>/d
 #### 创建工作区
 
 ```bash
-# Determine path based on chosen location
+# 按选定的位置决定路径
 path="$LOCATION/$BRANCH_NAME"
 
 git worktree add "$path" -b "$BRANCH_NAME"
@@ -115,7 +115,7 @@ if [ -f package.json ]; then npm install; fi
 # Rust
 if [ -f Cargo.toml ]; then cargo build; fi
 
-# Python
+# Python 项目
 if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 if [ -f pyproject.toml ]; then poetry install; fi
 
@@ -128,7 +128,7 @@ if [ -f go.mod ]; then go mod download; fi
 跑测试，确认工作区从干净状态开始：
 
 ```bash
-# Use project-appropriate command
+# 用这个项目自己的测试命令
 npm test / cargo test / pytest / go test ./...
 ```
 

@@ -1,7 +1,7 @@
-# {{TOPIC}} — purpose
+# {{TOPIC}} — 目的
 
 Created: {{DATE}}
 Language: zh
 
-Define topic boundaries, associated modules, exclusions and source requirements.
-This project shell stores approved or verified decisions and lessons. The active ledger change remains the live change. The relationship map remains the module structure. An empty shell is not ingested knowledge.
+写明主题边界、关联模块、排除项和来源要求。
+这个项目壳存放已批准或已验证的决定和教训。活动中的账本 change 仍是当前改动。关系地图仍是模块结构。空壳不是已摄入的知识。
