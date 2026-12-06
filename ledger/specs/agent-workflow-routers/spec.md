@@ -186,7 +186,6 @@
 - **WHEN** `flow-14` 的失败模式点名 `diagnosing-bugs` 与 `discipline.md`
 - **THEN** 失败路径使用与 `flow-01` 相同的停点，而改技能仍只点名 `writing-skills`，改 Agent 所读文档仍只点名 `writing-for-agents`
 
-## ADDED Requirements
 ### Requirement: WR-08 会拆开组合的收尾在路由中暂停
 
 系统 SHALL 让路由正文声明自身顺序优先于成员技能的收尾提示。改变行为、接口或验收的有界设计 MUST 仍进入规格和 `to-tickets`；探针 MUST 停在建议。`tasks.md` 的切片正文 MUST 只有 `to-tickets` 一个作者。新建与修订 MUST NOT 写实现步骤，也 MUST NOT 创建 `tasks.md`。新建完成后下一项是 `to-tickets` 与 `plan-format.md`，不采用直接进入实现。`plan-format.md` 的 Execution handoff MUST NOT 成为下一项。`to-tickets` MUST 只写入切片正文。`- [ ]` 改成 `- [x]` MUST 等到该切片 `TASK_VERIFIED`，并且该文件仍在活动 change 目录。读四份文件 MUST NOT 被当成实现器，也 MUST NOT 在 `TASK_VERIFIED` 之前勾选任务；它只装载上下文。`executing-plans` MUST NOT 成为实现器，也 MUST NOT 按产品名单改走委派。同一段源码 MUST 只有一个实现器：没有委派授权，或宿主不提供子代理能力时，主 Agent 用 `tdd`；两者都有时，被委派者仍用 `tdd`，主 Agent 不再改同一段。`diagnosing-bugs` 的 Phase 5 MUST NOT 应用修复；回归测试和修复 MUST 只由 `tdd` 写。`code-review` 的发现 MUST 写入交付报告，MUST NOT 往 `tasks.md` 追加切片；重要发现的修改 MUST 回到 `tdd`。`receiving-code-review` 若要改码，采纳的修改 MUST 交给 `tdd`。`to-tickets` MUST 把切片写入当前 change 的 `tasks.md`，MUST NOT 写 `.scratch`，也 MUST NOT 要求本包不存在的安装命令。
@@ -522,7 +521,6 @@
 - **WHEN** `flow-04` 或 `flow-09` 在风险分档中得出问题
 - **THEN** 问题只写入交付报告，不把修改交回 `tdd`，不要求亲自跑局部快测，入口句和技能点名保持不变
 
-## ADDED Requirements
 
 ### Requirement: WR-23 flow-02 的评审按风险分档并跑一次局部快测
 

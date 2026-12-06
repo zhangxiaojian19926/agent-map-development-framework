@@ -30,6 +30,22 @@ class DocumentationLayoutTests(unittest.TestCase):
         for route in ('查询、解释、审计', '纯文档', '既有规格缺陷', '新行为或接口'):
             self.assertIn(route, daily)
 
+    def test_main_specs_keep_one_requirements_section(self):
+        """A delta section header must not leak into a synced main spec.
+
+        Syncing a delta replaces a requirement block in place. If the delta's
+        own '## MODIFIED Requirements' / '## ADDED Requirements' markers travel
+        with it, the main spec ends up with two sections and every requirement
+        after the marker reads as if it were newly added.
+        """
+        specs = sorted((ROOT / 'ledger/specs').glob('*/spec.md'))
+        self.assertGreaterEqual(len(specs), 40)
+        for path in specs:
+            with self.subTest(spec=path.parent.name):
+                headings = [line for line in path.read_text(encoding='utf-8').splitlines()
+                            if line.startswith('## ')]
+                self.assertEqual(headings, ['## Purpose', '## Requirements'])
+
     def test_archive_is_linked_and_every_document_is_marked_historical(self):
         archive = ROOT / 'docs/archive'
         index = (archive / 'README.md').read_text()

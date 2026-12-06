@@ -6,7 +6,7 @@ confidence: EXTRACTED
 status: approved
 module_ids: []
 source_path: ledger/specs/project-bootstrap/spec.md
-source_sha256: 077f5ad54caafd5f61a3884351ea6465bd2289624782f2da5ce06ac4e6fda1c8
+source_sha256: d960d76f2a395fe9fe76abe5d13556cf9bc764c2400f94c5e77bf3c20fd799a0
 problem_id:
 sources:
   - ledger/specs/project-bootstrap/spec.md
@@ -26,4 +26,4 @@ sources:
 - 触发条件：无源码的全新需求要接入工程壳；或要在方案讨论后记录设计批准。
 - 不适用条件：已有源码工程的接入、地图、覆盖、资料与 handoff 判定不变；逆向交接与公开研究交接自身的状态字段不变。
 - 被排除的解释：本页不把「初始化完成」写成「方案已定」，也不把设计批准写成初始化完成的前置。
-- 来源哈希：`077f5ad54caafd5f61a3884351ea6465bd2289624782f2da5ce06ac4e6fda1c8`
+- 来源哈希：`d960d76f2a395fe9fe76abe5d13556cf9bc764c2400f94c5e77bf3c20fd799a0`

@@ -7,7 +7,7 @@
       "path": "knowledge/project/wiki/topics/requirements/project-bootstrap.md",
       "artifact_kind": "requirement",
       "source_path": "ledger/specs/project-bootstrap/spec.md",
-      "source_sha256": "077f5ad54caafd5f61a3884351ea6465bd2289624782f2da5ce06ac4e6fda1c8"
+      "source_sha256": "d960d76f2a395fe9fe76abe5d13556cf9bc764c2400f94c5e77bf3c20fd799a0"
     },
     {
       "path": "knowledge/project/wiki/topics/requirements/host-neutral-onboarding.md",
@@ -19,7 +19,7 @@
       "path": "knowledge/project/wiki/topics/requirements/agent-workflow-routers.md",
       "artifact_kind": "requirement",
       "source_path": "ledger/specs/agent-workflow-routers/spec.md",
-      "source_sha256": "495b5245a18bab54e45a47b8520c07aed5ed20caac70a9e9e781a9608d819569"
+      "source_sha256": "ffcfbbbaa70a9074af3de83460d0c0a4634ef764bdd2ebbf4b2d77f2f064e912"
     }
   ],
   "influenced": {

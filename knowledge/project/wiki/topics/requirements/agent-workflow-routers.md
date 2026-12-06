@@ -6,7 +6,7 @@ confidence: EXTRACTED
 status: approved
 module_ids: []
 source_path: ledger/specs/agent-workflow-routers/spec.md
-source_sha256: 495b5245a18bab54e45a47b8520c07aed5ed20caac70a9e9e781a9608d819569
+source_sha256: ffcfbbbaa70a9074af3de83460d0c0a4634ef764bdd2ebbf4b2d77f2f064e912
 problem_id:
 sources:
   - ledger/specs/agent-workflow-routers/spec.md
@@ -26,4 +26,4 @@ sources:
 - 触发条件：新行为要改行为、接口或验收并走 `flow-02`；初始化完成后要谈方案；逆向交接之后要继续谈方案。
 - 不适用条件：只读审计、纯文档和既有规格修复不走这条新行为必经链。`flow-03` 至 `flow-15` 的入口与停点不变。
 - 被排除的解释：本页不把方案讨论写成第十六条路由，也不把它写成初始化的一步。
-- 来源哈希：`495b5245a18bab54e45a47b8520c07aed5ed20caac70a9e9e781a9608d819569`
+- 来源哈希：`ffcfbbbaa70a9074af3de83460d0c0a4634ef764bdd2ebbf4b2d77f2f064e912`

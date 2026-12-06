@@ -59,7 +59,6 @@
 - 环境与证据：Host：doctor 报告与目录快照
 - 异常分类：CONSENT_REQUIRED / INVALID_EVIDENCE
 
-## ADDED Requirements
 ### Requirement: BOOT-03 能力范围及文件保护
 
 系统 MUST 将源码读取/发送、下载、Git 初始化、索引、钩子、文档写入、KB 创建分项展示；配置文件不是授权，缺失能力拒绝执行，当前只读请求优先。

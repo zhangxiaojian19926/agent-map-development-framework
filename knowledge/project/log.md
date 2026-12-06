@@ -75,6 +75,6 @@ Language: zh
 
 来源哈希已变，新增 `project-bootstrap` 与 `host-neutral-onboarding` 两张需求页，并更新 `agent-workflow-routers`。`influenced` 为带理由的 `not_applicable`：工作树里的路由正文、初始化代码和测试没有写出知识页路径，不虚构生效记录。需求页只是按新的规格哈希存下来。
 
-- requirement `project-bootstrap`，来源 `ledger/specs/project-bootstrap/spec.md`，source_sha256 `077f5ad54caafd5f61a3884351ea6465bd2289624782f2da5ce06ac4e6fda1c8`
+- requirement `project-bootstrap`，来源 `ledger/specs/project-bootstrap/spec.md`，source_sha256 `d960d76f2a395fe9fe76abe5d13556cf9bc764c2400f94c5e77bf3c20fd799a0`
 - requirement `host-neutral-onboarding`，来源 `ledger/specs/host-neutral-onboarding/spec.md`，source_sha256 `2c7a9e63a8977b8a8c8fcf2ec815feaf6d2834e142254340c309ba2a8d865c10`
-- requirement `agent-workflow-routers`，来源 `ledger/specs/agent-workflow-routers/spec.md`，source_sha256 `495b5245a18bab54e45a47b8520c07aed5ed20caac70a9e9e781a9608d819569`
+- requirement `agent-workflow-routers`，来源 `ledger/specs/agent-workflow-routers/spec.md`，source_sha256 `ffcfbbbaa70a9074af3de83460d0c0a4634ef764bdd2ebbf4b2d77f2f064e912`
