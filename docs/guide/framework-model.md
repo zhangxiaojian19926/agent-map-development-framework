@@ -30,7 +30,7 @@
 
 `READY` 需要同时成立：公共壳运行包完好、项目资料 `COMPLETE`、源码覆盖 `COMPLETE`（或 `NOT_APPLICABLE`）、交接 `READY_FOR_PLANNING`、关系地图 `READY`（或 `NOT_APPLICABLE`）、索引与 hooks 就绪、且没有待认领的候选模块。
 
-任何一项不满足就降为 `PARTIAL`；公共壳运行包损坏是 `BLOCKED`；工程还没被当前 Agent 分析过是 `WAITING_AGENT`；只有一句需求、还没有源码的空工程是 `PREPARED`。
+任何一项不满足就降为 `PARTIAL`；公共壳运行包损坏是 `BLOCKED`；工程还没被当前 Agent 分析过是 `WAITING_AGENT`；只有一句需求、还没有源码的空工程是 `PREPARED`。`initialization=COMPLETE` 不要求设计已批准：交接是 `NEEDS_DESIGN_APPROVAL` 只说明方案讨论的结论还在等人批准，不说明工程接入没做完。
 
 ### 1.3 doctor 不做什么
 
@@ -54,12 +54,12 @@
 | 交接状态 | 含义 | 下一步 |
 |---|---|---|
 | `READY_FOR_PLANNING` | 资料齐备，可以进计划阶段 | 写最小账本 change |
-| `NEEDS_DESIGN_APPROVAL` | 设计草案在等人确认 | 先与用户对齐设计 |
-| `MISSING` | 交接记录不在了 | 重新接受 dossier 以恢复 |
+| `NEEDS_DESIGN_APPROVAL` | 方案讨论的结论在等人批准 | 清空未决项后记录设计批准 |
+| `MISSING` | 还没接受 dossier，或交接记录不在了 | 先接受 dossier |
 | `STALE` | 交接与当前源码对不上 | 重新接受 dossier |
 | `BLOCKED` | 前置条件缺失 | 看 `next_actions` 第一条 |
 
-**交接 `READY_FOR_PLANNING` 不等于业务实现完成**，它只说明可以开始写计划了。
+**交接 `READY_FOR_PLANNING` 不等于业务实现完成**，它只说明可以开始写计划了。交接是 `NEEDS_DESIGN_APPROVAL` 也不等于初始化没做完，它说的是方案讨论的结论还没批准。
 
 ## 4. 最小账本的三个区
 

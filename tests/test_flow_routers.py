@@ -132,13 +132,35 @@ class RouterContractTests(unittest.TestCase):
                 '不把最小复现写成回归测试，也不应用修复。本路由不写修复，也不把 tdd 写成下一项。')
         self.assertIn(stop, text)
         self.assertIn('先读 [BOOTSTRAP.md](../../../BOOTSTRAP.md)，再读 [project-bootstrap](../../project-bootstrap/SKILL.md)。', text)
-        self.assertIn('设计未批准时停止，不进入 flow-02。', text)
-        self.assertIn('设计未批准时没有下一项技能。', text)
+        self.assertNotIn('设计未批准时停止，不进入 flow-02。', text)
+        self.assertNotIn('设计未批准时没有下一项技能。', text)
+        self.assertIn('初始化完成后下一项是 `flow-02` 的方案讨论环节。', text)
+        self.assertIn('初始化不写设计草案，也不等设计批准', text)
         self.assertNotIn('失败完成后，下一项是 diagnosing-bugs 与 discipline.md。', text)
         self.assertNotIn('回归测试和修复只由 tdd 写', text)
         flows = {item['id']: item for item in load_combinations()['flows']}
         self.assertEqual(flows['flow-01']['mentions'],
                          ['BOOTSTRAP.md', 'diagnosing-bugs', 'discipline.md', 'project-bootstrap'])
+
+    def test_flow_02_names_the_design_discussion_stage(self):
+        text = (ROOT / 'skill/flows/flow-02/SKILL.md').read_text(encoding='utf-8')
+        self.assertIn('## 方案讨论', text)
+        self.assertIn('[brainstorming](../../superpowers/brainstorming/SKILL.md)', text)
+        self.assertIn('[framework-rules.md](../../superpowers/brainstorming/framework-rules.md)', text)
+        self.assertIn('[codebase-design](../../matt-pocock/codebase-design/SKILL.md)', text)
+        self.assertIn('[domain-modeling](../../matt-pocock/domain-modeling/SKILL.md)', text)
+        self.assertIn('[framework-rules.md](../../matt-pocock/domain-modeling/framework-rules.md)', text)
+        self.assertIn('三者都要', text)
+        self.assertIn('一条线索一次只问一个问题', text)
+        self.assertIn('已确认决策', text)
+        self.assertIn('未决项', text)
+        self.assertIn('accept-docs --approve design=SHA256', text)
+        self.assertIn('用户不计算哈希', text)
+        self.assertIn('不创建 `tasks.md`', text)
+        self.assertIn('不创建账本 change', text)
+        flows = {item['id']: item for item in load_combinations()['flows']}
+        self.assertIn('codebase-design', flows['flow-02']['mentions'])
+        self.assertIn('domain-modeling', flows['flow-02']['mentions'])
 
     def test_flow_14_failure_uses_the_same_stop(self):
         text = (ROOT / 'skill/flows/flow-14/SKILL.md').read_text(encoding='utf-8')
@@ -457,11 +479,11 @@ class RouterContractTests(unittest.TestCase):
         self.assertIn('没有独立提交或工作区不干净的，不标成可清理。', integrate)
         self.assertIn('推送、合并、删除和清理仍等用户当次选择。', integrate)
 
-    def test_only_flow_02_object_changes_and_other_routers_stay(self):
+    def test_only_flow_01_and_flow_02_objects_change_and_other_routers_stay(self):
         """Seam: the combination manifest's other flow objects and their rendered files.
 
-        Catches a render that rewrites flow-01 or flow-03 through flow-15, or a
-        flow-02 mention list that grows a new skill name.
+        Catches a render that rewrites flow-03 through flow-15, or a flow-02
+        mention list that grows an openspec skill name.
         """
         current = load_combinations()['flows']
         previous = json.loads(subprocess.check_output(
@@ -481,6 +503,11 @@ class RouterContractTests(unittest.TestCase):
                     self.assertNotIn(banned, now['mentions'])
                 self.assertIn('to-tickets', now['mentions'])
                 self.assertIn('tdd', now['mentions'])
+                self.assertEqual(now['name'], before['name'])
+                self.assertEqual(now['trigger'], before['trigger'])
+                continue
+            if now['id'] == 'flow-01':
+                self.assertEqual(now['mentions'], before['mentions'])
                 self.assertEqual(now['name'], before['name'])
                 self.assertEqual(now['trigger'], before['trigger'])
                 continue

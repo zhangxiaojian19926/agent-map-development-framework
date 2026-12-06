@@ -46,7 +46,7 @@ Git 使用隔离配置/环境，禁仓库 hooks、fsmonitor、自动 submodule/L
 
 逆向不是本协议的一部分。它使用单独的 `reverse` 动作，版本见 [逆向工具](framework/reverse-tools.md)。现行建图命令是 `map`。下面的 v1 和四个 v2 动作仍是它的内部协议和旧集成入口，新的初始化不要绕过 `map` 直接拼这些命令。
 
-PREPARED：基础入口已建立，不保证完整资料。`documentation` 在源码指纹、目录、配置、仓库版本或已写文件指纹变化时变为 STALE。`coverage` 在模块集合、模块路径或地图引用的原句仍成立时保持 COMPLETE，内部改动不会单独把它打成 STALE。`handoff` 标记 READY_FOR_PLANNING、NEEDS_DESIGN_APPROVAL 或 BLOCKED。`initialization=COMPLETE` 要求资料、覆盖和交接都满足，且无候选或缺失模块，已要求的索引和 hooks 就绪，有源码时地图为 READY。因此内部改动可以让 initialization 变为 PARTIAL，同时地图仍是 CURRENT。runtime 仍为 NOT_RUN。COMPLETE 不是业务实现获批或运行成功。旧 new 的三份明确批准门禁和旧 CLI 退出码保持不变。
+PREPARED：基础入口已建立，不保证完整资料。`documentation` 在源码指纹、目录、配置、仓库版本或已写文件指纹变化时变为 STALE。`coverage` 在模块集合、模块路径或地图引用的原句仍成立时保持 COMPLETE，内部改动不会单独把它打成 STALE。`handoff` 标记 READY_FOR_PLANNING、NEEDS_DESIGN_APPROVAL 或 BLOCKED。`initialization=COMPLETE` 要求资料、覆盖和交接都满足，且无候选或缺失模块，已要求的索引和 hooks 就绪，有源码时地图为 READY。无源码的全新需求在方案讨论之前也算完成：交接是 READY_FOR_PLANNING；NEEDS_DESIGN_APPROVAL 只由方案讨论产生，不把初始化打回未完成。因此内部改动可以让 initialization 变为 PARTIAL，同时地图仍是 CURRENT。runtime 仍为 NOT_RUN。COMPLETE 不是业务实现获批或运行成功。旧 new 的三份明确批准门禁和旧 CLI 退出码保持不变。
 
 内部 CLI 退出码沿用0/2/3/4/5：0仅当前步骤成功（预览也是0），2输入错误，3授权/冲突，4外部失败，5部分完成。恢复初次接入从同一分发入口和私有启动区继续；后续工程维护从安装包入口操作。
 
@@ -89,6 +89,6 @@ PREPARED：基础入口已建立，不保证完整资料。`documentation` 在�
 - rule_conflicts：`[{"module_id":"真实ID","description":"原规则与接入的实质冲突"}]`；不写冲突模块的AGENTS，保留完整项目侧资料并标 PARTIAL。blockers 是具体阻塞字符串列表。
 - 不提交 TODO/TBD/待填写等占位语。生成器保留人工正文，受管区块被人工修改则拒绝；只读模块在 `docs/project/modules/<id>.md` 获得完整入口。公共工作流仍只在根规则中。
 
-新工程将拟议模块和接口写入公开 `docs/project/design-input.md`，作为 DECLARED planning_ref；此时 catalog 可为空，不建空目录冒充实现。用户真实批准该设计后由 Agent 计算 hash，附 `--approve design=SHA256` 接收资料；修改设计使旧批准失效。此记录仅代表设计决定，继续实施仍核对当前请求和获批计划。
+方案讨论把已确认的拟议模块和接口写入公开 `docs/project/design-input.md`，作为 DECLARED planning_ref；该文件必须含「已确认决策」与「未决项」两节，此时 catalog 可为空，不建空目录冒充实现。用户真实批准该讨论结论后由 Agent 计算 hash，附 `--approve design=SHA256` 接收资料；未决项不是「无」时拒绝批准，修改内容使旧批准失效。此记录仅代表设计决定，继续实施仍核对当前请求和获批计划。
 
 输出包含 overview/architecture/collaboration/constraints/resources、模块局部入口及 handoff。handoff 的机器记录包含版本/模块/规划证据/下一步和权限缺口。doctor 同时检查当前内容指纹，不因文件存在就认为齐全。已有批准的后续任务从活动 change 的 proposal.md、delta spec、design.md 与 tasks.md 继续，不把初始化重新跑一遍。

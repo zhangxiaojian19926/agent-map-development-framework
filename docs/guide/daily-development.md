@@ -47,7 +47,7 @@ sudo chmod 0555 /etc/framework
 
 签名私钥必须不在代理可读范围内（离线签名，或带口令且口令不进入代理上下文）。这一条系统无法机械校验，报告会显式声明，请自行确认。
 
-判定为 `NEEDS_DESIGN_APPROVAL`、`STALE`、`NOT_AUTHORIZED` 或 `NOT_VERIFIED` 时不实施；宿主原生权限仍然独立生效。
+判定为 `NEEDS_DESIGN_APPROVAL`、`STALE`、`NOT_AUTHORIZED` 或 `NOT_VERIFIED` 时不实施；`NEEDS_DESIGN_APPROVAL` 表示方案讨论的结论还没批准，先清空未决项并记录批准；宿主原生权限仍然独立生效。
 
 ## 可选：公开市场研究交接
 

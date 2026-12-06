@@ -260,7 +260,7 @@ CLI 常见退出码：0 表示当前命令完成，2 表示输入错误，3 表�
 | # | 工作流 | 用到的技能 |
 |---|---|---|
 | 1 | 工程初始化 | `BOOTSTRAP.md`、`diagnosing-bugs`、`discipline.md`、`project-bootstrap` |
-| 2 | 日常开发 | `brainstorming`、`code-review`、`diagnosing-bugs`、`discipline.md`、`dispatching-parallel-agents`、`executing-plans`、`finishing-a-development-branch`、`framework-rules.md`、`llm-wiki`、`plan-format.md`、`receiving-code-review`、`requesting-code-review`、`subagent-driven-development`、`tdd`、`to-tickets`、`using-git-worktrees`、`verification-before-completion`、`writing-for-agents` |
+| 2 | 日常开发 | `brainstorming`、`code-review`、`codebase-design`、`diagnosing-bugs`、`discipline.md`、`dispatching-parallel-agents`、`domain-modeling`、`executing-plans`、`finishing-a-development-branch`、`framework-rules.md`、`llm-wiki`、`plan-format.md`、`receiving-code-review`、`requesting-code-review`、`subagent-driven-development`、`tdd`、`to-tickets`、`using-git-worktrees`、`verification-before-completion`、`writing-for-agents` |
 | 3 | 模块生命周期 | `codebase-design`、`domain-modeling` |
 | 4 | 公共壳升级 | `code-review`、`framework-rules.md` |
 | 5 | 知识检索与回流 | `llm-wiki` |
@@ -309,19 +309,20 @@ CLI 常见退出码：0 表示当前命令完成，2 表示输入错误，3 表�
 
 ```text
 启动输入 → intake dry-run → 按输入类型分流 → prepare / clone
-→ 有源码则分批建图，无源码则写设计草案 → 生成 dossier 和模块资料
+→ 有源码则分批建图，无源码则只做接入 → 生成 dossier 和模块资料
 → 可选索引、hooks → accept-docs → doctor → handoff
 ```
 
 ### 路线 A：只有一句全新需求
 
 ```text
-需求 → 预览 → 建立公共入口和空知识库 → design-input.md
-→ 项目资料与 handoff → NEEDS_DESIGN_APPROVAL
-→ 用户确认设计 → 最小账本和开发计划
+需求 → 预览 → 建立公共入口和空知识库
+→ 项目资料与 handoff → initialization=COMPLETE
+→ 日常开发的方案讨论环节 → design-input.md
+→ 用户批准设计 → 最小账本和开发计划
 ```
 
-不要为了显得完整而创建拟议业务模块的空目录。设计未确认时可以交付草案，但不能声称业务初始化全部完成。
+不要为了显得完整而创建拟议业务模块的空目录。初始化不写设计草案，也不等设计批准；方案讨论在日常开发里另起一轮。
 
 **提示词：**
 
@@ -341,8 +342,8 @@ BOOTSTRAP 位置：<路径或“当前仓库”>
 现在只做只读分析和初始化 dry-run，输出：
 1. 推荐模块及职责；
 2. 初始化后的目录树；
-3. 设计草案大纲；
-4. 后续最小账本、TDD 和验证路线；
+3. 拟议模块与接口草案；
+4. 后续方案讨论、最小账本、TDD 和验证路线；
 5. 需要我确认的设计决定；
 6. 权限、文件变化和未验证边界。
 
@@ -355,7 +356,7 @@ BOOTSTRAP 位置：<路径或“当前仓库”>
 ```text
 按刚才预览的范围执行初始化。完成后运行 doctor，分别报告
 initialization、documentation、coverage、handoff 和 runtime。
-设计仍需确认时保留 NEEDS_DESIGN_APPROVAL，不要声称业务已完成。
+初始化完成就交付工程接入结果与下一步；方案讨论还没做时不要声称方案已定，也不要声称业务已完成。
 ```
 
 ### 路线 B：已有本地工程原地接入
@@ -1203,14 +1204,14 @@ CI 只证明覆盖范围，不证明真实宿主、私有认证、设备或生�
 设备告警助手：接收设备告警，按规则分级，推送到飞书群。
 ```
 
-**做什么**：先只读预览（dry-run），拿到推荐模块、目录树、设计草案大纲和需要你确认的设计决定；确认后再正式执行初始化。
+**做什么**：先只读预览（dry-run），拿到推荐模块、目录树、拟议模块与接口草案和需要你拍板的设计决定；确认后再正式执行初始化。
 
 **状态怎么变**：
 
 ```text
 无工程
   → doctor: status=PREPARED（空工程骨架就绪，业务未获批）
-  → 设计确认后
+  → 接入完成后
   → doctor: initialization=COMPLETE
              documentation=COMPLETE
              coverage=COMPLETE（源码都分析过）
@@ -1221,7 +1222,7 @@ CI 只证明覆盖范围，不证明真实宿主、私有认证、设备或生�
 
 **注意什么**：
 - `initialization=COMPLETE` **只说明接入完成**，不说明业务跑通了。`runtime` 仍然是 `NOT_RUN`。
-- 设计没确认前状态是 `NEEDS_DESIGN_APPROVAL`，这时可以交付草案，但不能说"初始化全部完成"。
+- 初始化完成不依赖设计批准；方案讨论没做时交接是 `READY_FOR_PLANNING`，下一项是日常开发的方案讨论环节。讨论结论写出来后、还没批准时交接才是 `NEEDS_DESIGN_APPROVAL`。
 - 不要为显得完整而先创建拟议业务模块的空目录。
 
 ## 第 2 步 · 工作流 2 路径 D：把一个新功能做出来

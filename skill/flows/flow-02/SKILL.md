@@ -19,6 +19,16 @@ description: 在用户提出「日常开发」时使用。本路由覆盖只读�
 被 Agent 读取的文档改动点名 [writing-for-agents](../../matt-pocock/writing-for-agents/SKILL.md)。
 文档若改变公开接口或验收，改走新行为路径，不停留在纯文档路径。
 
+## 方案讨论
+
+进入条件：全新需求初始化完成后、已有工程提出新需求时，或逆向观察交接之后。
+必读：[brainstorming](../../superpowers/brainstorming/SKILL.md) 与 [framework-rules.md](../../superpowers/brainstorming/framework-rules.md)、[codebase-design](../../matt-pocock/codebase-design/SKILL.md)、[domain-modeling](../../matt-pocock/domain-modeling/SKILL.md) 与 [framework-rules.md](../../matt-pocock/domain-modeling/framework-rules.md)，三者都要。参考技能不产生完成状态。
+讨论节奏：一条线索一次只问一个问题并优先给多选；互相独立的开放决策一次问完并各附推荐；需要环境事实的由 Agent 自己查。
+产出：把讨论结论写入 `docs/project/design-input.md`，文件必须含「已确认决策」与「未决项」两节。
+用户确认前不把未决项写成已确认决策。未决项不是「无」时停在讨论，不进规格，也不记录批准。
+用户明确批准后由 Agent 计算该文件的 SHA256，用 `framework accept-docs --approve design=SHA256` 记录；用户不计算哈希。
+本环节不写实现步骤，不创建 `tasks.md`，不创建账本 change，包括未批准的 change。记录批准之后，下一项才进入规格。
+
 ## 既有规格修复
 
 依次点名 [diagnosing-bugs](../../matt-pocock/diagnosing-bugs/SKILL.md) 与 [discipline.md](../../matt-pocock/diagnosing-bugs/discipline.md)、[tdd](../../matt-pocock/tdd/SKILL.md) 与 [discipline.md](../../matt-pocock/tdd/discipline.md)、[code-review](../../matt-pocock/code-review/SKILL.md) 与 [framework-rules.md](../../matt-pocock/code-review/framework-rules.md)。

@@ -1,0 +1,33 @@
+{
+  "schema": "knowledge-receipt/v2",
+  "change": "move-design-discussion-out-of-bootstrap",
+  "alias": "project",
+  "pages": [
+    {
+      "path": "knowledge/project/wiki/topics/requirements/project-bootstrap.md",
+      "artifact_kind": "requirement",
+      "source_path": "ledger/specs/project-bootstrap/spec.md",
+      "source_sha256": "077f5ad54caafd5f61a3884351ea6465bd2289624782f2da5ce06ac4e6fda1c8"
+    },
+    {
+      "path": "knowledge/project/wiki/topics/requirements/host-neutral-onboarding.md",
+      "artifact_kind": "requirement",
+      "source_path": "ledger/specs/host-neutral-onboarding/spec.md",
+      "source_sha256": "2c7a9e63a8977b8a8c8fcf2ec815feaf6d2834e142254340c309ba2a8d865c10"
+    },
+    {
+      "path": "knowledge/project/wiki/topics/requirements/agent-workflow-routers.md",
+      "artifact_kind": "requirement",
+      "source_path": "ledger/specs/agent-workflow-routers/spec.md",
+      "source_sha256": "495b5245a18bab54e45a47b8520c07aed5ed20caac70a9e9e781a9608d819569"
+    }
+  ],
+  "influenced": {
+    "status": "not_applicable",
+    "reason": "这次改动的落点是 tools/framework_core/project_docs.py、tools/framework_core/cli.py、tools/framework_core/completion_summary.py、tools/framework_core/workflows/combinations.json、skill/flows/flow-01 与 flow-02 的渲染正文、BOOTSTRAP.md、docs/ 下的流程文档与对应测试。这些文件都没有写出知识页路径 knowledge/project/wiki/topics/requirements/ 下的页面路径，不能把未出现在工作树文件里的页路径记成生效记录。三张需求页只是按同步后的规格哈希存下来。"
+  },
+  "problem": {
+    "status": "not_applicable",
+    "reason": "本变更没有 verified-problem.json，不写问题页"
+  }
+}

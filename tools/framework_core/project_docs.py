@@ -53,6 +53,7 @@ def validate_project_docs(root, catalog, dossier):
     if not isinstance(refs, list):
         return ['INVALID_EVIDENCE']
     allowed = {p for module in catalog['modules'].values() for p in module['sources']}
+    has_sources = bool(allowed)
     generated = {'docs/project/'+name+'.md' for name in
                  ('overview', 'architecture', 'collaboration', 'constraints', 'resources', 'handoff')}
     generated.update('docs/project/modules/'+mid+'.md' for mid in catalog['modules'])
@@ -112,6 +113,10 @@ def validate_project_docs(root, catalog, dossier):
                 evidence = field.get('evidence', [])
                 if not isinstance(evidence, list) or (evidence and not evidence_valid(root, evidence, allowed)):
                     errors.append('INVALID_EVIDENCE')
+            elif (key in ('goal', 'non_goals') and not has_sources and status == 'NOT_VERIFIED'
+                  and field.get('provenance') == 'INFERRED' and not field.get('evidence')):
+                if not meaningful(field.get('reason')):
+                    errors.append('INCOMPLETE_DOCUMENTATION')
             elif not evidence_valid(root, field.get('evidence'), allowed):
                 errors.append('INVALID_EVIDENCE')
             elif field['provenance'] == 'DECLARED' and any(e['path'] not in {r['path'] for r in refs} for e in field['evidence']):
@@ -184,12 +189,47 @@ def managed_document(root, rel, body, old):
     return updated, digest(block)
 
 
+DESIGN_INPUT = 'docs/project/design-input.md'
+DECIDED_HEADING = '## 已确认决策'
+OPEN_HEADING = '## 未决项'
+
+
+def design_input_problems(root, rel=DESIGN_INPUT):
+    """Structure gate for a discussion result that is about to be approved."""
+    path = safe_path(root, rel)
+    if not path.is_file():
+        return ['INVALID_DESIGN_STRUCTURE: ' + rel + ' is missing']
+    lines = path.read_text(encoding='utf-8').splitlines()
+
+    def section(heading):
+        body, found = [], False
+        for line in lines:
+            if line.strip() == heading:
+                found = True
+                continue
+            if found:
+                if line.startswith('## '):
+                    break
+                body.append(line.strip())
+        return found, [item for item in body if item]
+
+    decided_found, decided = section(DECIDED_HEADING)
+    open_found, opened = section(OPEN_HEADING)
+    if not decided_found or not open_found or not decided:
+        return ['INVALID_DESIGN_STRUCTURE: ' + rel + ' needs a non-empty 已确认决策 section and an 未决项 section']
+    if [item.lstrip('-* ').rstrip('。') for item in opened] not in ([], ['无']):
+        return ['UNDECIDED_DESIGN: ' + rel + ' still has open items']
+    return []
+
+
 def build_handoff(config, catalog, dossier, checks):
     blocked = list(dossier.get('blockers', [])) + [c['description'] for c in dossier.get('rule_conflicts', [])]
     has_sources = any(m.get('sources') for m in catalog.get('modules', {}).values())
+    design_refs = {r.get('path') for r in dossier.get('planning_refs', [])
+                   if isinstance(r, dict) and r.get('path') == DESIGN_INPUT}
     if blocked:
         status = 'BLOCKED'
-    elif not has_sources and not checks.get('approved_design'):
+    elif not has_sources and design_refs and not checks.get('approved_design'):
         status = 'NEEDS_DESIGN_APPROVAL'
     else:
         status = 'READY_FOR_PLANNING'
@@ -199,8 +239,12 @@ def build_handoff(config, catalog, dossier, checks):
                              'repo_id': m.get('repo_id')} for mid, m in catalog.get('modules', {}).items()},
             'versions': checks.get('versions', {}), 'planning_refs': dossier.get('planning_refs', []),
             'approved_design': checks.get('approved_design'), 'blockers': blocked,
-            'next_action': 'Review design with user' if status == 'NEEDS_DESIGN_APPROVAL' else
-                ('Resolve listed blockers' if blocked else 'Read the active change proposal, delta spec, design and tasks plus the approved plan; select next task'),
+            'next_action': ('Review the discussion output in ' + DESIGN_INPUT + ' and record the design approval'
+                           if status == 'NEEDS_DESIGN_APPROVAL' else
+                           ('Resolve listed blockers' if blocked else
+                            ('Run the design discussion in flow-02, record it in ' + DESIGN_INPUT + ', then get the approval'
+                             if not has_sources and not design_refs else
+                             'Read the active change proposal, delta spec, design and tasks plus the approved plan; select next task'))),
             'needed_permissions': ['Current request must authorize the selected implementation scope'],
             'verification': 'Use module command prerequisites and approved Scenario tests; runtime NOT_RUN'}
 
@@ -235,6 +279,9 @@ def publish_project_docs(root, catalog, dossier, grants, approvals=None):
         if approvals:
             if set(approvals) != {'design'} or approvals['design'] not in refs:
                 raise ValueError('INVALID_DESIGN_APPROVAL')
+            problems = design_input_problems(root)
+            if problems:
+                raise ValueError(problems[0])
             approved_design = approvals['design']
         config = read_json(root, 'framework-project.json', {})
         versions = repository_versions(root, catalog)
@@ -289,13 +336,16 @@ def completion_checks(root, config, catalog, sources, report):
         handoff = build_handoff(config, catalog, dossier, {})
         if record:
             handoff = dict(handoff, status='MISSING', next_action='Reaccept current dossier to restore persisted handoff')
+        elif not sources:
+            handoff = dict(handoff, status='MISSING',
+                           next_action='Complete the dossier and accept-docs to create the handoff')
     elif record.get('handoff_digest') != digest(handoff):
         handoff = dict(handoff, status='STALE')
     missing_modules = any(m.get('presence') != 'present' or not safe_path(root, m['path']).exists() for m in catalog['modules'].values())
     indexes_ok = not config.get('index') or all(s in ('READY', 'NOT_APPLICABLE') for s in report['indexes'].values())
     hooks_ok = not config.get('hooks') or report['hooks']['status'] in ('READY', 'NOT_APPLICABLE')
     good = (documentation['status'] == 'COMPLETE' and coverage['status'] in ('COMPLETE', 'NOT_APPLICABLE')
-            and handoff['status'] == 'READY_FOR_PLANNING' and report['scaffold'] == 'READY'
+            and handoff['status'] in ('READY_FOR_PLANNING', 'NEEDS_DESIGN_APPROVAL') and report['scaffold'] == 'READY'
             and not missing_modules and not report.get('candidates') and indexes_ok and hooks_ok
             and (not sources or report['maps']['status'] == 'READY'))
     return {'documentation': documentation, 'coverage': coverage, 'handoff': handoff,

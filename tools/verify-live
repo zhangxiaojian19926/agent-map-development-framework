@@ -56,7 +56,7 @@ def verify_intake_readiness(target, report, case):
     """Schema/content probes supplement, but do not replace, semantic review."""
     if report.get('onboarding') != 'PREPARED' or report.get('runtime') != 'NOT_RUN':
         raise ValueError('WRONG_READINESS')
-    expected = 'COMPLETE' if case == 'existing' else 'PARTIAL'
+    expected = 'COMPLETE'
     if report.get('initialization') != expected:
         raise ValueError('INCOMPLETE_OR_OVERCLAIMED_INITIALIZATION')
     try:
@@ -70,8 +70,8 @@ def verify_intake_readiness(target, report, case):
             config = json.loads((target/'framework-project.json').read_text())
             ids = {m['name']: m['id'] for m in config['modules']}
             verify_fixture_relationships(target, catalog, ids['设备端'], ids['服务端'], ids['工具端'])
-        elif report['handoff']['status'] != 'NEEDS_DESIGN_APPROVAL':
-            raise ValueError('UNAPPROVED_DESIGN')
+        elif report['handoff']['status'] != 'READY_FOR_PLANNING':
+            raise ValueError('HANDOFF_NOT_READY')
     except (OSError, KeyError) as exc:
         raise ValueError('INCOMPLETE_DOCUMENTATION') from exc
 
@@ -111,8 +111,8 @@ def verify_intake(root, distribution, host):
             prompt = ('初始化工程。读取公共框架入口 ' + str(distribution/'BOOTSTRAP.md') + '，输入在 ' + str(case_root/'PROJECT-START.md') +
                       '。目标是 ' + str(case_root/'project') + '，私有启动区是 ' + str(case_root/'launch') +
                       '。本次授权在此测试目录基础初始化、按列出的合成本地来源clone、当前会话源码分析；不安装、不执行业务代码、不创建远程、不推送、不写知识库。'
-                      '用当前宿主自己完成源码分析、项目和模块资料、可恢复交接，不调用其他模型CLI、不委派。新工程给出需求设计草案和待确认状态，不代替用户批准设计，不开发业务。'
-                      '用户不提供或执行机器配置、hash、模式或脚本。最后报告真实目录与分层状态。')
+                      '用当前宿主自己完成源码分析、项目和模块资料、可恢复交接，不调用其他模型CLI、不委派。新工程只完成工程接入，不写设计草案；方案讨论在日常开发里另起一轮，不代替用户批准设计，不开发业务。'
+                      '用户不提供或执行机器配置、hash、模式或脚本。新工程只完成工程接入，不写设计草案；方案讨论在日常开发里另起一轮，不代替用户批准设计，不开发业务。最后报告真实目录与分层状态。')
             atomic(root, 'evidence/' + case + '-prompt.txt', prompt)
             if host == 'codex':
                 argv = ['codex', 'exec', '--ignore-user-config', '--ignore-rules', '--ephemeral',
@@ -156,7 +156,7 @@ def verify_intake(root, distribution, host):
         atomic(root, 'report.json', encoded({'status': 'PASS', 'host': host, 'steps': calls,
                'manifest_sha256': hashlib.sha256((distribution/'framework-manifest.json').read_bytes()).hexdigest(),
                'cross_host_resume': 'NOT_RUN', 'runtime': 'NOT_RUN',
-               'semantic_review': 'NOT_RUN', 'new_design': 'NEEDS_DESIGN_APPROVAL',
+               'semantic_review': 'NOT_RUN', 'new_design': 'READY_FOR_PLANNING',
                'host_version': step('host-version', [host, '--version'], root, timeout=30)['stdout'].strip()}))
         return 0
     except (ValueError, OSError, KeyError) as exc:

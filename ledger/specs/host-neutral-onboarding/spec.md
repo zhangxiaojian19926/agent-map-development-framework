@@ -105,7 +105,7 @@
 
 ### Requirement: HN-05 工程资料完整性
 
-系统 MUST 区分骨架PREPARED与初始化COMPLETE。完整初始化需要项目事实/设计、所有选定模块的局部开发资料和明确交接；空字段、占位模板或仅导航链接不能满足完整性。源码事实、批准设计、推断和未验证命令 SHALL 分别标注来源及状态，不凭文档结构宣称语义正确。
+系统 MUST 区分骨架PREPARED与初始化COMPLETE。完整初始化需要项目事实、所有选定模块的局部开发资料和明确交接；空字段、占位模板或仅导航链接不能满足完整性。无源码的全新需求在方案讨论之前，设计类字段 MUST 标为 NOT_APPLICABLE 并写明原因，MUST NOT 以占位内容冒充设计；`goal` 与 `non_goals` MAY 记为 NOT_VERIFIED + INFERRED 并写明原因。源码事实、批准设计、推断和未验证命令 SHALL 分别标注来源及状态，不凭文档结构宣称语义正确。
 
 #### Scenario: HN-05-DOCS
 
@@ -125,6 +125,14 @@
 - 证据：Host；前后hash、只读目录零写入和导航检查。
 - 异常分类：RULE_CONFLICT或CONSENT_REQUIRED。
 
+#### Scenario: HN-05-NOSOURCE
+
+- 前置条件：无源码的全新需求，方案讨论尚未进行
+- **WHEN** Agent 完成项目资料并请求初始化验收
+- **THEN** 设计类字段标 NOT_APPLICABLE 并写明原因；goal 与 non_goals 标 NOT_VERIFIED + INFERRED 并写明原因；不写设计草案，不以占位内容冒充设计
+- 超时：机器校验30秒
+- 证据：Host；结构校验、文件内容与 doctor 报告
+- 异常分类：INCOMPLETE_DOCUMENTATION或INVALID_EVIDENCE
 ### Requirement: HN-06 分批分析与完整发布
 
 系统 SHALL 支持超过单包预算的已授权源码分批分析，每包序列化不超过200000字节；绑定清单、框架版本、源码版本与批次，最终统一核对跨模块关系。系统 MUST 在所有批次及最终汇总验证通过前保留旧有效地图，不以部分摘要冒充完整理解。
@@ -149,16 +157,16 @@
 
 ### Requirement: HN-07 新工程设计与开发交接
 
-系统 SHALL 为已有及全新工程保存可恢复的开发交接；明确版本、目标、规格/计划引用、关键未知项、下一动作及所需授权。没有源码的新工程 SHALL 使用设计路线，不虚构源码图；未批准设计或实施时 MUST NOT 自动开发业务。
+系统 SHALL 为已有及全新工程保存可恢复的开发交接；明确版本、目标、规格/计划引用、关键未知项、下一动作及所需授权。没有源码的新工程 SHALL 不虚构源码图，初始化阶段 MUST NOT 写设计草案，也 MUST NOT 因缺少设计批准而把交接记为 NEEDS_DESIGN_APPROVAL；讨论结论由 `flow-02` 的方案讨论环节写入 `docs/project/design-input.md`，未批准时交接为 NEEDS_DESIGN_APPROVAL。未批准设计或实施时 MUST NOT 自动开发业务。
 
 #### Scenario: HN-07-NEW
 
-- 前置条件：仅有新需求，无仓库、源码或批准设计。
-- **WHEN** 完成基础prepare并继续工程规划
-- **THEN** PREPARED保持，实际地图N/A，handoff=NEEDS_DESIGN_APPROVAL；Agent形成拟议模块职责与接口供确认，不生成业务代码或Git；关键设计确认后再核对完整资料，设计关系与实际关系分开
+- 前置条件：仅有新需求，无仓库、源码或讨论结论。
+- **WHEN** 完成通用初始化入口并运行doctor
+- **THEN** 不写设计草案；handoff不为NEEDS_DESIGN_APPROVAL；blockers为空且其余条件满足时initialization=COMPLETE；实际地图N/A；下一项是`flow-02`的方案讨论环节；不生成业务代码或Git
 - 超时：机器校验30秒；等待用户决定不记超时失败。
-- 证据：Host；目录差异、交接记录和批准范围核对。
-- 异常分类：NEEDS_DESIGN_APPROVAL。
+- 证据：Host；目录差异、交接记录和doctor报告。
+- 异常分类：CONSENT_REQUIRED或INVALID_EVIDENCE。
 
 #### Scenario: HN-07-CONTINUE
 
@@ -169,6 +177,14 @@
 - 证据：Host；状态核对及真实宿主轨迹。
 - 异常分类：STALE或CONSENT_REQUIRED。
 
+#### Scenario: HN-07-DISCUSSION
+
+- 前置条件：方案讨论已把结论写入`docs/project/design-input.md`并被planning_refs引用，尚未批准。
+- **WHEN** 运行doctor
+- **THEN** handoff=NEEDS_DESIGN_APPROVAL；blockers为空且其余条件满足时initialization仍为COMPLETE；不生成业务代码或Git
+- 超时：机器校验30秒。
+- 证据：Host；交接记录与doctor报告。
+- 异常分类：NEEDS_DESIGN_APPROVAL。
 ### Requirement: HN-08 新增模块后的资料维护
 
 系统 SHALL 在Agent发现并按授权登记新增模块后检查资料、关系与覆盖缺口；旧资料不能覆盖新事实，不自动启用候选或全局监听。变化后的COMPLETE状态 MUST 重新验收，不能沿用旧完成标记。

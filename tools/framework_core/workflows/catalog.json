@@ -61,9 +61,11 @@
       "skills": [
         "brainstorming",
         "code-review",
+        "codebase-design",
         "diagnosing-bugs",
         "discipline.md",
         "dispatching-parallel-agents",
+        "domain-modeling",
         "executing-plans",
         "finishing-a-development-branch",
         "framework-rules.md",

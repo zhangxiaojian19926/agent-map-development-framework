@@ -25,7 +25,9 @@ def prepare(root):
 def complete_new(root):
     prepare(root)
     brief = root / 'docs/project/design-input.md'
-    brief.write_text('Task manager: CLI calls domain; domain calls storage. No deployment.\n')
+    brief.write_text('# 讨论结论\n\n## 已确认决策\n\n'
+                     '- Task manager: CLI calls domain; domain calls storage. No deployment.\n\n'
+                     '## 未决项\n\n无\n')
     ref = {'path': 'docs/project/design-input.md', 'anchor': 'Task manager', 'sha256': fingerprint(brief)}
     project = {key: {'value': 'Task manager ' + key + '; declared design', 'status': 'KNOWN',
                      'provenance': 'DECLARED', 'evidence': [ref]} for key in PROJECT_FIELDS}
@@ -131,8 +133,8 @@ class SummaryTests(unittest.TestCase):
         self.assertEqual(tree_hash(self.root), before)
         self.assert_sections(first.stdout)
         self.assertIn('initialization=PARTIAL', first.stdout)
-        self.assertIn('NEEDS_DESIGN_APPROVAL', first.stdout)
-        self.assertIn('确认 docs/project/design-input.md', first.stdout)
+        self.assertIn('handoff=MISSING', first.stdout)
+        self.assertIn('按 doctor 列出的资料缺口', first.stdout)
 
     def test_reverse_pending_default_json_and_recorded_secret_boundary(self):
         self.root.mkdir()

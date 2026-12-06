@@ -383,9 +383,12 @@ def main(argv=None):
         conflict = any(word in str(exc) for word in ('CONFLICT', 'LOCKED'))
         approval = 'CONSENT_REQUIRED' in str(exc)
         not_ready = 'CHANNEL_NOT_READY' in str(exc)
+        undecided = 'UNDECIDED_DESIGN' in str(exc)
         status = ('CONFLICT' if conflict else ('CONSENT_REQUIRED' if approval
-                  else ('CHANNEL_NOT_READY' if not_ready else 'INVALID_INPUT')))
-        return output({'status': status, 'error': str(exc)}, 5 if not_ready else (3 if conflict or approval else 2))
+                  else ('CHANNEL_NOT_READY' if not_ready else
+                        ('NEEDS_DESIGN_APPROVAL' if undecided else 'INVALID_INPUT'))))
+        return output({'status': status, 'error': str(exc)},
+                      5 if not_ready else (3 if conflict or approval or undecided else 2))
 
 
 def execute(root, args, config, grants, approvals):

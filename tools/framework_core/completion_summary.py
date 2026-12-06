@@ -22,7 +22,7 @@ def ordinary_next(report):
     documentation = report.get('documentation', {}).get('status', 'MISSING')
     coverage = report.get('coverage', {}).get('status', 'MISSING')
     if handoff == 'NEEDS_DESIGN_APPROVAL':
-        return '确认 docs/project/design-input.md 中的设计草案，再完成开发交接。'
+        return '确认 docs/project/design-input.md 的讨论结论，清空未决项后记录设计批准，再完成开发交接。'
     if documentation != 'COMPLETE':
         return '按 doctor 列出的资料缺口刷新项目事实与证据。'
     if coverage not in ('COMPLETE', 'NOT_APPLICABLE'):
@@ -78,7 +78,7 @@ def render_ordinary(root, report):
     missing = []
     for rel, directory, reason in (
             ('modules', True, '没有已创建的业务模块；拟议模块不以空目录冒充实现'),
-            ('docs/project/design-input.md', False, '尚无新工程设计草案；已有源码项目不需要'),
+            ('docs/project/design-input.md', False, '方案讨论尚未产出结论；已有源码项目不需要'),
             ('docs/project/module-map.generated.md', False, '无白名单源码或尚未发布地图'),
             ('ledger', True, '尚未进入最小账本'),
             ('docs/runbooks', True, '尚无已核实的运行内容'),

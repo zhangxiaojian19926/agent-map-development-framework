@@ -14,7 +14,7 @@ description: 被要求初始化项目、给出具名模块仓库地址、或在�
 | 情况 | 动作 |
 |---|---|
 | 具名模块地址 | 代理用 request、target、private 暂存跑接入预览；每个名字保留为 modules/name，然后在当前的写和克隆授权下执行 |
-| 只有一条新需求 | 不建 Git、不建分支地准备；写一份安全的公开设计草案和卷宗。在用户真正批准设计之前，交接是 NEEDS_DESIGN_APPROVAL，初始化是 PARTIAL。遗留的新建保留它的三次批准检查 |
+| 只有一条新需求 | 不建 Git、不建分支地准备；只把工程接入、资料、handoff 和 doctor 做好，不写设计草案，也不等设计批准。方案讨论在 `flow-02` 的「方案讨论」环节进行。遗留的新建保留它的三次批准检查 |
 | 已有的本地工程项目 | 读已有规则，就地预览 prepare，保留人写的 AGENTS 和源码；不克隆，也不移动源码 |
 | 新下载的模块 | `module add --target PATH --id ID --path REL`；确认身份，不是猜出来的角色 |
 | 普通克隆或源码变了 | `module sync --target PATH --yes --allow write` 更新观察；`refresh` 是单独授权的分析或索引 |
@@ -36,6 +36,6 @@ description: 被要求初始化项目、给出具名模块仓库地址、或在�
 
 ## 交接
 
-文档接受之后跑 doctor。只有 initialization=COMPLETE 时才报告完整初始化。PREPARED、一张 STATIC_SUPPORTED 地图或退出码 0 都不够。不要为了截止日期拿覆盖或文档去做交易。没有设计决定的新需求停在可恢复的 NEEDS_DESIGN_APPROVAL 草案，不声称完成。代理只为真正批准的内容计算设计哈希，绝不把文件存在当成批准。
+文档接受之后跑 doctor。只有 initialization=COMPLETE 时才报告完整初始化。PREPARED、一张 STATIC_SUPPORTED 地图或退出码 0 都不够。不要为了截止日期拿覆盖或文档去做交易。讨论结论未经批准时交接是 NEEDS_DESIGN_APPROVAL，但初始化仍可 COMPLETE；设计批准是进入开发的前置。代理只为真正批准的内容计算设计哈希，绝不把文件存在当成批准。
 
 「继续」时，读已保存的交接，以及活动 change 的 proposal.md、delta spec、design.md 和 tasks.md，加上已批准的计划。只问缺少的决定。新增、缺失、移动的模块，或源码、文档变了，都会使先前的完成失效：更新观察和卷宗，不删除历史或人写的文件。这次任务改变模块边界或跨模块关系时，在把地图当成当前之前跑一次 `map`。内部编辑让地图留在原地。功能工作的下一项由活动 flow 宣布。实现用 tdd。需求页和已验证问题页写入初始化知识库，不再逐次询问。其他知识写入、新建库和推送仍要单独授权。没有注册表时记 NOT_CONFIGURED，不新建库。

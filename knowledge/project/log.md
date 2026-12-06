@@ -66,3 +66,15 @@ Language: zh
 来源哈希已变，更新既有需求页 `agent-workflow-routers`。`influenced` 为带理由的 `not_applicable`：工作树里的路由正文、改编层和测试没有写出知识页路径，不虚构生效记录。需求页只是按新的规格哈希存下来。
 
 - requirement `agent-workflow-routers`，来源 `openspec/specs/agent-workflow-routers/spec.md`，source_sha256 `82e68c829313c75397b26a91ec24fee51aa172332a9d657ce027e0bdf22a5fa0`
+
+## 2026-12-06 摄入 move-design-discussion-out-of-bootstrap
+
+授权范围：规格同步之后、归档之前，把该 change 的需求页写入 alias `project`，并留下 `knowledge-receipt/v2`。未结晶、未删除、未建模块库、未推送。不写概念页。
+
+没有 `verified-problem.json`。问题页不适用，回执中的 problem 状态为 `not_applicable`。
+
+来源哈希已变，新增 `project-bootstrap` 与 `host-neutral-onboarding` 两张需求页，并更新 `agent-workflow-routers`。`influenced` 为带理由的 `not_applicable`：工作树里的路由正文、初始化代码和测试没有写出知识页路径，不虚构生效记录。需求页只是按新的规格哈希存下来。
+
+- requirement `project-bootstrap`，来源 `ledger/specs/project-bootstrap/spec.md`，source_sha256 `077f5ad54caafd5f61a3884351ea6465bd2289624782f2da5ce06ac4e6fda1c8`
+- requirement `host-neutral-onboarding`，来源 `ledger/specs/host-neutral-onboarding/spec.md`，source_sha256 `2c7a9e63a8977b8a8c8fcf2ec815feaf6d2834e142254340c309ba2a8d865c10`
+- requirement `agent-workflow-routers`，来源 `ledger/specs/agent-workflow-routers/spec.md`，source_sha256 `495b5245a18bab54e45a47b8520c07aed5ed20caac70a9e9e781a9608d819569`

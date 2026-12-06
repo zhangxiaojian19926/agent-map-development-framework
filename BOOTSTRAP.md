@@ -52,13 +52,13 @@ python3 "$FRAMEWORK/tools/framework" map --target "$TARGET" --yes --allow write 
 
 Agent 综合启动目标、源码与已有规则，按 [结构化资料协议](docs/project-intake.md#结构化资料-dossier) 自己生成 dossier：项目目标/非目标、设计与实际架构、接口双方、集成顺序、约束、资源，以及每个模块的职责/非职责、入口、输入输出、依赖、内部职责、命令前提、限制和知识关联。证据必须来自实际文件；未知写明原因，不用占位句充数。命令只记录 NOT_RUN，初始化不执行下载的业务代码。
 
-新需求无源码时，先在 `docs/project/design-input.md` 写公开、安全的需求设计草案，明确拟议模块、调用上下级与接口，不复制私有启动原文或 URL。用户决定前记录 DECLARED、NEEDS_DESIGN_APPROVAL；不要擅自创建拟议模块目录。已有明确、相同范围的设计批准可复用，Agent 计算已认可设计文件的 hash，不让用户计算；草案变化后重新核对批准范围。
+新需求无源码时，初始化不写设计草案，也不等设计批准：它只把工程接入、项目资料、关系地图、handoff 和 doctor 做好。方案讨论在 `flow-02` 的「方案讨论」环节进行，讨论结论写入 `docs/project/design-input.md`，含「已确认决策」与「未决项」两节，不复制私有启动原文或 URL。用户决定前不创建拟议模块目录。已有明确、相同范围的设计批准可复用，Agent 计算已认可设计文件的 hash，不让用户计算；文件变化后重新核对批准范围。
 
 ```bash
 python3 "$FRAMEWORK/tools/framework" accept-docs --target "$TARGET" --result "$LAUNCH/project-dossier.json" --allow write --allow agent
 ```
 
-此步骤生成完整项目资料、各模块局部入口及 handoff。人工正文保留，只替换原受管区块；原区块被人工编辑时报告 RULE_CONFLICT，不强行覆盖。语义冲突记入 dossier 并只生成项目侧资料；只读模块也用完整项目侧入口。新工程经用户明确批准后，Agent 在同一命令附加 `--approve design=SHA256`；这是设计决定记录，不是业务实施、Git 或发布权限。
+此步骤生成完整项目资料、各模块局部入口及 handoff。人工正文保留，只替换原受管区块；原区块被人工编辑时报告 RULE_CONFLICT，不强行覆盖。语义冲突记入 dossier 并只生成项目侧资料；只读模块也用完整项目侧入口。方案讨论的结论经用户明确批准后，Agent 在同一命令附加 `--approve design=SHA256`；这是设计决定记录，不是业务实施、Git 或发布权限。批准前该文件必须有「已确认决策」与「未决项」两节，未决项不是「无」时拒绝批准。
 
 ## 6. 增强、恢复、交付
 
@@ -76,14 +76,14 @@ hooks 仍是独立的当次授权。hooks 只标过期，并在索引已经 READ
 
 恢复时读取私有启动区快照与记录并重验权限。目标的 `.framework/local-state/intake.json` 保存私有启动区与原分发位置，便于后续 Agent 找回需求；它不是权限。对同一框架版本使用原分发入口重新调用 intake，可省略 request 和已绑定的 staging，不用用户记 run-id。输入或来源变更会冲突，先核对差异和迁移范围；不得换个启动区强行覆盖已有目录。已完成接入后日常维护用目标工程的 doctor/refresh，不用旧输入覆盖后来事实。
 
-最终由 Agent 调用目标已安装的 `python3 "$TARGET/.agent-framework/tools/framework" doctor --target "$TARGET"`；需要面向用户的中文完成摘要时，可在同一命令末尾加 `--summary`。摘要固定展示结果、当前流程产物、条件性未生成、未执行与限制、提交与本机状态、下一步；不加参数时默认 JSON 完全不变。只有 `initialization=COMPLETE` 才报告完整初始化；同时分别报告 PREPARED、documentation、coverage、handoff、索引和 runtime，COMPLETE 不表示业务运行或验收成功。新工程尚待设计确认时交付草案与 NEEDS_DESIGN_APPROVAL，不把它说成全完成，也不要求用户从头重来。
+最终由 Agent 调用目标已安装的 `python3 "$TARGET/.agent-framework/tools/framework" doctor --target "$TARGET"`；需要面向用户的中文完成摘要时，可在同一命令末尾加 `--summary`。摘要固定展示结果、当前流程产物、条件性未生成、未执行与限制、提交与本机状态、下一步；不加参数时默认 JSON 完全不变。只有 `initialization=COMPLETE` 才报告完整初始化；同时分别报告 PREPARED、documentation、coverage、handoff、索引和 runtime，COMPLETE 不表示业务运行或验收成功。初始化完成不依赖设计批准：全新工程即使还没有讨论结论，也按已完成交付工程接入结果与下一步（`flow-02` 的方案讨论环节），不把它说成方案已定，也不要求用户从头重来。
 
-handoff 保存项目身份、目标、模块路径/源码指纹/仓库 HEAD、规划证据、下一步和所需权限。用户说“继续”时读取 handoff 和活动 change 的 proposal.md、delta spec、design.md 与 tasks.md，接续已批准计划，缺决定只问缺项。模块新增、消失或移动后重新 doctor、登记，并在结构变化时建图、在事实变化时 accept-docs。只改模块内部时地图保持 CURRENT；源码指纹变化会使 documentation 变为 STALE、initialization 变为 PARTIAL，这时核对资料原句，不重建地图。保留历史和人工内容，不能沿用旧 COMPLETE。继续开发走 [公共开发流程](docs/framework/development-workflow.md)。初始化不批准业务实现、逆向或知识内容写入。用户明确要求逆向时，才在这条流程之前增加观察：按 [版本清单](docs/framework/reverse-tools.md) 安装已有校验值的工具，做静态分析，然后回到第 5 节的设计草案和后续规格、计划、实现、验证。没有逆向要求时，不安装这些工具，流程与原来相同。`run` 和 `network` 不会被壳执行。
+handoff 保存项目身份、目标、模块路径/源码指纹/仓库 HEAD、规划证据、下一步和所需权限。用户说“继续”时读取 handoff 和活动 change 的 proposal.md、delta spec、design.md 与 tasks.md，接续已批准计划，缺决定只问缺项。模块新增、消失或移动后重新 doctor、登记，并在结构变化时建图、在事实变化时 accept-docs。只改模块内部时地图保持 CURRENT；源码指纹变化会使 documentation 变为 STALE、initialization 变为 PARTIAL，这时核对资料原句，不重建地图。保留历史和人工内容，不能沿用旧 COMPLETE。继续开发走 [公共开发流程](docs/framework/development-workflow.md)。初始化不批准业务实现、逆向或知识内容写入。用户明确要求逆向时，才在这条流程之前增加观察：按 [版本清单](docs/framework/reverse-tools.md) 安装已有校验值的工具，做静态分析，然后回到方案讨论环节和后续规格、计划、实现、验证。没有逆向要求时，不安装这些工具，流程与原来相同。`run` 和 `network` 不会被壳执行。
 
 ## 7. 接入边界、升级与退出
 
 本仓库的 `templates/` 是空白契约。初始化写入目标工程的 `docs/project/`，未知项不能当成事实。人工 `AGENTS.md` 只合并受管入口；语义冲突报告 RULE_CONFLICT，不覆盖用户正文。已有知识库非空或 alias 冲突时不覆盖。
 
-没有 Git 也可以先做文档设计，不自动 `git init`。不自动安装 Node 或全局插件。缺规划根时报告，获授权后才建立 `ledger/`。
+没有 Git 也可以先完成接入与方案讨论，不自动 `git init`。不自动安装 Node 或全局插件。缺规划根时报告，获授权后才建立 `ledger/`。
 
 升级只替换框架拥有的文件。已填写的 `docs/project/`、模块 AGENTS 和知识页保留。退出前确认文件归属，本框架没有一键删除或全局卸载。公共更新不启动并行 Agent，也不 push。

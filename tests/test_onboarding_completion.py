@@ -47,12 +47,12 @@ class CompletionTests(unittest.TestCase):
         publish_project_docs(self.root, catalog, dossier_fixture(self.root, catalog), self.grants)
         return catalog
 
-    def test_prepare_alone_needs_documentation_and_design_handoff(self):
+    def test_prepare_alone_needs_documentation_and_a_handoff(self):
         self.prepare()
         report = self.report()
         self.assertEqual(report['onboarding'], 'PREPARED')
         self.assertEqual(report.get('initialization'), 'PARTIAL')
-        self.assertEqual(report['handoff']['status'], 'NEEDS_DESIGN_APPROVAL')
+        self.assertEqual(report['handoff']['status'], 'MISSING')
 
     def test_complete_requires_current_docs_coverage_and_saved_handoff(self):
         self.complete_existing()
@@ -93,7 +93,9 @@ class CompletionTests(unittest.TestCase):
     def test_new_design_approval_is_explicit_and_does_not_create_code_or_git(self):
         self.prepare()
         brief = self.root/'docs/project/design-input.md'
-        brief.write_text('Task manager: CLI calls domain; domain calls storage. No deployment.\n')
+        brief.write_text('# 讨论结论\n\n## 已确认决策\n\n'
+                         '- Task manager: CLI calls domain; domain calls storage. No deployment.\n\n'
+                         '## 未决项\n\n无\n')
         ref = {'path': 'docs/project/design-input.md', 'anchor': 'Task manager', 'sha256': fingerprint(brief)}
         project = {k: {'value': 'Task manager '+k+'; CLI/domain/storage design, not implemented', 'status': 'KNOWN',
                        'provenance': 'DECLARED', 'evidence': [ref]} for k in PROJECT_FIELDS}
@@ -103,7 +105,8 @@ class CompletionTests(unittest.TestCase):
         args = ('accept-docs', '--target', self.root, '--result', payload, '--allow', 'write', '--allow', 'agent')
         result = invoke(*args)
         self.assertEqual(result.returncode, 0, result.stdout)
-        self.assertEqual(self.report().get('initialization'), 'PARTIAL')
+        self.assertEqual(self.report()['handoff']['status'], 'NEEDS_DESIGN_APPROVAL')
+        self.assertEqual(self.report().get('initialization'), 'COMPLETE')
         approved = invoke(*args, '--approve', 'design='+ref['sha256'])
         self.assertEqual(approved.returncode, 0, approved.stdout)
         doctor = invoke('doctor', '--target', self.root)
