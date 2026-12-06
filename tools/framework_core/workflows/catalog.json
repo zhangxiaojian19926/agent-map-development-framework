@@ -12,12 +12,11 @@
       "roles": [
         "business"
       ],
-      "always_in_roles": [],
-      "main_for": [
-        "uninitialized_project"
-      ],
       "condition": "目标工程还没有 framework-project.json",
-      "intent_gate": null,
+      "entry": {
+        "uninitialized": true
+      },
+      "priority": 10,
       "entries": [
         "framework init",
         "framework intake",
@@ -31,7 +30,8 @@
         "diagnosing-bugs",
         "discipline.md",
         "project-bootstrap"
-      ]
+      ],
+      "uninitialized_project": true
     },
     {
       "id": "flow-02",
@@ -44,15 +44,16 @@
         "business",
         "shell"
       ],
-      "always_in_roles": [],
-      "main_for": [
-        "read_only_audit",
-        "pure_doc",
-        "spec_fix",
-        "new_behavior"
-      ],
       "condition": null,
-      "intent_gate": null,
+      "entry": {
+        "categories": [
+          "read_only_audit",
+          "pure_doc",
+          "spec_fix",
+          "new_behavior"
+        ]
+      },
+      "priority": 40,
       "entries": [
         "framework flow --request",
         "ledger/changes/<name>",
@@ -92,10 +93,13 @@
         "business",
         "shell"
       ],
-      "always_in_roles": [],
-      "main_for": [],
       "condition": "模块新增、删除、移动，或对外职责改变",
-      "intent_gate": null,
+      "entry": {
+        "flags": [
+          "module_lifecycle"
+        ]
+      },
+      "priority": 20,
       "entries": [
         "framework module add",
         "framework module clone",
@@ -117,10 +121,13 @@
       "roles": [
         "business"
       ],
-      "always_in_roles": [],
-      "main_for": [],
       "condition": "公共壳发布了新版本，业务项目要跟进",
-      "intent_gate": null,
+      "entry": {
+        "flags": [
+          "shell_upgrade"
+        ]
+      },
+      "priority": 20,
       "entries": [
         "只读预览归属",
         "独立升级 change",
@@ -142,12 +149,13 @@
         "business",
         "shell"
       ],
-      "always_in_roles": [],
-      "main_for": [
-        "knowledge_ingestion"
-      ],
       "condition": "问题解决后，或写新代码前",
-      "intent_gate": null,
+      "entry": {
+        "categories": [
+          "knowledge_ingestion"
+        ]
+      },
+      "priority": 40,
       "entries": [
         "llm-wiki"
       ],
@@ -166,10 +174,15 @@
         "business",
         "shell"
       ],
-      "always_in_roles": [],
-      "main_for": [],
       "condition": "需要看一个还不了解的目标",
       "intent_gate": "reverse_requested",
+      "entry": {
+        "flags": [
+          "reverse_requested"
+        ]
+      },
+      "priority": 20,
+      "chain": "reverse",
       "entries": [
         "framework reverse"
       ],
@@ -188,10 +201,11 @@
         "business",
         "shell"
       ],
-      "always_in_roles": [],
-      "main_for": [],
       "condition": "逆向之后，或直接喂入产品观察",
       "intent_gate": "reverse_requested",
+      "entry": {},
+      "priority": 40,
+      "chain": "reverse",
       "entries": [
         "framework reverse --request"
       ],
@@ -210,10 +224,11 @@
         "business",
         "shell"
       ],
-      "always_in_roles": [],
-      "main_for": [],
       "condition": "需要把观察接进开发流程",
       "intent_gate": "reverse_requested",
+      "entry": {},
+      "priority": 40,
+      "chain": "reverse",
       "entries": [
         "framework reverse --design-handoff"
       ],
@@ -234,10 +249,14 @@
         "business",
         "shell"
       ],
-      "always_in_roles": [],
-      "main_for": [],
       "condition": "规格已批准、实现之后",
-      "intent_gate": null,
+      "entry": {
+        "flags": [
+          "spec_approved",
+          "implemented"
+        ]
+      },
+      "priority": 20,
       "entries": [
         "framework parity --request"
       ],
@@ -257,10 +276,13 @@
         "business",
         "shell"
       ],
-      "always_in_roles": [],
-      "main_for": [],
       "condition": "需要市场或竞品事实",
-      "intent_gate": null,
+      "entry": {
+        "flags": [
+          "market_research"
+        ]
+      },
+      "priority": 20,
       "entries": [
         "framework research --request"
       ],
@@ -277,12 +299,10 @@
         "business",
         "shell"
       ],
-      "always_in_roles": [],
-      "main_for": [
-        "device_release"
-      ],
       "condition": "构建与验证完成后",
-      "intent_gate": null,
+      "entry": {},
+      "priority": 40,
+      "chain": "release",
       "entries": [
         "framework candidate --request"
       ],
@@ -299,12 +319,10 @@
         "business",
         "shell"
       ],
-      "always_in_roles": [],
-      "main_for": [
-        "device_release"
-      ],
       "condition": "候选 READY 之后",
-      "intent_gate": null,
+      "entry": {},
+      "priority": 40,
+      "chain": "release",
       "entries": [
         "framework channel --request"
       ],
@@ -321,12 +339,14 @@
         "business",
         "shell"
       ],
-      "always_in_roles": [],
-      "main_for": [
-        "device_release"
-      ],
       "condition": "产出 dist/ 时，是工作流 11 的前置",
-      "intent_gate": null,
+      "entry": {
+        "categories": [
+          "device_release"
+        ]
+      },
+      "priority": 40,
+      "chain": "release",
       "entries": [
         "framework package"
       ],
@@ -342,12 +362,14 @@
       "roles": [
         "shell"
       ],
-      "always_in_roles": [
-        "shell"
-      ],
-      "main_for": [],
       "condition": "改动公共壳时",
-      "intent_gate": null,
+      "entry": {
+        "roles": [
+          "shell"
+        ],
+        "standing": true
+      },
+      "priority": 30,
       "entries": [
         "tools/check-framework",
         "tools/check-changes",
@@ -371,10 +393,13 @@
       "roles": [
         "shell"
       ],
-      "always_in_roles": [],
-      "main_for": [],
       "condition": "公共壳有 Unreleased 内容",
-      "intent_gate": null,
+      "entry": {
+        "flags": [
+          "shell_release"
+        ]
+      },
+      "priority": 20,
       "entries": [
         "tools/prepare-release",
         "只读发布条件检查"
@@ -439,5 +464,17 @@
       ],
       "reason": "构建产物登记、发布候选检查与发布渠道适配属于发布链，不在日常开发四类内"
     }
+  },
+  "chains": {
+    "reverse": [
+      "flow-06",
+      "flow-07",
+      "flow-08"
+    ],
+    "release": [
+      "flow-13",
+      "flow-11",
+      "flow-12"
+    ]
   }
 }

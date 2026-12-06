@@ -11,7 +11,9 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import capability
 from framework_core import cli
 
 NAMESPACE = 'framework-workflow-approval/v1'
@@ -128,6 +130,7 @@ class HostInstallTest(HostCase):
         self.assertEqual(report['conflicts'], [])
 
     def test_apply_installs_the_hook_and_records_the_host(self):
+        capability.require(self, 'agent_definition')
         code, report = self.run_cli(['host', '--target', str(self.root), '--request',
                                      str(self.request_file('apply')), '--allow', 'write', '--allow', 'hooks'])
         self.assertEqual(code, 0)
@@ -150,6 +153,7 @@ class HostInstallTest(HostCase):
         self.assertFalse((self.root / '.claude/settings.json').exists())
 
     def test_verify_reports_the_installed_hook(self):
+        capability.require(self, 'agent_definition')
         self.run_cli(['host', '--target', str(self.root), '--request',
                       str(self.request_file('apply')), '--allow', 'write', '--allow', 'hooks'])
         code, report = self.run_cli(['host', '--target', str(self.root), '--request',
@@ -192,6 +196,7 @@ class HostEventTest(HostCase):
 
     def test_write_without_a_bound_task_is_denied(self):
         """WF-05-NATIVE：没有绑定任务时缺事实，不放行写入。"""
+        capability.require(self, 'agent_definition')
         self.install()
         code, report = self.send('Edit')
         self.assertEqual(code, 0)
@@ -200,6 +205,7 @@ class HostEventTest(HostCase):
 
     def test_write_without_a_valid_approval_is_denied(self):
         """WF-05-NATIVE：缺少批准时请求宿主阻断。"""
+        capability.require(self, 'agent_definition')
         self.install()
         self.record_task()
         code, report = self.send('Edit')
@@ -219,6 +225,7 @@ class HostEventTest(HostCase):
 
     def test_cli_denies_when_no_protected_trust_source_exists(self):
         """WF-08-MUTABLE：没有受保护的信任来源时 CLI 也拒绝写入。"""
+        capability.require(self, 'agent_definition')
         self.install()
         self.record_task(self.approval())
         code, report = self.send('Edit')
@@ -227,6 +234,7 @@ class HostEventTest(HostCase):
 
     def test_unauthenticated_tool_is_reported_as_a_coverage_gap(self):
         """WF-06-FAIL：未命中已认证入口时不声称已阻断。"""
+        capability.require(self, 'agent_definition')
         self.install()
         self.record_task(self.approval())
         code, report = self.send('Bash')

@@ -151,6 +151,10 @@
 - `flow-14`：改技能点名 `writing-skills`；改 Agent 所读文档点名 `writing-for-agents`；失败点名 `diagnosing-bugs` 与 `discipline.md`，并使用与 `flow-01` 失败路径相同的停点：只停在红信号、最小复现和根因，Phase 5 MUST NOT 在本路由应用修复，MUST NOT 把最小复现写成回归测试，也 MUST NOT 应用修复，本路由 MUST NOT 写修复，也 MUST NOT 把 `tdd` 写成下一项。三种模式同属这一条路由。
 - `flow-15`：点名 `verification-before-completion`，并且要求已有 `flow-14` 的验证证据。它的触发词 MUST 与 `flow-14` 不同。
 
+每条路由的"什么时候进入" MUST 能被机器路由判定识别，并 SHALL 落在该路由自己的进入条件上：`flow-01` 在目标工程尚未初始化时；`flow-03` 在模块新增、删除、移动或对外职责改变时；`flow-04` 在公共壳发布新版本且目标工程是业务工程时；`flow-06`、`flow-07`、`flow-08` 在请求明确要求逆向时；`flow-09` 在规格已批准且实现之后；`flow-10` 在需要市场或竞品事实时；`flow-11`、`flow-12`、`flow-13` 在设备发布类任务时；`flow-14`、`flow-15` 在目标工程是公共工程壳时。机器 MUST NOT 把已经满足的进入条件表述为"满足条件后进入"。
+
+机器判定 MUST 把每条路由分到四种落点并写清理由：条件成立且只有它成立时是主路由；条件尚未成立时留在条件桶；条件不适用于当前目标（角色不符、事实已经过去、请求没有明确要求）时判为不适用；意图不足以判定时要求确认。同一条请求 MUST 只有一条主路由，多条同时成立时按"未接入工程 → 请求事实 → 角色常驻 → 任务类别"的先后取第一条，其余留在条件桶并写明由哪一条承接。逆向三条（`flow-06`、`flow-07`、`flow-08`）MUST 只在请求明确要求逆向时进入；请求没有明确要求时判为不适用，理由写明"本次请求没有明确要求逆向"，MUST NOT 留在条件桶。公共工程壳仓库里的改动 MUST 由 `flow-14` 承接主路由。
+
 #### Scenario: 逆向与产品观察触发词不同
 
 - **WHEN** 比对 `flow-06` 与 `flow-07` 的描述
@@ -186,6 +190,31 @@
 - **WHEN** `flow-14` 的失败模式点名 `diagnosing-bugs` 与 `discipline.md`
 - **THEN** 失败路径使用与 `flow-01` 相同的停点，而改技能仍只点名 `writing-skills`，改 Agent 所读文档仍只点名 `writing-for-agents`
 
+#### Scenario: 空工程被指向初始化路由
+
+- **WHEN** 目标工程没有任何框架标记文件，且请求是新的行为改动
+- **THEN** `flow-01` 是唯一的主路由，不再把"项目角色未知"当成阻塞理由；已初始化工程的行为不变
+
+#### Scenario: 明确逆向被指向逆向取证路由
+
+- **WHEN** 请求明确要求逆向
+- **THEN** `flow-06` 是主路由，`flow-07` 与 `flow-08` 按取证、归并、交接的先后留在下一项里，不再表述为"满足条件后进入"
+
+#### Scenario: 没要求逆向时不进逆向链
+
+- **WHEN** 请求没有明确要求逆向
+- **THEN** `flow-06`、`flow-07`、`flow-08` 判为不适用，理由写明"本次请求没有明确要求逆向"，不留在条件桶
+
+#### Scenario: 壳仓库由壳验证承接
+
+- **WHEN** 目标工程是公共工程壳仓库
+- **THEN** `flow-14` 是主路由，`flow-02` 留在条件桶并写明由 `flow-14` 承接
+
+#### Scenario: 主路由只有一条
+
+- **WHEN** 两条以上路由的进入条件同时成立
+- **THEN** 只有一条是主路由，其余留在条件桶并写明由哪一条承接
+
 ### Requirement: WR-08 会拆开组合的收尾在路由中暂停
 
 系统 SHALL 让路由正文声明自身顺序优先于成员技能的收尾提示。改变行为、接口或验收的有界设计 MUST 仍进入规格和 `to-tickets`；探针 MUST 停在建议。`tasks.md` 的切片正文 MUST 只有 `to-tickets` 一个作者。新建与修订 MUST NOT 写实现步骤，也 MUST NOT 创建 `tasks.md`。新建完成后下一项是 `to-tickets` 与 `plan-format.md`，不采用直接进入实现。`plan-format.md` 的 Execution handoff MUST NOT 成为下一项。`to-tickets` MUST 只写入切片正文。`- [ ]` 改成 `- [x]` MUST 等到该切片 `TASK_VERIFIED`，并且该文件仍在活动 change 目录。读四份文件 MUST NOT 被当成实现器，也 MUST NOT 在 `TASK_VERIFIED` 之前勾选任务；它只装载上下文。`executing-plans` MUST NOT 成为实现器，也 MUST NOT 按产品名单改走委派。同一段源码 MUST 只有一个实现器：没有委派授权，或宿主不提供子代理能力时，主 Agent 用 `tdd`；两者都有时，被委派者仍用 `tdd`，主 Agent 不再改同一段。`diagnosing-bugs` 的 Phase 5 MUST NOT 应用修复；回归测试和修复 MUST 只由 `tdd` 写。`code-review` 的发现 MUST 写入交付报告，MUST NOT 往 `tasks.md` 追加切片；重要发现的修改 MUST 回到 `tdd`。`receiving-code-review` 若要改码，采纳的修改 MUST 交给 `tdd`。`to-tickets` MUST 把切片写入当前 change 的 `tasks.md`，MUST NOT 写 `.scratch`，也 MUST NOT 要求本包不存在的安装命令。
@@ -217,7 +246,9 @@
 
 ### Requirement: WR-20 下一项由路由正文写明
 
-系统 SHALL 在路由正文里为每个已完成步骤写明下一项。系统 MUST NOT 要求成员技能在结束时各自提示下一个技能。下一项 MUST 取自该路由的顺序。成员技能收尾指向其他步骤时，路由写明的下一项优先。新行为只写当前步骤的下一项，不预告尚未到达的步骤。
+系统 SHALL 在路由正文里为每个已完成步骤写明下一项。系统 MUST NOT 要求成员技能在结束时各自提示下一个技能。下一项 MUST 取自该路由的顺序。成员技能收尾指向其他步骤时，路由写明的下一项优先。新行为只写当前步骤的下一项，不预告尚未到达的步骤。 汇总下一项时 MUST 按路由正文规定的先后顺序输出，MUST NOT 按目录顺序重新排列。
+
+发布链的下一项 MUST 以 `flow-13` 开始：先登记构建产物，再检查发布候选，最后适配发布渠道。
 
 新行为的下一项 MUST 为：
 
@@ -297,6 +328,16 @@
 
 - **WHEN** `flow-02` 的验证已经通过，尚未点名 `finishing-a-development-branch`
 - **THEN** 路由先说明每条分支和工作树在哪、相对主干推没推、进没进主干、有没有未提交改动，并且不把没有独立提交或工作区不干净的标成可清理
+
+#### Scenario: 发布链下一项从产物登记开始
+
+- **WHEN** 请求是设备发布类任务
+- **THEN** 下一项的第一条是登记产物的命令，候选检查在它之后，渠道适配在最后
+
+#### Scenario: 逆向链下一项按取证到交接排序
+
+- **WHEN** 请求明确要求逆向
+- **THEN** 下一项依次是取证、证据归并、设计交接，顺序与路由正文一致
 
 ### Requirement: WR-09 改编层被路由点名并登记
 

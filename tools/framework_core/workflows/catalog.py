@@ -17,6 +17,8 @@ DEVELOPMENT_CATEGORIES = ('read_only_audit', 'pure_doc', 'spec_fix', 'new_behavi
 BUCKETS = ('main', 'conditional', 'not_applicable', 'needs_confirmation')
 ROLE_LABELS = {'business': '业务工程', 'shell': '公共工程壳', 'unknown': '未知项目角色'}
 ROLE_SCOPES = {'business': '业务工程', 'shell': '公共工程壳'}
+CHAIN_LABELS = {'reverse': '逆向', 'release': '发布'}
+GATE_LABELS = {'reverse_requested': '逆向'}
 
 
 def _catalog():
@@ -137,9 +139,47 @@ def detect_role(root):
     return 'unknown', None, '目标工程没有 framework-project.json，也没有 framework-manifest.json，项目角色无法判定'
 
 
-def _bucket_for(flow, role, category, initialized, reverse_requested):
+def _chains():
+    """The ordered chains of routes that follow one another."""
+    data = json.loads(Path(__file__).with_name('catalog.json').read_text(encoding='utf-8'))
+    return data.get('chains') or {}
+
+
+def _chain_of(flow, chains):
+    """The chain this flow belongs to, or None when it stands alone."""
+    for name, members in chains.items():
+        if flow['id'] in members:
+            return name, members
+    return None, None
+
+
+def _entry_satisfied(flow, facts):
+    """Whether this flow's own entry condition holds for the given facts."""
+    entry = flow.get('entry') or {}
+    if entry.get('uninitialized'):
+        return facts.get('uninitialized_project', False)
+    for name in entry.get('flags', []):
+        if not facts.get(name, False):
+            return False
+    categories = entry.get('categories', [])
+    if categories and facts.get('task_category') not in categories:
+        return False
+    roles = entry.get('roles', [])
+    if roles and facts.get('project_role') not in roles:
+        return False
+    return bool(entry)
+
+
+def _bucket_for(flow, role, category, initialized, facts):
     """Return (bucket, why) for one flow, or (None, None) when it still applies."""
     row = flow['row']
+    entry = flow.get('entry') or {}
+    # 一个还没接入的工程按定义就是业务工程：角色未知不是它的阻塞理由。
+    if entry.get('uninitialized'):
+        if not facts.get('uninitialized_project', False):
+            return 'not_applicable', '工程已接入，教程第 %d 行：%s 已完成' % (row, flow['name'])
+        return None, None
+
     role_specific = set(flow['roles']) != {'business', 'shell'}
     if role_specific:
         if role == 'unknown':
@@ -148,10 +188,10 @@ def _bucket_for(flow, role, category, initialized, reverse_requested):
             return 'not_applicable', '属于%s范围，当前项目角色是%s（教程第 %d 行：%s）' % (
                 ROLE_SCOPES.get(flow['roles'][0], flow['roles'][0]),
                 ROLE_LABELS.get(role, role), row, flow['scope'])
-    if flow['id'] == 'flow-01' and initialized:
-        return 'not_applicable', '工程已接入，教程第 %d 行：%s 已完成' % (row, flow['name'])
-    if flow.get('intent_gate') == 'reverse_requested' and not reverse_requested:
-        return 'not_applicable', '未明确提出逆向要求（教程第 %d 行：%s）' % (row, flow['enters_when'])
+    gate = flow.get('intent_gate')
+    if gate and not facts.get(gate, False):
+        return 'not_applicable', '本次请求没有明确要求%s，不进入这一条（教程第 %d 行：%s）' % (
+            GATE_LABELS.get(gate, gate), row, flow['enters_when'])
     if category is None:
         return 'needs_confirmation', '任务类别未确定，意图不足以区分普通文档与验收变更（教程第 %d 行：%s）' % (
             row, flow['enters_when'])
@@ -173,20 +213,43 @@ def route(root, request):
     if category is not None and category not in TASK_CATEGORIES:
         category = None
     initialized = (root / 'framework-project.json').is_file()
+    shell_repo = (root / 'framework-manifest.json').is_file()
     reverse_requested = bool(request.get('reverse_requested'))
-    effective_role = 'unknown' if role_conflict else role
+    uninitialized_project = not initialized and not shell_repo
+    if role_conflict:
+        effective_role = 'unknown'
+    elif uninitialized_project:
+        # 还没接入工程壳的目录按定义是业务工程：既没有项目标记，也不是公共壳仓库。
+        effective_role = 'business'
+    else:
+        effective_role = role
+
+    facts = {
+        'task_category': category,
+        'project_role': effective_role,
+        'uninitialized_project': uninitialized_project,
+        'reverse_requested': reverse_requested,
+    }
+    for name in ('module_lifecycle', 'shell_upgrade', 'spec_approved',
+                 'implemented', 'market_research', 'shell_release'):
+        facts[name] = bool(request.get(name))
+
+    if role_conflict:
+        report_role, report_source, report_problem = 'unknown', '请求声明与目标资料冲突', role_conflict
+    elif uninitialized_project:
+        report_role, report_source, report_problem = 'business', '未接入的工程按定义是业务工程', None
+    else:
+        report_role, report_source, report_problem = role, source, role_problem
 
     classification = {bucket: [] for bucket in BUCKETS}
+    entering = []
     for flow in flows:
-        bucket, why = _bucket_for(flow, effective_role, category, initialized, reverse_requested)
+        bucket, why = _bucket_for(flow, effective_role, category, initialized, facts)
         if bucket is None:
-            enters = (category in flow.get('main_for', [])
-                      or effective_role in flow.get('always_in_roles', [])
-                      or 'reverse_requested' in flow.get('main_when_intent', [])
-                      or (flow['id'] == 'flow-01' and not initialized))
-            if enters:
+            if _entry_satisfied(flow, facts):
                 bucket = 'main'
                 why = '当前任务进入此流程（教程第 %d 行：%s）' % (flow['row'], flow['enters_when'])
+                entering.append(flow)
             else:
                 bucket = 'conditional'
                 why = '满足条件后进入：%s（教程第 %d 行）' % (
@@ -195,10 +258,39 @@ def route(root, request):
             'id': flow['id'], 'name': flow['name'], 'row': flow['row'], 'why': why,
         })
 
+    chains = _chains()
+    main_ids = [entry['id'] for entry in classification['main']]
+    for name, members in chains.items():
+        if not members or members[0] not in main_ids:
+            continue
+        for member in members[1:]:
+            for entry in classification['conditional']:
+                if entry['id'] == member:
+                    entry['why'] = '%s链的下一步，按链内先后继续（教程第 %d 行：%s）' % (
+                        CHAIN_LABELS.get(name, name), entry['row'], entry['name'])
+
+    main = classification['main']
+    if len(main) > 1:
+        by_id = {flow['id']: flow for flow in flows}
+        main.sort(key=lambda entry: (by_id[entry['id']].get('priority', 99), entry['row']))
+        winner = by_id[main[0]['id']]
+        for entry in main[1:]:
+            entry['why'] = '本次请求由 %s 承接（教程第 %d 行：%s），本条不同时进入' % (
+                winner['id'], winner['row'], winner['enters_when'])
+        classification['main'] = main[:1]
+        classification['conditional'].extend(main[1:])
+    classification['conditional'].sort(key=lambda entry: entry['row'])
+
     next_actions = []
     for entry in classification['main']:
         flow = next(f for f in flows if f['id'] == entry['id'])
-        next_actions.extend(flow['entries'])
+        chain = chains.get(flow.get('chain'))
+        if chain:
+            for member in chain:
+                member_flow = next(f for f in flows if f['id'] == member)
+                next_actions.extend(member_flow['entries'])
+        else:
+            next_actions.extend(flow['entries'])
     if classification['needs_confirmation']:
         next_actions.extend([
             '只读读取目标目录的 AGENTS.md 与适用局部规则，确认任务性质',
@@ -214,9 +306,9 @@ def route(root, request):
         'operation': 'route',
         'status': 'READY',
         'read_only': True,
-        'project_role': role,
-        'project_role_source': source,
-        'project_role_problem': role_problem,
+        'project_role': report_role,
+        'project_role_source': report_source,
+        'project_role_problem': report_problem,
         'role_conflict': role_conflict,
         'task_category': category,
         'classification': classification,

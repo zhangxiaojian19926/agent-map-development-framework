@@ -5,6 +5,8 @@ import tempfile
 import unittest
 from test_bootstrap_config import invoke
 
+import capability
+
 
 class EndToEndTests(unittest.TestCase):
     def test_prepared_new_project_keeps_new_candidate_guidance(self):
@@ -86,6 +88,7 @@ class EndToEndTests(unittest.TestCase):
             self.assertEqual(json.loads(doctor.stdout)['runtime'], 'NOT_RUN')
 
     def test_local_clone_registration_move_missing_and_hook_event(self):
+        capability.require(self, 'git_hook')
         with tempfile.TemporaryDirectory() as d:
             base = Path(d).resolve()
             source, target = base / 'source', base / 'project'

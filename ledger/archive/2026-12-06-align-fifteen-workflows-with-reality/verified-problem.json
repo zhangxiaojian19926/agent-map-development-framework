@@ -1,0 +1,6 @@
+{
+  "id": "p-routing-entry-conditions",
+  "conclusion": "pass",
+  "evidence": "tests/test_workflow_entry_conditions.py 16 例与 tests/test_workflow_routes.py 17 例全绿；整库 unittest discover 563 例退出码 0；check-framework 与 check-changes 通过；skill/flows/flow-01 至 flow-15 与 AGENTS.md 托管段、状态词典托管段逐字节未变",
+  "limits": "触发词与名称不互相包含是规格有意设计，不在本次范围；本机受限沙箱缺 10 条用例所需的写入能力（.claude/agents/*、.git/hooks/*、.gitmodules），这些用例在本机按能力跳过，由 CI 与普通开发机执行"
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "knowledge-receipt/v2",
+  "change": "align-fifteen-workflows-with-reality",
+  "alias": "project",
+  "pages": [
+    {
+      "path": "knowledge/project/wiki/topics/requirements/agent-workflow-routers.md",
+      "artifact_kind": "requirement",
+      "source_path": "ledger/specs/agent-workflow-routers/spec.md",
+      "source_sha256": "918c37d73beafb1f914a0bd4f1eccf4162fe617a3b77d65a20a6bb68ada5618b"
+    },
+    {
+      "path": "knowledge/project/wiki/topics/requirements/skill-routing.md",
+      "artifact_kind": "requirement",
+      "source_path": "ledger/specs/skill-routing/spec.md",
+      "source_sha256": "22164f55b8f3629c62534431cd42ab00483c9171cb5cd2adfcc5df973df0e7d7"
+    },
+    {
+      "path": "knowledge/project/wiki/topics/requirements/guide-learning-path.md",
+      "artifact_kind": "requirement",
+      "source_path": "ledger/specs/guide-learning-path/spec.md",
+      "source_sha256": "b8e2318536eca96755d1949c9ad8978828359fae5a3e9437ed8697372dcc9526"
+    },
+    {
+      "path": "knowledge/project/wiki/topics/problems/p-routing-entry-conditions.md",
+      "artifact_kind": "problem",
+      "source_path": "ledger/archive/2026-12-06-align-fifteen-workflows-with-reality/verified-problem.json",
+      "source_sha256": "5fba4296b14cda131fb6ba51b3991529b4af435744635899890062629d4a2494"
+    }
+  ],
+  "influenced": {
+    "status": "not_applicable",
+    "reason": "这次改动的落点是 tools/framework_core/workflows/catalog.py 与 catalog.json、docs/guide/from-zero-to-one.md、tests/ 下的测试文件，以及 ledger 规格。这些工作树文件都没有写出知识页路径 knowledge/project/wiki/topics/ 下的页面路径，不能把未出现在工作树文件里的页路径记成生效记录。三张需求页与一张问题页只是按同步后的规格哈希和验证记录存下来。"
+  },
+  "problem": {
+    "status": "verified",
+    "reason": "change 的 verified-problem.json 结论为 pass，问题页 p-routing-entry-conditions 已写入 knowledge/project/wiki/topics/problems/，来源哈希与该记录一致。"
+  }
+}

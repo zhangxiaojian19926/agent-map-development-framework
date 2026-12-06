@@ -5,12 +5,16 @@ import sys
 import tempfile
 import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import capability
 
 
 class HookTests(unittest.TestCase):
     def test_user_hook_is_preserved(self):
         self.assertIsNotNone(importlib.util.find_spec('framework_core.hooks'), 'hooks missing')
         hooks = importlib.import_module('framework_core.hooks')
+        capability.require(self, 'git_hook')
         with tempfile.TemporaryDirectory() as d:
             root = Path(d).resolve()
             subprocess.run(['git', 'init', '-q', str(root)], check=True)
@@ -34,6 +38,7 @@ class HookTests(unittest.TestCase):
 
     def test_owned_hook_syncs_in_background_without_a_model(self):
         hooks = importlib.import_module('framework_core.hooks')
+        capability.require(self, 'git_hook')
         with tempfile.TemporaryDirectory() as d:
             root = Path(d).resolve()
             subprocess.run(['git', 'init', '-q', str(root)], check=True)

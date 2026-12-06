@@ -8,10 +8,14 @@ import sys
 import tempfile
 import unittest
 import os
+import shutil
 import socket
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import capability
 from framework_core.intake import parse_request, plan_intake, save_intake
 from framework_core.process import run
 
@@ -108,6 +112,7 @@ class AcquisitionTests(unittest.TestCase):
             self.api.acquire_modules(plan, set())
 
     def test_auth_failure_is_redacted_and_no_submodule_execution(self):
+        capability.require(self, 'gitmodules')
         def rejected(argv, *args):
             return {'exit_code': 128, 'stdout': '', 'stderr': 'Authentication failed SECRET', 'timed_out': False}
         result = self.api.resolve_source({'source_url': 'https://example.com/private'}, {'clone', 'write'}, rejected)
@@ -143,7 +148,11 @@ class AcquisitionTests(unittest.TestCase):
         self.assertTrue((self.base/'project/modules/api/app.py').exists())
 
     def test_auth_adapter_requires_explicit_grant_and_safe_socket(self):
-        sockpath = str(self.base/'agent.sock')
+        sockdir = capability.short_temp_dir()
+        if sockdir is None:
+            self.skipTest('本机没有可写的短路径临时目录，无法创建 unix socket')
+        self.addCleanup(shutil.rmtree, sockdir, ignore_errors=True)
+        sockpath = os.path.join(sockdir, 'agent.sock')
         with socket.socket(socket.AF_UNIX) as sock:
             sock.bind(sockpath)
             with self.assertRaisesRegex(ValueError, 'CONSENT_REQUIRED'):

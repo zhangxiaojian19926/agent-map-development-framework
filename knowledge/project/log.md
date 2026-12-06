@@ -78,3 +78,14 @@ Language: zh
 - requirement `project-bootstrap`，来源 `ledger/specs/project-bootstrap/spec.md`，source_sha256 `d960d76f2a395fe9fe76abe5d13556cf9bc764c2400f94c5e77bf3c20fd799a0`
 - requirement `host-neutral-onboarding`，来源 `ledger/specs/host-neutral-onboarding/spec.md`，source_sha256 `2c7a9e63a8977b8a8c8fcf2ec815feaf6d2834e142254340c309ba2a8d865c10`
 - requirement `agent-workflow-routers`，来源 `ledger/specs/agent-workflow-routers/spec.md`，source_sha256 `ffcfbbbaa70a9074af3de83460d0c0a4634ef764bdd2ebbf4b2d77f2f064e912`
+
+## 2026-12-06 摄入 align-fifteen-workflows-with-reality
+
+授权范围：规格同步之后、归档之前，把该 change 的需求页与已验证问题页写入 alias `project`，并留下 `knowledge-receipt/v2`。未结晶、未删除、未建模块库、未推送。
+
+该 change 的 `verified-problem.json` 结论为 `pass`，所以问题页适用，回执中的 problem 状态是 `verified`，不是 `not_applicable`。来源哈希已变，新增 `skill-routing` 与 `guide-learning-path` 两张需求页，更新 `agent-workflow-routers` 需求页，并新增问题页 `p-routing-entry-conditions`（来源是该 change 的 `verified-problem.json`）。`influenced` 为带理由的 `not_applicable`：工作树里的路由判定、教程与测试没有写出知识页路径，不虚构生效记录。这些页只是按同步后的规格哈希和验证记录存下来。
+
+- requirement `agent-workflow-routers`，来源 `ledger/specs/agent-workflow-routers/spec.md`，source_sha256 `918c37d73beafb1f914a0bd4f1eccf4162fe617a3b77d65a20a6bb68ada5618b`
+- requirement `skill-routing`，来源 `ledger/specs/skill-routing/spec.md`，source_sha256 `22164f55b8f3629c62534431cd42ab00483c9171cb5cd2adfcc5df973df0e7d7`
+- requirement `guide-learning-path`，来源 `ledger/specs/guide-learning-path/spec.md`，source_sha256 `b8e2318536eca96755d1949c9ad8978828359fae5a3e9437ed8697372dcc9526`
+- problem `p-routing-entry-conditions`，来源 `ledger/archive/2026-12-06-align-fifteen-workflows-with-reality/verified-problem.json`，source_sha256 `5fba4296b14cda131fb6ba51b3991529b4af435744635899890062629d4a2494`
