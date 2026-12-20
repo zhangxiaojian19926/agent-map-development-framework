@@ -8,6 +8,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+import zipfile
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
@@ -209,7 +210,7 @@ class AutomaticBinaryTests(AutoCase):
         target.write_bytes(b'\x7fELFfixture')
         request = self.request(target)
         request['intent'] = 'deep-static'
-        jdk = tar_bytes([('jdk-21.0.13+9.jdk/Contents/Home/bin/java', '#!/bin/sh\n')])
+        jdk = tar_bytes([('jdk-21.0.13+9/Contents/Home/bin/java', '#!/bin/sh\n')])
         ghidra = tar_bytes([('ghidra_12.1.4_PUBLIC/support/analyzeHeadless', '#!/bin/sh\n')])
         lock = self.planner.load_lock()
         lock['tools']['temurin-jdk']['artifacts']['darwin-arm64'] = {
@@ -240,6 +241,119 @@ class AutomaticBinaryTests(AutoCase):
             self.assertIn('-import', ghidra_calls[0])
             receipt = json.loads((self.root / '.framework/tools/temurin-jdk/21.0.13+9/install-receipt.json').read_text())
             self.assertEqual(receipt['probe_expect'], '21.0.13')
+
+
+class DecompileExportTests(AutoCase):
+    def decompile_fixture(self):
+        target = self.root / 'program'
+        target.write_bytes(b'\xcf\xfa\xed\xfe' + b'fixture')
+        request = self.request(target, request_id='decompile-case')
+        request['intent'] = 'deep-static'
+        request['capabilities'] = ['binary.static.decompile']
+        plan = {'plan_sha256': 'a' * 64,
+                'target': {'kind': 'native', 'target_sha256': digest(target)},
+                'capabilities': ['binary.static.decompile'],
+                'tools': [{'tool_id': 'ghidra', 'version': '12.1.4'},
+                          {'tool_id': 'temurin-jdk', 'version': '21.0.13+9'}]}
+        tools = {'ghidra': {'bin': '/tool/analyzeHeadless', 'version': '12.1.4'},
+                 'temurin-jdk': {'bin': '/jdk/Contents/Home/bin/java', 'version': '21.0.13+9'}}
+        return target, request, plan, tools
+
+    def test_decompile_capability_writes_artifact_and_hashes_it(self):
+        target, request, plan, tools = self.decompile_fixture()
+        calls = []
+
+        def runner(argv, cwd, timeout, env=None):
+            calls.append(list(argv))
+            Path(argv[-1]).write_text('/* function: main @ 0x1000 */\nint main(void){return 0;}\n')
+            return {'exit_code': 0, 'timed_out': False, 'output_limit': False, 'stderr': '',
+                    'stdout': 'EXPORT_DECOMPILE_OK functions=1 written=1 failed=0 bytes=31'}
+
+        record = self.adapters.execute_observation(self.root, request, plan, request['observations'][0],
+                                                   {'reverse'}, tools=tools, runner=runner,
+                                                   catalog=self.planner.load_catalog())
+        self.assertEqual(record['status'], 'RECORDED')
+        self.assertEqual(record['runtime_validation'], 'NOT_RUN')
+        self.assertEqual(len(calls), 1)
+        self.assertIn('-scriptPath', calls[0])
+        self.assertIn('ExportDecompiledC.java', calls[0])
+        script_dir = Path(calls[0][calls[0].index('-scriptPath') + 1])
+        self.assertTrue((script_dir / 'ExportDecompiledC.java').is_file())
+        artifact = Path(calls[0][-1])
+        self.assertEqual(artifact.name, 'decompiled.c')
+        self.assertEqual(artifact.parent.name, 'artifacts')
+        self.assertFalse([part for part in artifact.relative_to(self.root.resolve()).parts
+                          if part.startswith('.')])
+        self.assertEqual(record['artifacts'],
+                         [{'path': 'reverse-work/decompile-case/observe-1/artifacts/decompiled.c',
+                           'sha256': digest(artifact), 'bytes': artifact.stat().st_size}])
+        raw = (self.root / record['raw_path']).read_text()
+        self.assertIn('EXPORT_DECOMPILE_OK', raw)
+        self.assertNotIn('int main(void)', raw)
+
+    def test_missing_artifact_is_not_recorded(self):
+        target, request, plan, tools = self.decompile_fixture()
+
+        def runner(argv, cwd, timeout, env=None):
+            return {'exit_code': 0, 'timed_out': False, 'output_limit': False, 'stderr': '',
+                    'stdout': 'EXPORT_DECOMPILE_FAILED: decompiler did not open the program'}
+
+        record = self.adapters.execute_observation(self.root, request, plan, request['observations'][0],
+                                                   {'reverse'}, tools=tools, runner=runner,
+                                                   catalog=self.planner.load_catalog())
+        self.assertEqual(record['status'], 'FAILED')
+        self.assertEqual(record['adapter_statuses'], ['FAILED'])
+        self.assertNotIn('artifacts', record)
+
+    def test_decompile_placeholders_are_registered_and_bounded(self):
+        spec = self.planner.load_catalog()['adapters']['binary.static.ghidra-decompile']
+        argv = self.adapters.render_argv(spec, {'tool_path': '/T', 'output_path': '/O', 'target_path': '/F',
+                                                'script_path': '/S', 'artifact_path': '/A'})
+        self.assertEqual(argv, ['/T', '/O', 'reverse-project', '-import', '/F', '-overwrite',
+                                '-scriptPath', '/S', '-postScript', 'ExportDecompiledC.java', '/A'])
+        with self.assertRaisesRegex(ValueError, 'INVALID_PLACEHOLDER'):
+            self.adapters.render_argv({'argv': ['{artifact_path}/decompiled.c']}, {'artifact_path': '/A'})
+        with self.assertRaisesRegex(ValueError, 'INVALID_PLACEHOLDER'):
+            self.adapters.render_argv({'argv': ['{script_name}']}, {})
+
+    def test_artifact_outside_root_is_rejected(self):
+        target, request, plan, tools = self.decompile_fixture()
+        del tools
+        outside = Path(self.tmp.name).parent / 'outside-artifact.c'
+        outside.write_text('int main(void){return 0;}\n')
+        results = [{'exit_code': 0, 'timed_out': False, 'output_limit': False, 'stderr': '',
+                    'stdout': 'EXPORT_DECOMPILE_OK', 'artifacts': [outside]}]
+        with self.assertRaisesRegex(ValueError, 'ARTIFACT_OUTSIDE_ROOT'):
+            self.adapters.store_observation(self.root, request, plan, request['observations'][0],
+                                            results, [['adapter:binary.static.ghidra-decompile']], {})
+
+
+class ArchiveTests(AutoCase):
+    def test_zip_extraction_restores_executable_bits(self):
+        downloads = importlib.import_module('framework_core.reverse_downloads')
+        archive = self.root / 'tool.zip'
+        with zipfile.ZipFile(archive, 'w') as packed:
+            for name, mode in (('tool/bin/run', 0o755), ('tool/bin/run.bat', 0o644)):
+                info = zipfile.ZipInfo(name)
+                info.external_attr = (0o100000 | mode) << 16
+                packed.writestr(info, '#!/bin/sh\n')
+        staging = self.root / 'staging'
+        staging.mkdir()
+        downloads.extract_archive(archive, 'zip', staging)
+        self.assertTrue((staging / 'tool/bin/run').stat().st_mode & 0o111)
+        self.assertFalse((staging / 'tool/bin/run.bat').stat().st_mode & 0o111)
+
+    def test_ghidra_output_avoids_dot_elements_and_is_precreated(self):
+        request, observation = {'id': 'case'}, {'id': 'obs-1'}
+        ghidra = self.adapters.output_location(self.root, request, observation, 'binary.static.ghidra')
+        self.assertFalse([part for part in ghidra.relative_to(self.root.resolve()).parts
+                          if part.startswith('.')])
+        self.adapters.prepare_output(ghidra, 'binary.static.ghidra')
+        self.assertTrue(ghidra.is_dir())
+        wasm = self.adapters.output_location(self.root, request, observation, 'wasm.static.wabt')
+        self.adapters.prepare_output(wasm, 'wasm.static.wabt')
+        self.assertTrue(wasm.parent.is_dir())
+        self.assertFalse(wasm.exists())
 
 
 class WebTests(AutoCase):

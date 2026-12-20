@@ -106,7 +106,7 @@
       接口：不改 `llm-wiki-aliases.json`，不新建知识库。
       测试：`rg source_path knowledge/project/wiki/topics/requirements`；`python3 tools/check-framework`。
 
-- [ ] 6.2 回执留到知识步骤，本次不勾
+- [x] 6.2 回执留到知识步骤，本次不勾
       做什么：本 change 的需求页与 `knowledge-receipt.json` 只在按 `llm-wiki` 规则写出合格回执且主规格已同步时才勾。
       阻塞于：6.1
       覆盖：WR-37，Scenario tasks.md 的作者与勾选时机不变

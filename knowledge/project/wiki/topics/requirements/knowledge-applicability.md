@@ -6,7 +6,7 @@ confidence: EXTRACTED
 status: approved
 module_ids: []
 source_path: ledger/specs/knowledge-applicability/spec.md
-source_sha256: da6fc288a1e3fb4fb49314b8199b5a62882b011dfb205d88d35e8108a70128bd
+source_sha256: 0e5d6bc51a97a3d299ab35ed85013ced46c1ce9411fd87959491cec0ebf059d0
 problem_id:
 sources:
   - ledger/specs/knowledge-applicability/spec.md
@@ -26,4 +26,4 @@ sources:
 - 触发条件：写入一条会被以后复用的结论时——问题页与概念页必须说清它在什么前提下成立、什么情况下不能用它。
 - 不适用条件：不适用于需求页：需求属于某一次变更的要求，不是可以在该变更之外召回的结论。
 - 被排除的解释：本页不主张适用条件能替代验证；它只约束结论可以被召回的条件，不证明结论为真。
-- 来源哈希：`da6fc288a1e3fb4fb49314b8199b5a62882b011dfb205d88d35e8108a70128bd`
+- 来源哈希：`0e5d6bc51a97a3d299ab35ed85013ced46c1ce9411fd87959491cec0ebf059d0`

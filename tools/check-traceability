@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""Read-only traceability check: stable Requirement/Scenario IDs and test references.
+
+The spec ledger requires every Requirement and Scenario to carry a stable ID so a
+test, task or verification record can point at it. This check reports the current
+gap and fails when it gets worse than the recorded baseline. It never edits files.
+
+Usage:
+  tools/check-traceability                 human readable report
+  tools/check-traceability --json          machine readable report
+  tools/check-traceability --root DIR      inspect another project root
+"""
+import argparse
+import json
+from pathlib import Path
+import re
+import sys
+
+ID_TOKEN = re.compile(r'^([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)(?:\s|$)')
+REQUIREMENT = re.compile(r'^### Requirement:\s*(.+)$')
+SCENARIO = re.compile(r'^#### Scenario:\s*(.+)$')
+BASELINE = 'docs/maintainer/traceability-baseline.json'
+
+
+def identifier(title):
+    match = ID_TOKEN.match(title.strip())
+    return match.group(1) if match else None
+
+
+def scan_specs(root):
+    specs = []
+    for path in sorted((Path(root) / 'ledger' / 'specs').glob('*/spec.md')):
+        capability = path.parent.name
+        requirements, scenarios = [], []
+        current = None
+        for line in path.read_text(encoding='utf-8').splitlines():
+            req = REQUIREMENT.match(line)
+            if req:
+                title = req.group(1).strip()
+                current = {'title': title, 'id': identifier(title), 'scenarios': []}
+                requirements.append(current)
+                continue
+            scen = SCENARIO.match(line)
+            if scen:
+                title = scen.group(1).strip()
+                item = {'title': title, 'id': identifier(title), 'requirement': current['id'] if current else None}
+                scenarios.append(item)
+                if current is not None:
+                    current['scenarios'].append(item)
+        specs.append({'capability': capability, 'path': path.relative_to(root).as_posix(),
+                      'requirements': requirements, 'scenarios': scenarios})
+    return specs
+
+
+def referenced_ids(root):
+    texts = []
+    for path in sorted((Path(root) / 'tests').glob('**/*.py')):
+        texts.append(path.read_text(encoding='utf-8', errors='ignore'))
+    corpus = '\n'.join(texts)
+    pattern = re.compile(r'(?<![A-Za-z0-9_-])([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)(?![A-Za-z0-9_-])')
+    return set(pattern.findall(corpus))
+
+
+def analyze(root):
+    root = Path(root)
+    specs = scan_specs(root)
+    refs = referenced_ids(root)
+    duplicate_in_spec = []
+    seen_global_req, duplicate_global_req = {}, []
+    seen_global_scen, duplicate_global_scen = {}, []
+    missing_requirements, missing_scenarios = [], []
+    req_total = req_with_id = req_referenced = 0
+    scen_total = scen_with_id = scen_referenced = 0
+    per_spec = []
+    for spec in specs:
+        local = set()
+        for item in spec['requirements']:
+            req_total += 1
+            if item['id']:
+                req_with_id += 1
+                if item['id'] in local:
+                    duplicate_in_spec.append(spec['capability'] + ': ' + item['id'])
+                local.add(item['id'])
+                if item['id'] in seen_global_req:
+                    duplicate_global_req.append(item['id'] + ' in ' + spec['capability'] + ' and ' + seen_global_req[item['id']])
+                else:
+                    seen_global_req[item['id']] = spec['capability']
+                if item['id'] in refs:
+                    req_referenced += 1
+            else:
+                missing_requirements.append(spec['capability'] + ': ' + item['title'])
+        for item in spec['scenarios']:
+            scen_total += 1
+            if item['id']:
+                scen_with_id += 1
+                if item['id'] in local:
+                    duplicate_in_spec.append(spec['capability'] + ': ' + item['id'])
+                local.add(item['id'])
+                if item['id'] in seen_global_scen:
+                    duplicate_global_scen.append(item['id'] + ' in ' + spec['capability'] + ' and ' + seen_global_scen[item['id']])
+                else:
+                    seen_global_scen[item['id']] = spec['capability']
+                if item['id'] in refs:
+                    scen_referenced += 1
+            else:
+                missing_scenarios.append(spec['capability'] + ': ' + item['title'])
+        per_spec.append({'capability': spec['capability'],
+                         'requirements': len(spec['requirements']),
+                         'requirements_with_id': sum(1 for r in spec['requirements'] if r['id']),
+                         'scenarios': len(spec['scenarios']),
+                         'scenarios_with_id': sum(1 for s in spec['scenarios'] if s['id'])})
+    return {
+        'specs': len(specs),
+        'requirements': req_total,
+        'requirements_with_id': req_with_id,
+        'scenarios': scen_total,
+        'scenarios_with_id': scen_with_id,
+        'requirements_referenced_in_tests': req_referenced,
+        'scenarios_referenced_in_tests': scen_referenced,
+        'missing_requirement_ids': missing_requirements,
+        'missing_scenario_ids': missing_scenarios,
+        'duplicate_ids_in_spec': duplicate_in_spec,
+        'duplicate_requirement_ids_across_specs': duplicate_global_req,
+        'duplicate_scenario_ids_across_specs': duplicate_global_scen,
+        'per_spec': per_spec,
+    }
+
+
+def baseline_problems(root, result):
+    path = Path(root) / BASELINE
+    if not path.is_file():
+        return ['missing baseline: ' + BASELINE]
+    try:
+        baseline = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return ['baseline is not json: ' + BASELINE]
+    problems = []
+    for key in ('missing_requirement_ids', 'missing_scenario_ids'):
+        allowed = baseline.get(key)
+        if not isinstance(allowed, int):
+            problems.append('baseline lacks integer ' + key)
+            continue
+        if len(result[key]) > allowed:
+            problems.append('%s grew from baseline %d to %d' % (key, allowed, len(result[key])))
+    return problems
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('--root', default=str(Path(__file__).resolve().parents[1]))
+    parser.add_argument('--json', action='store_true', help='machine readable output')
+    args = parser.parse_args(argv)
+    root = Path(args.root).resolve()
+    result = analyze(root)
+    if result['duplicate_ids_in_spec']:
+        baseline_problems_list = ['duplicate ID inside a spec: ' + item for item in result['duplicate_ids_in_spec']]
+    else:
+        baseline_problems_list = []
+    baseline_problems_list.extend(baseline_problems(root, result))
+    status = 'FAIL' if baseline_problems_list else 'PASS'
+    if args.json:
+        print(json.dumps({'status': status, 'problems': baseline_problems_list, 'summary': result},
+                         ensure_ascii=False, indent=2))
+    else:
+        print('%s: %d specs, %d requirements (%d with stable ID, %d referenced in tests), '
+              '%d scenarios (%d with stable ID, %d referenced in tests)' % (
+                  status, result['specs'], result['requirements'], result['requirements_with_id'],
+                  result['requirements_referenced_in_tests'], result['scenarios'],
+                  result['scenarios_with_id'], result['scenarios_referenced_in_tests']))
+        for item in baseline_problems_list:
+            print('FAIL: ' + item)
+        if result['duplicate_requirement_ids_across_specs']:
+            print('WARN: duplicate Requirement IDs across specs (historical, ambiguous bare references): %d' % len(result['duplicate_requirement_ids_across_specs']))
+    return 1 if baseline_problems_list else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

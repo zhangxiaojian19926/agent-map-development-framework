@@ -6,7 +6,7 @@ confidence: EXTRACTED
 status: approved
 module_ids: []
 source_path: ledger/specs/agent-workflow-routers/spec.md
-source_sha256: 918c37d73beafb1f914a0bd4f1eccf4162fe617a3b77d65a20a6bb68ada5618b
+source_sha256: 643ff9e8e207693301ea24ccd3eea3e4fb7519371d62a79072c749a538f81247
 problem_id:
 sources:
   - ledger/specs/agent-workflow-routers/spec.md
@@ -26,4 +26,4 @@ sources:
 - 触发条件：给一次请求要判断该走哪条工作流；判定结果与教程「15 条一览」、引导卡或路由正文对不上时。
 - 不适用条件：判定结果与三处文档一致、每条路由在自己的条件下单独入选时。日常开发四类路径仍由工作流 2 内部承接。
 - 被排除的解释：本页不新增第十六条路由，也不把机器判定写成路由正文的一部分。
-- 来源哈希：`918c37d73beafb1f914a0bd4f1eccf4162fe617a3b77d65a20a6bb68ada5618b`
+- 来源哈希：`643ff9e8e207693301ea24ccd3eea3e4fb7519371d62a79072c749a538f81247`

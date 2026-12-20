@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 审计收口（2026-12-20）：修复测试断言与负载超时（`EXCLUDED` 现为单源，补 `.engines`、`缓存`、`reverse-work`；`invoke()` 超时 30→90 秒）；逆向工程未提交批次与安装指南文件数（683→693）收口；`tools/verify-live` 的 existing 段改为现行的 `init` → v2 分批分析 → `finalize-analysis` → `map CURRENT` 流程并本机跑通，宿主未登录时返回 `PARTIAL`（exit 5），新工程宿主段待有认证环境复跑；给全部 43 份规格的 Requirement/Scenario 回填稳定 ID 并同步 12 份知识页哈希，新增 `tools/check-traceability`、基线文件、CI 与 `pre-commit-check` 门禁；5 个只剩知识回执的活动 change 已写回执并归档。`intake` 的远程/认证/恢复未验证边界写入 `docs/project-intake.md`；roadmap 与执行计划已同步。验证：`check-framework`、`check-traceability`、`check-changes` 与全量 unittest 见 `docs/plans/2026-12-20-audit-remediation.md`。
+
 ## 0.2.4 — 2026-11-16
 
 - 新增 `docs/plans/2026-11-15-remaining-batches-and-project-closure.md` 作为当前执行的记账：各批次实际状态、已完成的提交、阻塞与更新后的顺序。维护者 roadmap 的第 1、2 批补上当前状态，并新增第 8 批「源码发现要排除 `.worktrees/`」。**这是真实项目 `61.videohao-generator` 收口时暴露的缺陷**：框架的源码发现不认 `.gitignore`，`tools/framework_core/modules.py` 与 `tools/framework_core/analysis_batches.py` 两份完全一致的 `EXCLUDED` 都不含 `.worktrees`，于是项目内的 superpowers 工作树被当成独立模块登记（92 个源文件全是 `.superpowers/sdd/.../before-fix/` 的历史快照），污染模块目录、关系地图与资料档案，并让项目的资料无法接受。该工作树内还有 10 处未提交改动，因此不能靠删除绕过。第 8 批的边界写明：不改用 `.gitignore` 作为排除依据，只把确知的本地工作目录名写进清单。

@@ -1,0 +1,21 @@
+{
+  "schema": "knowledge-receipt/v2",
+  "change": "bind-skill-endings-to-active-flow",
+  "alias": "project",
+  "pages": [
+    {
+      "path": "knowledge/project/wiki/topics/requirements/agent-workflow-routers.md",
+      "artifact_kind": "requirement",
+      "source_path": "ledger/specs/agent-workflow-routers/spec.md",
+      "source_sha256": "643ff9e8e207693301ea24ccd3eea3e4fb7519371d62a79072c749a538f81247"
+    }
+  ],
+  "influenced": {
+    "status": "not_applicable",
+    "reason": "The shared requirement page already existed; this change updates specifications and workflow skills, and no new knowledge-page assertion was added for this change."
+  },
+  "problem": {
+    "status": "not_applicable",
+    "reason": "This change has no verified-problem.json; no problem page is required."
+  }
+}

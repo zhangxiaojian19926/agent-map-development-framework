@@ -43,7 +43,7 @@
 **步骤**:
 1. 核实实际规划根/store 与 change,不得把向上找到的其他项目根当成本项目。根缺失时说明缺口;仅在授权范围内初始化。
 2. 按真实 schema 的依赖顺序生成 proposal、delta spec、design。不生成实现步骤，不创建 `tasks.md`。使用 CLI 返回的 instructions 和路径,遵循已有项目规则。
-3. 为 Requirement/Scenario 设置稳定 ID。Scenario 写明前置条件、输入/触发、可观察结果、超时、验证环境/证据和异常分类。
+3. 为 Requirement/Scenario 设置稳定 ID（标题以大写 ID 开头，例如 `### Requirement: DEMO-R01 标题`、`#### Scenario: DEMO-R01-S01 标题`；`tools/check-traceability` 会核对缺失、重复与测试引用数）。Scenario 写明前置条件、输入/触发、可观察结果、超时、验证环境/证据和异常分类。
 4. 按所用 CLI 的支持方式校验 change;结构有效与用户认可分别记录。
 **退出**:规格已校验,用户批准覆盖本次需求与验收;不能用代码改动替代规格更新。
 

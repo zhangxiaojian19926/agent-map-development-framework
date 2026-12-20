@@ -6,7 +6,7 @@ confidence: EXTRACTED
 status: approved
 module_ids: []
 source_path: ledger/specs/concept-pages/spec.md
-source_sha256: b170e9ae2dc12d28ce1031d41f9dfe2b1be0aa0f3c791fe8b786139e4f71623a
+source_sha256: 05d4e8c58d216bd8a08e86ec3ee87d913acf1aaeedeabc4c19fc0552af0bb973
 problem_id:
 sources:
   - ledger/specs/concept-pages/spec.md
@@ -26,4 +26,4 @@ sources:
 - 触发条件：工程需要一个概念已确定、且该术语的扩展语义值得被以后复用的项目时。
 - 不适用条件：不适用于只在本工程外使用的通用词汇，也不适用于尚未确定含义的术语。
 - 被排除的解释：本页不主张概念页可以替代术语表里的定义，也不主张它可以替代能力规格。
-- 来源哈希：`b170e9ae2dc12d28ce1031d41f9dfe2b1be0aa0f3c791fe8b786139e4f71623a`
+- 来源哈希：`05d4e8c58d216bd8a08e86ec3ee87d913acf1aaeedeabc4c19fc0552af0bb973`

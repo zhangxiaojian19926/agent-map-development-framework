@@ -6,7 +6,7 @@ confidence: EXTRACTED
 status: approved
 module_ids: []
 source_path: ledger/specs/completion-knowledge-ingest/spec.md
-source_sha256: 2e15400e298d06d83ce46e9e09d4742731989bd0ac9c3a4b9c10effbc317643a
+source_sha256: f986c37544184bba14c8cf9bfd50602380f53e0686883a0a58b819e2288eda7d
 problem_id:
 sources:
   - ledger/specs/completion-knowledge-ingest/spec.md
@@ -26,4 +26,4 @@ sources:
 - 触发条件：一次需求开发完成、且其能力规格已同步进 `ledger/specs/` 之后。
 - 不适用条件：不适用于仍在活动区、任务未全部勾完的 change；结晶、删除、新建知识库、修改注册表与推送也不在这次写入里。
 - 被排除的解释：本页不主张知识库存的是当前需求的权威来源——ledger 主规格始终优先，wiki 记的是已验证且以后仍值得复用的经验。
-- 来源哈希：`2e15400e298d06d83ce46e9e09d4742731989bd0ac9c3a4b9c10effbc317643a`
+- 来源哈希：`f986c37544184bba14c8cf9bfd50602380f53e0686883a0a58b819e2288eda7d`

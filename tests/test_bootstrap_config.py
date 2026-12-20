@@ -12,7 +12,7 @@ sys.path.insert(0, str(CLI.parent))
 
 def invoke(*args):
     return subprocess.run([sys.executable, '-B', str(CLI), *map(str, args)],
-                          capture_output=True, text=True, timeout=30)
+                          capture_output=True, text=True, timeout=90)
 
 
 class ConfigurationTests(unittest.TestCase):

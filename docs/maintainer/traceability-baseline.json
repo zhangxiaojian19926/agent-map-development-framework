@@ -1,0 +1,7 @@
+{
+  "schema": "traceability-baseline/v1",
+  "recorded": "2026-12-20",
+  "note": "Stable IDs are now present on every Requirement/Scenario title. Test references are still low and are tracked as a reported metric, not as a gate yet; missing-ID counts may not grow above zero.",
+  "missing_requirement_ids": 0,
+  "missing_scenario_ids": 0
+}

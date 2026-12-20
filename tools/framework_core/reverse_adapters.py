@@ -10,7 +10,8 @@ from .storage import atomic, safe_path
 
 
 BEHAVIOR_SCHEMA = 'reverse-behavior/v1'
-PLACEHOLDERS = {'tool_path', 'jdk_path', 'target_path', 'output_path', 'snapshot_path'}
+PLACEHOLDERS = {'tool_path', 'jdk_path', 'target_path', 'output_path', 'snapshot_path',
+                'script_path', 'artifact_path'}
 WEB_OPERATIONS = {
     'observe-dom': ('browser', 'browser-observe'),
     'observe-console': ('browser', 'browser-observe'),
@@ -101,15 +102,34 @@ def tool_paths(root, plan, tools, spec):
     return paths
 
 
+DIRECTORY_OUTPUTS = {'binary.static.ghidra': 'ghidra-project',
+                     'binary.static.ghidra-decompile': 'ghidra-project',
+                     'android.static.jadx': 'jadx',
+                     'android.static.apktool': 'apktool'}
+
+# Ghidra's ProjectLocator rejects any path element starting with '.', so these adapters keep
+# their project outside .framework/ under reverse-work/.
+GHIDRA_PROJECT_ADAPTERS = {'binary.static.ghidra', 'binary.static.ghidra-decompile'}
+
+# Decompiling writes far more than the runner's stdout budget allows, so the script writes a file
+# and the adapter records that file as a hashed artifact instead of printing it.
+DECOMPILE_ADAPTERS = {'binary.static.ghidra-decompile': ('ghidra_scripts', 'decompiled.c')}
+
+
 def output_location(root, request, observation, adapter_name):
     base = auto_root(request['id']) + '/outputs/' + observation['id']
-    if adapter_name == 'binary.static.ghidra':
-        return safe_path(root, base + '/ghidra-project')
-    if adapter_name == 'android.static.jadx':
-        return safe_path(root, base + '/jadx')
-    if adapter_name == 'android.static.apktool':
-        return safe_path(root, base + '/apktool')
-    return safe_path(root, base + '/output.txt')
+    if adapter_name in GHIDRA_PROJECT_ADAPTERS:
+        return safe_path(root, 'reverse-work/' + request['id'] + '/' + observation['id'] + '/ghidra-project')
+    return safe_path(root, base + '/' + DIRECTORY_OUTPUTS.get(adapter_name, 'output.txt'))
+
+
+def prepare_output(path, adapter_name):
+    """Project and archive writers require their output location to exist beforehand."""
+    if adapter_name in DIRECTORY_OUTPUTS:
+        path.mkdir(parents=True, exist_ok=True)
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+    return path
 
 
 def static_targets(root, request, capability, manifest):
@@ -159,8 +179,14 @@ def invoke_static(root, request, plan, observation, grants, tools, runner, catal
             if len(targets) > 1:
                 output_path = Path(str(output_path) + '.' + hashlib.sha256(
                     str(target).encode()).hexdigest()[:16] + '.wat')
+            prepare_output(output_path, adapter_name)
             values = {'tool_path': installed[primary]['bin'], 'target_path': target,
                       'output_path': output_path}
+            if adapter_name in DECOMPILE_ADAPTERS:
+                script_dir, artifact_name = DECOMPILE_ADAPTERS[adapter_name]
+                values['script_path'] = Path(__file__).resolve().parent / script_dir
+                values['artifact_path'] = output_path.parent / 'artifacts' / artifact_name
+                values['artifact_path'].parent.mkdir(parents=True, exist_ok=True)
             if 'temurin-jdk' in installed:
                 values['jdk_path'] = installed['temurin-jdk']['bin']
             command = render_argv(spec, values)
@@ -169,6 +195,12 @@ def invoke_static(root, request, plan, observation, grants, tools, runner, catal
             if 'jdk_path' in values:
                 env['JAVA_HOME'] = str(Path(values['jdk_path']).parent.parent)
             result = run(command, root, spec['timeout'], env)
+            if 'artifact_path' in values:
+                result['artifacts'] = [values['artifact_path']]
+                # Ghidra exits 0 even when a postScript fails, so an absent artifact is the only
+                # reliable signal that the export produced no evidence.
+                if not values['artifact_path'].is_file():
+                    result['status'] = 'ARTIFACT_MISSING'
             results.append(result)
             commands.append(command)
             versions.update({name: value['version'] for name, value in installed.items()})
@@ -206,6 +238,8 @@ def invoke_dynamic(request, plan, observation, grants, provider, catalog, manife
 def observation_status(result):
     if result.get('status') in ('NOT_AUTHORIZED', 'PROVIDER_MISSING'):
         return result['status']
+    if result.get('status') == 'ARTIFACT_MISSING':
+        return 'FAILED'
     if result.get('timed_out'):
         return 'TIMEOUT'
     if result.get('output_limit'):
@@ -253,6 +287,20 @@ def store_observation(root, request, plan, observation, results, commands, versi
             rel = auto_root(request['id']) + '/raw/' + observation['id'] + '.txt'
             atomic(root, rel, output)
             record['raw_path'] = rel
+    artifacts = []
+    for result in results:
+        for item in result.get('artifacts') or []:
+            path = Path(item).resolve()
+            try:
+                relative = path.relative_to(Path(root).resolve()).as_posix()
+            except ValueError:
+                raise ValueError('ARTIFACT_OUTSIDE_ROOT')
+            if path.is_file():
+                artifacts.append({'path': relative,
+                                  'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+                                  'bytes': path.stat().st_size})
+    if artifacts:
+        record['artifacts'] = artifacts
     atomic(root, observation_path(root, request['id'], observation['id']), encoded(record))
     return record
 

@@ -6,7 +6,7 @@ confidence: EXTRACTED
 status: approved
 module_ids: []
 source_path: ledger/specs/guide-learning-path/spec.md
-source_sha256: b8e2318536eca96755d1949c9ad8978828359fae5a3e9437ed8697372dcc9526
+source_sha256: f75c1d1c11abbc891272c0aace235110f80c799d38a4a255e5c3d29033184b10
 problem_id:
 sources:
   - ledger/specs/guide-learning-path/spec.md
@@ -26,4 +26,4 @@ sources:
 - 触发条件：读者在同一份指南里看到同一条工作流出现两个名字，或教程列出的路径与路由正文对不上时。
 - 不适用条件：教程与引导卡已经一致、路由正文的路径集合与教程一致时。
 - 被排除的解释：本页不把教程当成另一份验收标准，也不用教程的名字改写路由正文。
-- 来源哈希：`b8e2318536eca96755d1949c9ad8978828359fae5a3e9437ed8697372dcc9526`
+- 来源哈希：`f75c1d1c11abbc891272c0aace235110f80c799d38a4a255e5c3d29033184b10`

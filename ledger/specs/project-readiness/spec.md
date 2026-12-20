@@ -19,7 +19,7 @@
 - 环境与证据：Host：混合成功 fixture 和 JSON schema
 - 异常分类：PARTIAL / WAITING_AGENT / BLOCKED
 
-#### Scenario: READY-01-NO_CODE
+#### Scenario: READY-01-S02 READY-01-NO_CODE
 
 - 前置条件：新工程全部模块仅是批准的计划
 - **WHEN** 检查就绪

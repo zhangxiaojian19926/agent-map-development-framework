@@ -6,12 +6,15 @@
 
 ```bash
 python3 tools/check-framework
+python3 tools/check-traceability
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
 python3 tools/check-changes
 git diff --check <base>...HEAD
 ```
 
-这四道检查由 `.github/workflows/validate.yml` 在 Ubuntu 与 macOS 上执行，发布流水线在打 tag 前跑同一套。
+这五道检查由 `.github/workflows/validate.yml` 在 Ubuntu 与 macOS 上执行，发布流水线在打 tag 前跑同一套。
+
+`tools/check-traceability` 读取 `ledger/specs/` 与 `tests/`，统计 Requirement/Scenario 稳定 ID 和测试引用数；缺少 ID 的数量超过 `docs/maintainer/traceability-baseline.json`（当前为 0）或同一规格内 ID 重复时失败。它只报不写，也不要求测试引用数立刻达到全覆盖；引用缺口作为输出指标持续可见。
 
 `tools/check-changes` 报的是：**任务已全部完成的 change 却还留在活动区**。完成是任务全勾、能力规格已同步进 `ledger/specs/`、回执合格、目录进入 `ledger/archive/`。有未勾任务时不要求回执。规格库因此不会把还没收口的 change 当成已经具备的能力。它只读不写：报出哪些 change 完成了、缺哪些能力的同步、回执哪里不合格、该移动目录了，不代替规格同步与移动。
 
@@ -33,7 +36,7 @@ git commit ...
 python3 tools/pre-commit-check --committed  # 复查 CI 将要检查的提交范围
 ```
 
-`tools/pre-commit-check` 按这个顺序执行：`tools/update-manifest` → `tools/check-framework` → 全量单元测试 → `git diff --cached --check`。清单是分发文件与指纹的单源，任何文件内容改动后都必须重跑 `tools/update-manifest`，否则 `tools/check-framework` 会以指纹不匹配失败。`--read-only` 只做检查不改清单；`--skip-tests` 跳过单测。
+`tools/pre-commit-check` 按这个顺序执行：`tools/update-manifest` → `tools/check-framework` → `tools/check-traceability` → 全量单元测试 → `git diff --cached --check`。清单是分发文件与指纹的单源，任何文件内容改动后都必须重跑 `tools/update-manifest`，否则 `tools/check-framework` 会以指纹不匹配失败。`--read-only` 只做检查不改清单；`--skip-tests` 跳过单测。
 
 提交之后那一步不能省：提交前的 `git diff --check` 查的是工作树与暂存区，不是 CI 将要检查的提交范围。CI 检查的是 `github.event.before..HEAD`，`--committed` 复查的是 `HEAD^..HEAD`，两者才是同一段。顺序里任何一步之后再改文件，都要从清单刷新重新开始。
 

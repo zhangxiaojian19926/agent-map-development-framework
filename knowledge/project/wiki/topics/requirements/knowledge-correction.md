@@ -6,7 +6,7 @@ confidence: EXTRACTED
 status: approved
 module_ids: []
 source_path: ledger/specs/knowledge-correction/spec.md
-source_sha256: f61864102c6092d50f2084d31e892091ca780c66f44c0ad1617de7a08098324b
+source_sha256: 457541c9992091e31ade0635185583792e5e22a174a00ef024e01d08764ba0c2
 problem_id:
 sources:
   - ledger/specs/knowledge-correction/spec.md
@@ -26,4 +26,4 @@ sources:
 - 触发条件：一条已写入的结论被新的证据推翻、适用范围改变，或被另一条结论取代时。
 - 不适用条件：不适用于尚未写入知识库的推测，也不适用于只是措辞需要调整而结论未变的页面。
 - 被排除的解释：本页不主张撤回等于删除：原始事件与证据保留，只是不再作为已确认规则被引用。
-- 来源哈希：`f61864102c6092d50f2084d31e892091ca780c66f44c0ad1617de7a08098324b`
+- 来源哈希：`457541c9992091e31ade0635185583792e5e22a174a00ef024e01d08764ba0c2`

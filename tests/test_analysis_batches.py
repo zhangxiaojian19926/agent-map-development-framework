@@ -218,8 +218,22 @@ class WorktreeScopeTests(unittest.TestCase):
             session = self.api.begin_analysis(root, catalog, {'write', 'agent'})
             self.assertEqual(set(session['scope']['excluded_directories']), {
                 '.git', '.framework', '.agent-framework', '.codegraph', '.agents',
-                'node_modules', 'dist', 'build', 'coverage', '__pycache__', '.venv', 'venv',
-                '.worktrees'})
+                '.engines', '缓存', 'node_modules', 'dist', 'build', 'coverage', '__pycache__',
+                '.venv', 'venv', '.worktrees', 'reverse-work'})
             catalog_sources = {path for module in catalog['modules'].values() for path in module['sources']}
             self.assertEqual(set(session['sources']), catalog_sources)
             self.assertFalse(any(path.startswith('.worktrees/') for path in session['sources']))
+
+    def test_discovery_skips_scratch_engine_and_reverse_outputs(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve()
+            app = root / 'app'
+            app.mkdir()
+            (app / 'code.py').write_text('def app(): return 1\n')
+            for scratch in ('.engines', '缓存', 'reverse-work', '.worktrees'):
+                folder = app / scratch / 'probe'
+                folder.mkdir(parents=True)
+                (folder / 'noise.py').write_text('def noise(): return 1\n')
+            catalog = catalog_update({}, [{'id': 'app', 'path': 'app'}], discover(root, ['app']))
+            module = next(iter(catalog['modules'].values()))
+            self.assertEqual(set(module['sources']), {'app/code.py'})

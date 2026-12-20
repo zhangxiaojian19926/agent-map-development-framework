@@ -8,8 +8,12 @@ import subprocess
 from .config import identity, digest
 from .storage import safe_path, fingerprint
 
+# Discovery ignores tool/runtime scratch dirs and reverse-engineering output kept at
+# the project root (Ghidra rejects dot-prefixed path elements, so reverse-work/ is not
+# hidden under .framework/).
 EXCLUDED = {'.git', '.framework', '.agent-framework', '.codegraph', '.agents',
-            'node_modules', 'dist', 'build', 'coverage', '__pycache__', '.venv', 'venv', '.worktrees'}
+            '.engines', '缓存', 'node_modules', 'dist', 'build', 'coverage', '__pycache__', '.venv', 'venv',
+            '.worktrees', 'reverse-work'}
 EXTENSIONS = {'.py', '.js', '.ts', '.tsx', '.jsx', '.go', '.rs', '.c', '.cpp', '.h', '.java', '.swift'}
 
 

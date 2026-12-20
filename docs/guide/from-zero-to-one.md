@@ -1135,7 +1135,7 @@ docs/delivery/<request-id>-channel.md
 
 ```text
 公共壳变更 → 有效 RED/GREEN 与关联回归 → 更新分发清单
-→ python3 tools/check-framework → 全量 unittest
+→ python3 tools/check-framework → python3 tools/check-traceability → 全量 unittest
 → python3 tools/check-changes → git diff --check
 → 最终 diff 审查 → 提交推送
 → GitHub Actions 双平台检查
@@ -1148,10 +1148,11 @@ docs/delivery/<request-id>-channel.md
 1. 核对行为变更的 RED/GREEN 和关联回归；
 2. 更新并审查 framework-manifest.json；
 3. 运行 python3 tools/check-framework；
-4. 运行全量 unittest；
-5. 运行 python3 tools/check-changes；
-6. 运行 git diff --check；
-7. 审查最终 diff、文件归属和未验证边界。
+4. 运行 python3 tools/check-traceability；
+5. 运行全量 unittest；
+6. 运行 python3 tools/check-changes；
+7. 运行 git diff --check；
+8. 审查最终 diff、文件归属和未验证边界。
 先不要提交、推送或发布；失败时定位根因并重跑适用检查。
 ```
 

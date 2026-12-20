@@ -6,7 +6,7 @@ confidence: EXTRACTED
 status: approved
 module_ids: []
 source_path: ledger/specs/skill-routing/spec.md
-source_sha256: 22164f55b8f3629c62534431cd42ab00483c9171cb5cd2adfcc5df973df0e7d7
+source_sha256: 2b94362eda502d9bef2a31b030b8a63fbd3a74f956379e4d2cb64eecb027bde7
 problem_id:
 sources:
   - ledger/specs/skill-routing/spec.md
@@ -26,4 +26,4 @@ sources:
 - 触发条件：要查某条工作流的落点是否唯一，或要判断一次请求为什么只选中一条路由时。
 - 不适用条件：要查工作流 2 内部四条路径各自点名哪些技能时——那属于路由正文，不属于落点唯一性。
 - 被排除的解释：本页不为任何工作流新建第二个自动入口，也不把工作流 2 的路径拆成独立技能。
-- 来源哈希：`22164f55b8f3629c62534431cd42ab00483c9171cb5cd2adfcc5df973df0e7d7`
+- 来源哈希：`2b94362eda502d9bef2a31b030b8a63fbd3a74f956379e4d2cb64eecb027bde7`

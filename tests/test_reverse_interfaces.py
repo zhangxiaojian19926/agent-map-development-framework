@@ -108,7 +108,11 @@ class InterfaceTests(unittest.TestCase):
                 if capability == 'binary.static.native':
                     self.assertIn('analyzeHeadless', argv[0])
                     self.assertEqual(env['JAVA_HOME'], '/jdk')
-                    self.assertTrue(any('/.framework/local-state/reverse/auto/' in part for part in argv))
+                    # Ghidra's ProjectLocator rejects path elements starting with '.', so the
+                    # project directory lives outside .framework/ and must stay dot-free.
+                    output = [part for part in argv if part.endswith('ghidra-project')]
+                    self.assertTrue(output, argv)
+                    self.assertFalse([part for part in Path(output[0]).parts if part.startswith('.')])
         for index, failure in enumerate(({'exit_code': None, 'stdout': '', 'timed_out': True},
                                          {'exit_code': None, 'stdout': '', 'output_limit': True})):
             request = request_for(target, 'failure-' + str(index))

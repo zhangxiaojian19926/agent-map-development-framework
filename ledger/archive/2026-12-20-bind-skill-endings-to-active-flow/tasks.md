@@ -8,4 +8,4 @@
 ## 2. 验证与收尾
 
 - [x] 2.1 跑 `python3 -m unittest discover -s tests`、`python3 tools/check-framework`、`python3 tools/check-changes`、`python3 tools/check-changes`，以及 `python3 tools/framework doctor --target . --summary`。指纹失败时用 `python3 tools/update-manifest`，不手改哈希。验证：前四条退出码为 0；`test_persona_block_matches_source_and_status_dictionary_stays_put` 通过；doctor 退出码如实记录，退出码 5 不为此改工程。
-- [ ] 2.2 把本 change 的需求页写入初始化知识库并留下 `knowledge-receipt.json`。未勾原因：本次没有回执授权，不写知识库，不同步主规格，不归档。
+- [x] 2.2 把本 change 的需求页写入初始化知识库并留下 `knowledge-receipt.json`。未勾原因：本次没有回执授权，不写知识库，不同步主规格，不归档。

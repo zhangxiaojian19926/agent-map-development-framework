@@ -77,6 +77,8 @@ git diff --check <base>...HEAD
 
 **边界要说清楚**：它**不覆盖**这轮改动落到的计划、评审、测试三个阶段的技能绑定。那三处目前只有契约测试与人工走查，没有端到端探针。想补的话是另一项（第 4 项）。
 
+**当前状态（2026-12-20）**：`existing` 段已按现行语义重写并跑通——`init` 返回等待 Agent（exit 5）后，由合成证据驱动 `analyze-request --protocol v2` → 三个批次 `accept-batch` → `finalize-analysis` 发布关系地图；重复 `map` 返回 `CURRENT` 且不改写地图。`new` 段仍需要已登录的 `codex`；本机未登录时探针在宿主步骤报告 `PARTIAL`（exit 5）并保留前面全部证据。完整 PASS 仍需在有认证宿主的机器上重跑一次。
+
 **闭环判据**：一次真实运行的完整输出，且失败项逐条归因。
 
 ---
@@ -135,36 +137,6 @@ git diff --check <base>...HEAD
 
 ---
 
-## 8. 源码发现要排除 `.worktrees/`（真实项目暴露的缺陷）
-
-**是什么**：把 `.worktrees` 加进源码发现的排除清单，让项目内的 superpowers 工作树不再被当成独立模块。
-
-**为什么**：这是 2026-11-15 在 `61.videohao-generator` 收口时暴露的**真实缺陷**，不是设想。项目的模块目录里多了一个 `module-eb717aae36`，路径 `.worktrees/feishu-preflight`，92 个源文件全是 `.superpowers/sdd/2026-10-24-feishu-preflight/*/before-fix/` 下的历史快照副本。
-
-根因在 `tools/framework_core/modules.py` 与 `tools/framework_core/analysis_batches.py` 各有一份 `EXCLUDED`。两份内容完全一致，但都不含 `.worktrees`：
-
-```
-EXCLUDED = {'.git', '.framework', '.agent-framework', '.codegraph', '.agents',
-            'node_modules', 'dist', 'build', 'coverage', '__pycache__', '.venv', 'venv'}
-```
-
-框架的源码发现**不认 `.gitignore`**，而项目的 `.gitignore` 明明写着 `.worktrees/`。后果是幻影模块污染模块目录、关系地图、资料档案与覆盖统计（376 个"源文件"里有 92 个是工作树快照），并直接让项目的资料无法接受——档案必须覆盖目录里的每个模块。
-
-**为什么不能靠删工作树绕过**：`61.videohao-generator/.worktrees/feishu-preflight` 里有 10 处未提交改动与一个未跟踪的计划文档，删它就是毁掉未完成的工作。
-
-**怎么做**：
-1. 开一个账本 change，声明"源码发现排除清单要包含工作树目录"。
-2. 在两份 `EXCLUDED` 里加入 `.worktrees`（保持两份一致——它们今天完全相同）。
-3. 加回归用例：构造一个带 `.worktrees/` 的工程，断言其中的文件不进模块目录、不进覆盖统计。
-4. 同步规格、写知识回执、归档 change。
-5. 用修好的壳重新刷新 `61.videohao-generator` 的目录，幻影模块应当消失，资料随即可以接受。
-
-**闭环判据**：带 `.worktrees/` 的工程不再产出幻影模块；`61.videohao-generator` 的模块目录只剩真实业务模块，`initialization` 回到 `COMPLETE`。
-
-**边界**：不改用 `.gitignore` 作为排除依据——发现阶段跑在索引之前，依赖 git 会引入另一种耦合。只把确知的本地工作目录名写进清单。
-
----
-
 ## 需要环境或授权才能做的事
 
 | 事项 | 阻塞在哪 |
@@ -211,5 +183,6 @@ EXCLUDED = {'.git', '.framework', '.agent-framework', '.codegraph', '.agents',
 | 13 | 收口检查送达使用者项目：`framework_core/closure.py` + `tools/check-project` + CI 模板 | `3a1d072` |
 | 14 | 原生工作流门禁：十五条目录 + 只读路由 + 批准核验 + 任务记录 + Claude Code / Qwen Code 两个宿主适配；原生验收实测出信任锚点可被代理改写，据此加 WF-08 | `6d18fa1` |
 | 15 | 知识层的概念语义与可纠正性：概念页、适用条件、可纠正状态机、v2 回执与失败归因五层；两个 change 已归档 | `7f2e4e8` |
+| 16 | 源码发现排除清单补 `.engines`、`缓存`、`reverse-work`，并补发现行为测试；`test_analysis_batches` 期望同步 | `ledger/archive/2026-11-15-exclude-worktrees-from-module-discovery`、`docs/plans/2026-12-20-audit-remediation.md` |
 
 证据索引：[归档的 change](../../ledger/archive/)与[复盘记录](retro-findings.md)。

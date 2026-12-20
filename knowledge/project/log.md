@@ -23,9 +23,9 @@ Language: zh
 回执使用第二版结构 `knowledge-receipt/v2`，并记录 `influenced`——这页知识改变了哪个 task 的哪条断言。
 
 - requirement `concept-pages`，来源 `openspec/specs/concept-pages/spec.md`，source_sha256 `ddc5184b463a95a82c560441357d2cd77af3eb4ec6eedc13ef9d76a0ccd39a1d`
-- requirement `knowledge-applicability`，来源 `openspec/specs/knowledge-applicability/spec.md`，source_sha256 `da6fc288a1e3fb4fb49314b8199b5a62882b011dfb205d88d35e8108a70128bd`
-- requirement `knowledge-correction`，来源 `openspec/specs/knowledge-correction/spec.md`，source_sha256 `f61864102c6092d50f2084d31e892091ca780c66f44c0ad1617de7a08098324b`
-- requirement `knowledge-influence-tracking`，来源 `openspec/specs/knowledge-influence-tracking/spec.md`，source_sha256 `f7fca23050fbb32a7e2f4375d89e276d7e468f569aaa43ee4628d528fb14c06d`
+- requirement `knowledge-applicability`，来源 `openspec/specs/knowledge-applicability/spec.md`，source_sha256 `0e5d6bc51a97a3d299ab35ed85013ced46c1ce9411fd87959491cec0ebf059d0`
+- requirement `knowledge-correction`，来源 `openspec/specs/knowledge-correction/spec.md`，source_sha256 `457541c9992091e31ade0635185583792e5e22a174a00ef024e01d08764ba0c2`
+- requirement `knowledge-influence-tracking`，来源 `openspec/specs/knowledge-influence-tracking/spec.md`，source_sha256 `10046fafde6acb0919ec308eb540e2772131266cb08d8634a90660e3513ac6e3`
 - requirement `completion-knowledge-ingest`，来源 `openspec/specs/completion-knowledge-ingest/spec.md`，source_sha256 `3a137926b7f80d2ec98dc60e62a025506c00b7a99791107bda2bc9a8defde60b`
 
 ## 2026-11-15 摄入 exclude-worktrees-from-module-discovery
@@ -44,7 +44,7 @@ Language: zh
 
 两条需求页的来源哈希与已同步主规格一致，相同 sha256 不重复写。回执引用既有页 `knowledge-influence-tracking` 与 `completion-knowledge-ingest`。`influenced` 为带理由的 `not_applicable`：工作树文件没有写出知识页路径，不虚构断言路径。
 
-- requirement `knowledge-influence-tracking`，来源 `openspec/specs/knowledge-influence-tracking/spec.md`，source_sha256 `f7fca23050fbb32a7e2f4375d89e276d7e468f569aaa43ee4628d528fb14c06d`
+- requirement `knowledge-influence-tracking`，来源 `openspec/specs/knowledge-influence-tracking/spec.md`，source_sha256 `10046fafde6acb0919ec308eb540e2772131266cb08d8634a90660e3513ac6e3`
 - requirement `completion-knowledge-ingest`，来源 `openspec/specs/completion-knowledge-ingest/spec.md`，source_sha256 `3a137926b7f80d2ec98dc60e62a025506c00b7a99791107bda2bc9a8defde60b`
 
 ## 2026-11-16 更新 complement-openspec-and-superpowers
@@ -85,7 +85,7 @@ Language: zh
 
 该 change 的 `verified-problem.json` 结论为 `pass`，所以问题页适用，回执中的 problem 状态是 `verified`，不是 `not_applicable`。来源哈希已变，新增 `skill-routing` 与 `guide-learning-path` 两张需求页，更新 `agent-workflow-routers` 需求页，并新增问题页 `p-routing-entry-conditions`（来源是该 change 的 `verified-problem.json`）。`influenced` 为带理由的 `not_applicable`：工作树里的路由判定、教程与测试没有写出知识页路径，不虚构生效记录。这些页只是按同步后的规格哈希和验证记录存下来。
 
-- requirement `agent-workflow-routers`，来源 `ledger/specs/agent-workflow-routers/spec.md`，source_sha256 `918c37d73beafb1f914a0bd4f1eccf4162fe617a3b77d65a20a6bb68ada5618b`
-- requirement `skill-routing`，来源 `ledger/specs/skill-routing/spec.md`，source_sha256 `22164f55b8f3629c62534431cd42ab00483c9171cb5cd2adfcc5df973df0e7d7`
-- requirement `guide-learning-path`，来源 `ledger/specs/guide-learning-path/spec.md`，source_sha256 `b8e2318536eca96755d1949c9ad8978828359fae5a3e9437ed8697372dcc9526`
+- requirement `agent-workflow-routers`，来源 `ledger/specs/agent-workflow-routers/spec.md`，source_sha256 `643ff9e8e207693301ea24ccd3eea3e4fb7519371d62a79072c749a538f81247`
+- requirement `skill-routing`，来源 `ledger/specs/skill-routing/spec.md`，source_sha256 `2b94362eda502d9bef2a31b030b8a63fbd3a74f956379e4d2cb64eecb027bde7`
+- requirement `guide-learning-path`，来源 `ledger/specs/guide-learning-path/spec.md`，source_sha256 `f75c1d1c11abbc891272c0aace235110f80c799d38a4a255e5c3d29033184b10`
 - problem `p-routing-entry-conditions`，来源 `ledger/archive/2026-12-06-align-fifteen-workflows-with-reality/verified-problem.json`，source_sha256 `5fba4296b14cda131fb6ba51b3991529b4af435744635899890062629d4a2494`

@@ -56,7 +56,7 @@
       接口：依赖 1.1 至 1.5 的正文已经落在渲染结果和阶段表上。
       测试：上面四条命令，外加 `python3 tools/framework doctor --target . --summary`。doctor 退出码 5 记为分发库既有状态。
 
-- [ ] 2.2 把本 change 的需求页写入初始化知识库并留下 `knowledge-receipt.json`
+- [x] 2.2 把本 change 的需求页写入初始化知识库并留下 `knowledge-receipt.json`
       做什么：规格同步之后，需求页和回执留在活动 change。
       阻塞于：2.1
       覆盖：WR-20 规格同步完成后的知识回执。本次没有单独授权，所以不执行。

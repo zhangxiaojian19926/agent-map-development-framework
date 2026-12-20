@@ -47,7 +47,8 @@ def artifact_for(spec, platform, machine):
     key = platform + '-' + machine
     chosen = artifacts.get(key)
     if not chosen and spec.get('url') and len(spec.get('sha256') or '') == 64:
-        chosen = {'url': spec['url'], 'sha256': spec['sha256'], 'kind': spec.get('kind', 'zip')}
+        chosen = {'url': spec['url'], 'sha256': spec['sha256'], 'kind': spec.get('kind', 'zip'),
+                  'size': spec.get('size', 0)}
     if not chosen or not chosen.get('url') or len(chosen.get('sha256') or '') != 64:
         return None
     return chosen
@@ -81,6 +82,14 @@ def extract_archive(archive, kind, staging, max_files=10000, max_extract_bytes=1
                 if stat.S_ISLNK(mode) or (file_type and not stat.S_ISREG(mode) and not stat.S_ISDIR(mode)):
                     raise ValueError('ARCHIVE_UNSAFE')
             packed.extractall(staging)
+            # zipfile drops the stored Unix mode, so restore only the executable bits.
+            for item in packed.infolist():
+                mode = item.external_attr >> 16
+                if not stat.S_ISREG(mode) or not mode & 0o111:
+                    continue
+                extracted = staging / item.filename
+                if extracted.is_file() and not extracted.is_symlink():
+                    extracted.chmod(extracted.stat().st_mode | (mode & 0o111))
     elif kind == 'tar':
         with tarfile.open(archive) as packed:
             for item in packed.getmembers():

@@ -166,7 +166,7 @@ def workspace(root, name):
 
 
 def install_archive(root, name, spec, platform, machine, opener=None, runner=None,
-                    repair=False, max_bytes=512 * 1024 * 1024, max_files=10000,
+                    repair=False, max_bytes=1024 * 1024 * 1024, max_files=10000,
                     max_extract_bytes=1024 * 1024 * 1024):
     from .reverse_downloads import IntegrityError, artifact_for, extract_archive, fetch_verified
     chosen = artifact_for(spec, platform, machine)

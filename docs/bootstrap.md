@@ -108,6 +108,6 @@ CodeGraph 1.x 的 init 在 watcher 禁用且 `--yes` 时可能安装 hooks。适
 python3 tools/verify-live --target /path/to/new-validation-directory --allow-live
 ```
 
-它运行三模块已有工程接入、重复运行、真正业务调用、新需求审批拒绝/批准、Codex 开发、独立测试及规格/地图检查。原始输出位于 evidence，汇总在 report.json。普通 CI 不执行此命令，不使用任何模型凭据；只跑离线合成测试。
+它先走三模块已有工程接入：`init` 返回等待 Agent 的中间态 → 通过 `analyze-request --protocol v2` / `analysis-batch` / `accept-batch` / `finalize-analysis` 的合成证据链发布关系地图 → 验证重复 `map` 返回 CURRENT 且不重写地图 → 真正业务调用。随后走新需求审批拒绝/批准与脚手架，再调用已登录的 `codex` 完成实现、独立测试及规格/地图检查；宿主未登录或执行失败时报告 `PARTIAL`、退出 5 并保留前面步骤的证据。原始输出位于 evidence，汇总在 report.json。普通 CI 不执行此命令，不使用任何模型凭据；只跑离线合成测试。
 
 已执行环境、独立复审、场景证据与未执行边界见[本地验收记录](archive/verification/bootstrap-0.2.0.md)。

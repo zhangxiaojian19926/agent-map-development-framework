@@ -20,6 +20,8 @@
 
 Git 使用隔离配置/环境，禁仓库 hooks、fsmonitor、自动 submodule/LFS 和任意凭据 helper。支持经当次 auth 授权的当前用户 SSH-agent socket，SSH不读自定义配置，严格校验已知主机；没有合适认证则 AUTH_REQUIRED。仅 socket 接口的离线测试不代表真实私有仓库认证通过。HTTPS 私有 helper、代理/custom SSH 配置尚不自动适配。
 
+**已知未验证边界（2026-12-20）**：`agent-led-project-intake` 的远程模块流程以封存决定保留在活动区，未勾任务即最终缺口（见[旧 change 对账](maintainer/legacy-change-status.md)）。远程默认 ref/显式分支解析、私有源认证、逐模块失败恢复、跨宿主中断恢复与非 Codex 宿主端到端**没有真实验收记录**；离线测试只覆盖路径解析、隔离配置和部分恢复逻辑。依赖这些能力的接入，应先在目标环境实测，或改用本地路径接入。
+
 ## 旧 v1 结果形状
 
 旧 v1 `analyze-request` 需要 write/agent，返回 request_id、source_digest、modules 和最多约 200KB 源码。旧集成仍可调用。新的初始化使用 `map`。程序只持久化绑定，分析过程由当前会话完成。源码是否离开本机，遵守宿主政策和当次授权。

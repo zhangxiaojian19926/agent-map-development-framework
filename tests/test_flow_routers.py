@@ -983,7 +983,7 @@ class SingleChainDocumentTests(unittest.TestCase):
             'OpenSpec 技能',
         ):
             self.assertNotIn(banned, front)
-        delta = (ROOT / 'ledger/changes/bind-six-cause-and-claim-checks/specs/agent-workflow-routers/spec.md').read_text(encoding='utf-8')
+        delta = (ROOT / 'ledger/archive/2026-12-20-bind-six-cause-and-claim-checks/specs/agent-workflow-routers/spec.md').read_text(encoding='utf-8')
         self.assertNotIn('openspec-propose', delta)
         self.assertNotIn('openspec-update-change', delta)
         self.assertIn('落盘前', delta)

@@ -6,7 +6,7 @@ confidence: EXTRACTED
 status: approved
 module_ids: []
 source_path: ledger/specs/knowledge-influence-tracking/spec.md
-source_sha256: f7fca23050fbb32a7e2f4375d89e276d7e468f569aaa43ee4628d528fb14c06d
+source_sha256: 10046fafde6acb0919ec308eb540e2772131266cb08d8634a90660e3513ac6e3
 problem_id:
 sources:
   - ledger/specs/knowledge-influence-tracking/spec.md
@@ -26,4 +26,4 @@ sources:
 - 触发条件：一次 change 完成并留下知识回执，且这轮的知识确实改变了某个 task 的实现或断言时。
 - 不适用条件：不适用于只做查询、纯文档或没有产生可复用知识的变更；这类变更应显式声明不适用并给出理由。
 - 被排除的解释：本页不主张 `influenced` 证明知识在语义上正确——它证明声明的影响可被追溯，正确性仍是评审的判断。
-- 来源哈希：`f7fca23050fbb32a7e2f4375d89e276d7e468f569aaa43ee4628d528fb14c06d`
+- 来源哈希：`10046fafde6acb0919ec308eb540e2772131266cb08d8634a90660e3513ac6e3`

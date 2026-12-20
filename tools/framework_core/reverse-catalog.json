@@ -17,7 +17,7 @@
       "installer": "archive",
       "requires": [],
       "entrypoints": {
-        "darwin": "jdk-21.0.13+9.jdk/Contents/Home/bin/java",
+        "darwin": "jdk-21.0.13+9/Contents/Home/bin/java",
         "linux": "jdk-21.0.13+9/bin/java"
       },
       "probe": true,
@@ -51,6 +51,11 @@
     "binary.static.native": {
       "tools": ["ghidra"],
       "adapter": "binary.static.ghidra",
+      "targets": ["native"]
+    },
+    "binary.static.decompile": {
+      "tools": ["ghidra", "temurin-jdk"],
+      "adapter": "binary.static.ghidra-decompile",
       "targets": ["native"]
     },
     "android.static.bytecode": {
@@ -98,8 +103,15 @@
       "action": "static",
       "tools": ["ghidra", "temurin-jdk"],
       "grant": "reverse",
-      "timeout": 300,
+      "timeout": 900,
       "argv": ["{tool_path}", "{output_path}", "reverse-project", "-import", "{target_path}", "-overwrite"]
+    },
+    "binary.static.ghidra-decompile": {
+      "action": "static",
+      "tools": ["ghidra", "temurin-jdk"],
+      "grant": "reverse",
+      "timeout": 900,
+      "argv": ["{tool_path}", "{output_path}", "reverse-project", "-import", "{target_path}", "-overwrite", "-scriptPath", "{script_path}", "-postScript", "ExportDecompiledC.java", "{artifact_path}"]
     },
     "android.static.jadx": {
       "action": "static",

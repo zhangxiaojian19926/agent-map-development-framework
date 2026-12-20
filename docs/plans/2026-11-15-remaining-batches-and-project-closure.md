@@ -4,6 +4,15 @@
 > 本文件记录**当前已完成什么、剩下什么、顺序怎么排**，并维护者 [roadmap](../maintainer/roadmap.md) 配套。
 > 涉及两个仓库：公共壳 `62.project_arch`（下文称**壳**）与采用方 `61.videohao-generator`（下文称**项目**）。
 
+
+## 2026-12-20 更新（审计修复）
+
+- 源码发现的排除清单已含 `.worktrees`，本次又补 `.engines`、`缓存` 与逆向产物根目录 `reverse-work`，并在 `tests/test_analysis_batches.py` 增加发现行为测试；第 8 节的「待修」记录已过期。
+- `tools/verify-live` 的 `existing-bootstrap` 已按现行 `init` → v2 分批分析 → `finalize-analysis` → `map CURRENT` 语义重写并在本机跑通；`new` 段依赖已登录 `codex`，未登录时报告 `PARTIAL`（exit 5）并保留已有证据。完整真实验收仍需在有认证宿主的机器上重跑。
+- 5 个只剩知识回执的活动 change（`absorb-five-flow-02-practices`、`bind-six-cause-and-claim-checks`、`bind-skill-endings-to-active-flow`、`align-one-next-step-per-decision`、`remove-openspec-ledger`）已写回执并归档到 `ledger/archive/2026-12-20-*`。
+- 新增 `tools/check-traceability` 与 `docs/maintainer/traceability-baseline.json`，43 份规格中全部 Requirement/Scenario 已有稳定 ID；测试引用覆盖仍低，作为指标持续报告。
+- 详细步骤与验收见 [`2026-12-20-audit-remediation.md`](2026-12-20-audit-remediation.md)。
+
 ## 目标
 
 把 roadmap 剩下的批次按"能不能自己做完"重新排序，并让真实项目真正走完一次闭环——这是框架成熟度的唯一计量方式。
@@ -15,7 +24,7 @@
 | 知识层的概念语义与可纠正性 | 本体语义落进知识层 | **已完成** | 壳 `7f2e4e8`、优化记录两条、roadmap 第 15 行 |
 | 第 1 批 真实项目接入验证 | 用 videohao-generator 走完收口 | **进行中** | 项目 `e41bf75`（实现+载荷升级）、`fc412ba`（6 个能力规格同步）；余下回执与归档、文档接受 |
 | 第 2 批 知识回流真实验证 | 解决真问题 → 摄入 → 校验 → 再检索得到 | **进行中** | 机制已具备（`knowledge-receipt/v2` + `influenced`）；内容待写真实问题 |
-| 第 3 批 verify-live 真实验收复跑 | 让端到端验收能跑通 | **已定位，待修** | 失败点已定位到 `existing-bootstrap` 的期望值过时 |
+| 第 3 批 verify-live 真实验收复跑 | 让端到端验收能跑通 | **部分完成** | `existing` 段已重写并本机跑通；`new` 段在未登录宿主上报告 PARTIAL，待有认证环境完整复跑 |
 | 第 4 批 计划/评审端到端探针 | 给 verify-live 加两个合成步骤 | 未开始 | — |
 | 第 5 批 规格库与阶段路由一致性复核 | 写只读核对工具并进 CI | 未开始 | — |
 | 第 6 批 15 条工作流指南逐条复核 | 指南与现技能逐条对齐 | 未开始 | — |
