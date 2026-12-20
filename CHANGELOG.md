@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 新增 `skill/project-shell-bootstrap/` 技能：每次先用 `scripts/sync-latest.py` 拉取远程最新分发（仅 fetch + `merge --ff-only`，工作树有改动或历史分叉时拒绝覆盖），再按 `BOOTSTRAP.md` 初始化工程壳，最后用只读的 `scripts/route-workflow.py` 从 `docs/guide/workflow-guide.md` 决策树推荐唯一一条工作流（`executes=false`，`next_step=RECOMMEND_ONLY`，不自动启动）。覆盖 flow-01..flow-15 的意图映射、后续链路提示与 14 项单元测试；安装指南技能数与受管文件数同步为 37 / 697，`check-framework` 的技能落地引用、清单与文档已刷新。
 - 审计收口（2026-12-20）：修复测试断言与负载超时（`EXCLUDED` 现为单源，补 `.engines`、`缓存`、`reverse-work`；`invoke()` 超时 30→90 秒）；逆向工程未提交批次与安装指南文件数（683→693）收口；`tools/verify-live` 的 existing 段改为现行的 `init` → v2 分批分析 → `finalize-analysis` → `map CURRENT` 流程并本机跑通，宿主未登录时返回 `PARTIAL`（exit 5），新工程宿主段待有认证环境复跑；给全部 43 份规格的 Requirement/Scenario 回填稳定 ID 并同步 12 份知识页哈希，新增 `tools/check-traceability`、基线文件、CI 与 `pre-commit-check` 门禁；5 个只剩知识回执的活动 change 已写回执并归档。`intake` 的远程/认证/恢复未验证边界写入 `docs/project-intake.md`；roadmap 与执行计划已同步。验证：`check-framework`、`check-traceability`、`check-changes` 与全量 unittest 见 `docs/plans/2026-12-20-audit-remediation.md`。
 
 ## 0.2.4 — 2026-11-16

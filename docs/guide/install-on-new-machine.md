@@ -1,6 +1,6 @@
 # 在公司电脑上使用这套框架
 
-版本 0.2.4 · MIT License · 36 个技能 · 693 个受管文件
+版本 0.2.4 · MIT License · 37 个技能 · 697 个受管文件
 
 本包是「Agent Map Development Framework」公共工程壳的完整快照：在公司电脑上解压后，直接可用。
 
@@ -71,7 +71,7 @@ python3 tools/check-framework
 正常输出：
 
 ```
-PASS: 693 inventoried files, 36 skills; hashes, links, syntax, invocation forms, document contract, status vocabulary, skill routing and local layers
+PASS: 697 inventoried files, 37 skills; hashes, links, syntax, invocation forms, document contract, status vocabulary, skill routing and local layers
 ```
 
 看到 `PASS` 就说明文件完整、链接有效、清单指纹一致。这一步只读，不联网、不写文件。
@@ -105,7 +105,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests
 
 只要 `initialization=COMPLETE` 就是完整初始化。这期间 Agent 需要读文件、跑 Git 和 Python 的权限。
 
-### 方式 B：把 36 个技能直接装进宿主的技能目录
+### 方式 B：把 37 个技能直接装进宿主的技能目录
 
 如果你的宿主是靠「技能目录」发现技能的（而不是靠工程入口读取路径），把 `skill/` 下的技能注册进去：
 
@@ -113,12 +113,12 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests
 
 ```bash
 mkdir -p ~/.minimax/skills
-for d in skill/flows/*/ skill/llm-wiki skill/project-bootstrap skill/reverse-engineer skill/matt-pocock/*/ skill/superpowers/*/; do
+for d in skill/flows/*/ skill/llm-wiki skill/project-bootstrap skill/project-shell-bootstrap skill/reverse-engineer skill/matt-pocock/*/ skill/superpowers/*/; do
   [ -f "$d/SKILL.md" ] && cp -R "$d" ~/.minimax/skills/"$(basename "$d")"
 done
 ```
 
-这一行装出 36 个技能目录（目录名与技能 `name` 字段一致）。注意 `cp -R` 的目标必须写成 `~/.minimax/skills/"$(basename "$d")"`——写成 `~/.minimax/skills/` 会把技能内容平铺进同一个目录，装出来是坏的。
+这一行装出 37 个技能目录（目录名与技能 `name` 字段一致）。注意 `cp -R` 的目标必须写成 `~/.minimax/skills/"$(basename "$d")"`——写成 `~/.minimax/skills/` 会把技能内容平铺进同一个目录，装出来是坏的。
 
 **Windows（PowerShell）**：
 
@@ -172,10 +172,11 @@ Agent 读根 `AGENTS.md` 决定走哪条流程，自己打分，只在关键点�
 | `skill/superpowers/` | 10 个上游工作流（brainstorming、worktrees、并行派发等） |
 | `skill/llm-wiki/` | 项目知识库入口与本地辅助脚本 |
 | `skill/project-bootstrap/`、`skill/reverse-engineer/` | 接入刷新 / 授权内逆向观察 |
+| `skill/project-shell-bootstrap/` | 每次先拉取远程最新分发，再初始化工程壳并只推荐一条后续工作流 |
 | `templates/` | 项目与模块模板，未配置项目的填空版本 |
 | `tools/framework` | 工程壳 CLI（init/doctor/map/flow 等） |
 | `tools/check-framework` | 完整性自检（只读） |
-| `framework-manifest.json` | 693 个文件的指纹清单，`check-framework` 的比对依据 |
+| `framework-manifest.json` | 697 个文件的指纹清单，`check-framework` 的比对依据 |
 | `ledger/`、`knowledge/` | 本框架自身的开发账本与知识库（公共包不需要） |
 | `tests/` | 回归测试（公共包不需要） |
 
@@ -203,7 +204,7 @@ Agent 读根 `AGENTS.md` 决定走哪条流程，自己打分，只在关键点�
 目录结构被动过。按上面第三节解压说明保持完整结构。
 
 **Q：技能装了但 Agent 说找不到某个技能？**
-先确认用的是方式 A 还是 B。方式 B 装完要重启会话；另外 `using-superpowers` 在本包里只有 `references/` 目录、没有 `SKILL.md`，它是上游产物，不属于这 36 个技能之一。
+先确认用的是方式 A 还是 B。方式 B 装完要重启会话；另外 `using-superpowers` 在本包里只有 `references/` 目录、没有 `SKILL.md`，它是上游产物，不属于这 37 个技能之一。
 
 **Q：能更新到最新版吗？**
 本包不含 Git 历史。要更新，从源仓库重新取一份覆盖解压目录即可：
