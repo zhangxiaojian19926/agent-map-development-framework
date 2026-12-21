@@ -1,6 +1,6 @@
 {
   "schema": "agent-map-framework/v1",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "scope": "Reusable framework only; project instances and original Git history excluded",
   "skills": {
     "flows": 15,
@@ -33,7 +33,7 @@
     ".gitignore": "a087c0f99060e314fffadd824bfbcc4570d3db3e75281be444dc340fee8695e1",
     "AGENTS.md": "9b6489a01eb0ddb2c33f2e9c317473f91c7b0f65eb5656affe57f07d27273ce5",
     "BOOTSTRAP.md": "67d46b1433ef0a4c3b4b29ffcc5058179b128357a7e0d4c420eadbc2351e9ec7",
-    "CHANGELOG.md": "78caa4c9569054bc0f7432c858cbe64ca4b235b00d39d9965697e56b952da00a",
+    "CHANGELOG.md": "e77a517f5306499c8bc65492e07059a00add323890d0ce806b643ec14391e4b5",
     "LICENSE": "7a80c75b97010400a48b27d0a9e81a42196f999696aee38cadf3bd14475c2ed7",
     "README.md": "1db1ca70739472193d621a11df0f66d3226d4f26561a066f2fca631a37afd7ee",
     "THIRD_PARTY_NOTICES.md": "d19065a6f2e1e9a7ec36477cd8288c189a8002bb8e3680a8ca93e28909d939eb",
