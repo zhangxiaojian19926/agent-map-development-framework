@@ -24,6 +24,18 @@
 - 公共包版本变化不证明业务运行、真实宿主、设备或部署通过。
 - 回滚只恢复上一版公共包和受管文件，不删除业务项目人工内容。
 
+## 安装副本的权限
+
+`.agent-framework/` 里的分发副本保留源文件的可执行位：文档要求直接调用的脚本（`./render-graphs.js`、`./find-polluter.sh`、`scripts/review-package`、`scripts/sdd-workspace`、`scripts/task-brief` 等）在副本里也必须可执行，其余文件为只读可读。
+
+权限清单登记在 `.agent-framework/framework-manifest.json` 的 `executables` 键。升级后跑一次：
+
+```text
+python3 .agent-framework/tools/check-project --root .
+```
+
+如果输出里出现 `DEBT distribution mode LOST_EXECUTABLE`，说明安装副本丢了执行位，重装公共包即可恢复；从 zip 解压安装时还要按安装指南补一次 `chmod`。
+
 ## 流程卡
 
 | 项目 | 约定 |

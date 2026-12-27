@@ -19,9 +19,9 @@
 - **WHEN** 公共壳与使用者项目分别对同一个 change 运行欠账判定
 - **THEN** 两者对"该 change 是否已完成"的结论一致，不产生第二套完成判据
 
-### Requirement: PROJECT-CLOSURE-CHECK-R02 检查只读并覆盖四类欠账
+### Requirement: PROJECT-CLOSURE-CHECK-R02 检查只读并覆盖五类欠账
 
-系统 SHALL 让该检查只读不写：它不移动 change，不合并规格，不改地图，不重跑索引，不改工程配置。系统 SHALL 报告以下四类欠账：活动 change 中任务已完成但能力规格未同步；能力规格已同步但 change 未归档；地图登记的证据因源码漂移而失效；工程初始化未完成。
+系统 SHALL 让该检查只读不写：它不移动 change，不合并规格，不改地图，不重跑索引，不改工程配置。系统 SHALL 报告以下四类欠账：活动 change 中任务已完成但能力规格未同步；能力规格已同步但 change 未归档；地图登记的证据因源码漂移而失效；工程初始化未完成。系统 SHALL 另外报告分发副本的权限漂移：清单登记为可执行的分发文件在安装副本中丢失执行位时，该检查 MUST 报出该文件。
 
 #### Scenario: PROJECT-CLOSURE-CHECK-R02-S01 报出未同步的 change
 
@@ -47,6 +47,18 @@
 
 - **WHEN** 运行该检查
 - **THEN** 仓库内容不发生任何改变
+
+#### Scenario: PROJECT-CLOSURE-CHECK-R02-S06 报出丢失执行位的分发副本
+
+- **WHEN** 安装副本中清单登记为可执行的文件没有执行位
+- **THEN** 检查报出该文件及其相对路径，说明重新安装公共包才能修复
+- **AND** 检查保持只读，MUST NOT 通过修改权限让自身通过
+
+#### Scenario: PROJECT-CLOSURE-CHECK-R02-S07 不把公共壳自用门禁当成缺失副本
+
+- **WHEN** 清单登记的可执行文件属于公共壳自身保留、从不随运行时包分发的门禁
+- **THEN** 检查不把它报成安装副本缺失
+- **AND** 运行时包确实分发而副本缺失的可执行文件仍然报出
 
 ### Requirement: PROJECT-CLOSURE-CHECK-R03 默认只报告，严格模式才失败
 

@@ -48,6 +48,32 @@ def inventory_errors(root, expected):
             errors.append("fingerprint mismatch: " + file)
     return errors
 
+
+def executable_files(root, expected):
+    """The distribution files that carry an execute bit in this working tree."""
+    found = set()
+    for rel in expected:
+        path = root / rel
+        if path.is_file() and os.access(path, os.X_OK):
+            found.add(rel)
+    return found
+
+
+def mode_errors(root, expected, executables):
+    """Permission drift between the declared distribution and the working tree.
+
+    A distribution script that lost its execute bit cannot be called the way
+    the documentation says, and a file that gained one is not what the
+    manifest describes. This check reports both and never repairs them.
+    """
+    errors = []
+    actual = executable_files(root, expected)
+    for file in sorted(executables - actual):
+        errors.append("declared executable but not executable: " + file)
+    for file in sorted(actual - executables):
+        errors.append("executable but not declared: " + file)
+    return errors
+
 def exact_case_exists(root, path):
     """Path.exists() alone misses wrong-case links on case-insensitive hosts."""
     current = root.resolve()
@@ -503,6 +529,8 @@ def main():
     manifest = json.loads((root / MANIFEST).read_text(encoding="utf-8"))
     expected = manifest["files"]
     errors = inventory_errors(root, expected)
+    declared = set(manifest.get("executables", ()))
+    errors.extend(mode_errors(root, expected, declared))
     for rel in expected:
         if Path(rel).name == 'PROJECT-START.md' and rel != 'templates/PROJECT-START.md':
             errors.append('private startup input in distribution: ' + rel)
@@ -542,8 +570,8 @@ def main():
         for error in errors:
             print("FAIL: " + error, file=sys.stderr)
         return 1
-    print("PASS: %d inventoried files, %d skills; hashes, links, syntax, invocation forms, document contract, status vocabulary, skill routing and local layers"
-          % (len(expected), len(skills)))
+    print("PASS: %d inventoried files, %d skills, %d executables; hashes, links, syntax, invocation forms, document contract, status vocabulary, skill routing and local layers"
+          % (len(expected), len(skills), len(declared)))
     return 0
 
 if __name__ == "__main__":

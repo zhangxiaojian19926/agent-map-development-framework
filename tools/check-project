@@ -7,13 +7,14 @@ its finished changes were never synced into the spec store, that its
 relationship map no longer matches its source, or that the project was
 never fully taken in. Four real projects were in exactly that state.
 
-This check reports four kinds of debt:
+This check reports five kinds of debt:
 
   1. a change whose tasks are complete but whose capability specs are not
      synced into ledger/specs/
   2. a change whose specs are synced but which is still active
   3. map evidence that no longer matches the source it points at
   4. dimensions in which the project was not fully taken in
+  5. distribution files whose permission drifted from the manifest
 
 It is read-only. It reports; it never moves, writes or syncs anything.
 
@@ -32,7 +33,8 @@ import json
 from pathlib import Path
 import sys
 
-from framework_core.closure import initialization_problems, map_evidence_problems, outstanding_changes
+from framework_core.closure import (distribution_mode_problems, initialization_problems,
+                                    map_evidence_problems, outstanding_changes)
 
 
 def collect(root):
@@ -41,6 +43,7 @@ def collect(root):
         'outstanding_changes': outstanding_changes(root),
         'map_evidence_problems': map_evidence_problems(root),
         'initialization_problems': initialization_problems(root),
+        'distribution_mode_problems': distribution_mode_problems(root),
     }
 
 
@@ -53,11 +56,14 @@ def report_text(report):
         lines.append('DEBT map evidence %s: %s' % (item['kind'], item['detail']))
     for item in report['initialization_problems']:
         lines.append('DEBT %s is %s: %s' % (item['dimension'], item['status'], item['detail']))
+    for item in report['distribution_mode_problems']:
+        lines.append('DEBT distribution mode %s: %s' % (item['kind'], item['detail']))
     if not lines:
         lines.append('PASS: no unfinished change, no stale map evidence, project fully taken in')
     lines.append('')
     lines.append('  Sync the missing capabilities, then archive the change with the normal archive flow.')
     lines.append('  Rebuild the relationship map and reaccept the project documents when the source moved.')
+    lines.append('  Reinstall the public package so the distributed scripts keep their execute bit.')
     return '\n'.join(lines)
 
 
@@ -71,7 +77,7 @@ def main(argv=None):
     root = Path(args.root).resolve()
     report = collect(root)
     debt = any(report[section] for section in ('outstanding_changes', 'map_evidence_problems',
-                                               'initialization_problems'))
+                                               'initialization_problems', 'distribution_mode_problems'))
 
     if args.json:
         print(json.dumps({'status': 'DEBT' if debt else 'PASS', 'strict': bool(args.strict),

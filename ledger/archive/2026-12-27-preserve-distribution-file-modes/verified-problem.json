@@ -1,0 +1,6 @@
+{
+  "id": "p-distribution-loses-file-modes",
+  "conclusion": "pass",
+  "evidence": "tests/test_distribution_file_modes.py 20 例全绿；chmod -x skill/llm-wiki/scripts/ingest.sh 后 tools/check-framework 报 'declared executable but not executable: skill/llm-wiki/scripts/ingest.sh' 并以 1 退出，恢复后 PASS: 704 inventoried files, 37 skills, 26 executables；一个已初始化的真实工程重装公共包后 .agent-framework/ 权限分布从 234 个 0600 变为 211 个 0644 与 22 个 0755，该工程 check-project 的 distribution mode 欠账归零；全量 unittest 606 例、check-framework、check-traceability、check-changes 通过",
+  "limits": "本次只覆盖落盘与分发复制两个环节的权限传递。压缩包解压、第三方安装器、容器镜像层与网络文件系统上的权限保留不在本轮范围；zip 解压后的补救仍需人工执行安装指南里的 chmod 步骤。跨平台只在本机 macOS 上实测，Linux 与 Windows 未验证。目标工程侧只验证了权限恢复与欠账归零，未验证这些脚本在目标工程里被实际业务调用。"
+}

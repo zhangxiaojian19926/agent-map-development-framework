@@ -29,10 +29,10 @@ class BoundaryTests(unittest.TestCase):
             changes = [{'path': p, 'before_sha256': None, 'content': p} for p in ('one', 'two')]
             from framework_core import storage
             original = storage.atomic
-            def interrupted(root, rel, content):
+            def interrupted(root, rel, content, mode=None):
                 if rel == 'two':
                     raise OSError('injected interruption')
-                original(root, rel, content)
+                original(root, rel, content, mode=mode)
             with patch.object(storage, 'atomic', interrupted):
                 with self.assertRaises(OSError):
                     apply_files(root, changes, 'recover')

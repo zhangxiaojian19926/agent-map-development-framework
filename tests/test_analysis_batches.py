@@ -148,10 +148,10 @@ class BatchTests(unittest.TestCase):
             self.api.finalize_analysis(self.root, sid, invalid, self.grants)
         import framework_core.storage as storage
         original = storage.atomic
-        def interrupted(root, rel, content):
+        def interrupted(root, rel, content, mode=None):
             if rel == 'docs/project/relationships.generated.json':
                 raise OSError('simulated storage interruption')
-            return original(root, rel, content)
+            return original(root, rel, content, mode=mode)
         with patch.object(storage, 'atomic', interrupted), self.assertRaises(OSError):
             self.api.finalize_analysis(self.root, sid, self.final_result(), self.grants)
         journal = read_json(self.root, '.framework/local-state/runs/analysis-final-'+sid+'.json')

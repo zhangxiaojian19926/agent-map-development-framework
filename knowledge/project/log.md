@@ -89,3 +89,13 @@ Language: zh
 - requirement `skill-routing`，来源 `ledger/specs/skill-routing/spec.md`，source_sha256 `2b94362eda502d9bef2a31b030b8a63fbd3a74f956379e4d2cb64eecb027bde7`
 - requirement `guide-learning-path`，来源 `ledger/specs/guide-learning-path/spec.md`，source_sha256 `f75c1d1c11abbc891272c0aace235110f80c799d38a4a255e5c3d29033184b10`
 - problem `p-routing-entry-conditions`，来源 `ledger/archive/2026-12-06-align-fifteen-workflows-with-reality/verified-problem.json`，source_sha256 `5fba4296b14cda131fb6ba51b3991529b4af435744635899890062629d4a2494`
+
+## 2026-12-27 摄入 2026-12-27-preserve-distribution-file-modes
+
+授权范围：规格同步之后、归档之前，把该 change 的需求页与已验证问题页写入 alias `project`，并留下 `knowledge-receipt/v2`。未结晶、未删除、未建模块库、未推送。
+
+该 change 的 `verified-problem.json` 结论为 `pass`，所以问题页适用，回执中的 problem 状态是 `verified`，不是 `not_applicable`。新增 `project-layout-governance` 需求页，更新 `project-closure-check` 需求页（来源哈希已变），并新增问题页 `p-distribution-loses-file-modes`（来源是该 change 的 `verified-problem.json`）。`influenced` 为带理由的 `not_applicable`：工作树里的落盘实现、门禁与测试没有写出知识页路径，不虚构生效记录。这些页只是按同步后的规格哈希和验证记录存下来。
+
+- requirement `project-layout-governance`，来源 `ledger/specs/project-layout-governance/spec.md`，source_sha256 `600c05d2944973a6618ceebc03b217617390145216af8a73c6bb54273e51adca`
+- requirement `project-closure-check`，来源 `ledger/specs/project-closure-check/spec.md`，source_sha256 `0a66569e4b980d38527b97dae84876f36ba0bd9fda4ae389ba4d27ed5ab48dbe`
+- problem `p-distribution-loses-file-modes`，来源 `ledger/archive/2026-12-27-preserve-distribution-file-modes/verified-problem.json`，source_sha256 `46a2e53009511d1405d7bd052e6fb4fc59cac6373eeb03e88e09f03501bddc90`

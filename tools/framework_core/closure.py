@@ -9,8 +9,10 @@ shell's own check and the project-facing check call the same functions.
 Nothing here writes, moves, syncs or merges anything.
 """
 import json
-import re
+import os
 from pathlib import Path
+import re
+import stat
 
 from .maps import validate_map
 from .readiness import inspect_project
@@ -399,6 +401,43 @@ def outstanding_changes(root):
             'detail': detail,
         })
     return findings
+
+
+def distribution_mode_problems(root):
+    """Installed distribution files whose permission drifted from the manifest.
+
+    The manifest records which distribution files carry an execute bit. A copy
+    that lost it cannot be called the way the documentation says, so the
+    project reports it instead of letting the breakage surface later.
+
+    The manifest describes the whole distribution, but the runtime package
+    ships only part of it: the shell keeps a few gates for itself and never
+    installs them. Those are not absent copies, so only the files the package
+    actually carries are checked.
+    """
+    root = Path(root)
+    manifest = read_json(root, '.agent-framework/framework-manifest.json', {})
+    if not manifest:
+        return []
+    # Deferred import: generation imports storage, and the runtime constants
+    # are the single source of truth for what the package ships.
+    from .generation import (RUNTIME_DIRECTORIES, RUNTIME_DOC_FILES, RUNTIME_ROOT_FILES,
+                             RUNTIME_SHIPPED_FILES)
+    shipped = tuple(RUNTIME_DIRECTORIES) + RUNTIME_ROOT_FILES + RUNTIME_DOC_FILES + RUNTIME_SHIPPED_FILES
+    # An older installed manifest lists the whole distribution. Keep it usable:
+    # narrow it to the files the package actually carries.
+    executables = {rel for rel in manifest.get('executables') or ()
+                   if rel in shipped or rel.startswith(shipped)}
+    problems = []
+    for rel in sorted(executables):
+        path = safe_path(root, '.agent-framework/' + rel)
+        if not path.is_file():
+            problems.append({'kind': 'MISSING_FILE', 'detail': '.agent-framework/' + rel})
+            continue
+        mode = stat.S_IMODE(os.stat(path).st_mode)
+        if not mode & 0o111:
+            problems.append({'kind': 'LOST_EXECUTABLE', 'detail': '.agent-framework/' + rel})
+    return problems
 
 
 def map_evidence_problems(root):

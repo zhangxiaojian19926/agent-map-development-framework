@@ -15,6 +15,9 @@ loader.exec_module(checker)
 path = root / 'framework-manifest.json'
 manifest = json.loads(path.read_text())
 manifest['files'] = checker.inventory(root)
+# The execute bit is part of what the distribution is. A script that lost it
+# cannot be called the way the documentation says.
+manifest['executables'] = sorted(checker.executable_files(root, manifest['files']))
 # Skill counts follow the filesystem; a removed entry point must not leave a
 # hand-maintained number behind.
 groups = {}
@@ -23,4 +26,5 @@ for group in sorted((root / 'skill').iterdir()):
         groups[group.name.replace('-', '_')] = sum(1 for _ in group.rglob('SKILL.md'))
 manifest['skills'] = groups
 path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
-print('Updated', len(manifest['files']), 'fingerprints and', len(groups), 'skill groups; inspect the diff.')
+print('Updated', len(manifest['files']), 'fingerprints,', len(manifest['executables']),
+      'executables and', len(groups), 'skill groups; inspect the diff.')

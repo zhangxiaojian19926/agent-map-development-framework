@@ -1,0 +1,33 @@
+{
+  "schema": "knowledge-receipt/v2",
+  "change": "2026-12-27-preserve-distribution-file-modes",
+  "alias": "project",
+  "pages": [
+    {
+      "path": "knowledge/project/wiki/topics/requirements/project-layout-governance.md",
+      "artifact_kind": "requirement",
+      "source_path": "ledger/specs/project-layout-governance/spec.md",
+      "source_sha256": "600c05d2944973a6618ceebc03b217617390145216af8a73c6bb54273e51adca"
+    },
+    {
+      "path": "knowledge/project/wiki/topics/requirements/project-closure-check.md",
+      "artifact_kind": "requirement",
+      "source_path": "ledger/specs/project-closure-check/spec.md",
+      "source_sha256": "0a66569e4b980d38527b97dae84876f36ba0bd9fda4ae389ba4d27ed5ab48dbe"
+    },
+    {
+      "path": "knowledge/project/wiki/topics/problems/p-distribution-loses-file-modes.md",
+      "artifact_kind": "problem",
+      "source_path": "ledger/archive/2026-12-27-preserve-distribution-file-modes/verified-problem.json",
+      "source_sha256": "46a2e53009511d1405d7bd052e6fb4fc59cac6373eeb03e88e09f03501bddc90"
+    }
+  ],
+  "influenced": {
+    "status": "not_applicable",
+    "reason": "工作树里的落盘实现、门禁脚本与测试没有写出这三张知识页的路径，不虚构生效记录。这三页按同步后的规格哈希与验证记录存下来，修复本身由 tests/test_distribution_file_modes.py 与 check-framework 的实测输出证明。"
+  },
+  "problem": {
+    "status": "verified",
+    "path": "knowledge/project/wiki/topics/problems/p-distribution-loses-file-modes.md"
+  }
+}

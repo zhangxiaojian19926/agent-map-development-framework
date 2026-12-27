@@ -53,9 +53,17 @@ Expand-Archive -Path agent-map-framework-0.2.4-windows.zip -DestinationPath D:\a
 >
 > ```bash
 > chmod +x tools/check-framework tools/check-changes tools/check-project tools/pre-commit-check tools/prepare-release
+> chmod +x skill/llm-wiki/scripts/*.sh skill/llm-wiki/scripts/wiki.py \
+>   skill/matt-pocock/diagnosing-bugs/find-polluter.sh \
+>   skill/project-shell-bootstrap/scripts/*.py \
+>   skill/superpowers/brainstorming/scripts/*.sh \
+>   skill/superpowers/subagent-driven-development/scripts/review-package \
+>   skill/superpowers/subagent-driven-development/scripts/sdd-workspace \
+>   skill/superpowers/subagent-driven-development/scripts/task-brief \
+>   skill/superpowers/writing-skills/render-graphs.js
 > ```
 >
-> macOS / Linux 用 tar.gz 就不用这一步。
+> macOS / Linux 用 tar.gz 就不用这一步。权限缺失时 `tools/check-framework` 会逐个指出丢了执行位的文件。
 
 ---
 
@@ -71,10 +79,10 @@ python3 tools/check-framework
 正常输出：
 
 ```
-PASS: 697 inventoried files, 37 skills; hashes, links, syntax, invocation forms, document contract, status vocabulary, skill routing and local layers
+PASS: 703 inventoried files, 37 skills, 26 executables; hashes, links, syntax, invocation forms, document contract, status vocabulary, skill routing and local layers
 ```
 
-看到 `PASS` 就说明文件完整、链接有效、清单指纹一致。这一步只读，不联网、不写文件。
+看到 `PASS` 就说明文件完整、链接有效、清单指纹一致，脚本的执行位与清单登记一致。这一步只读，不联网、不写文件。
 
 > Windows 若没有 `python3`，用 `python` 代替。框架要求 Python 3.9+，只用标准库，无第三方 pip 依赖。
 

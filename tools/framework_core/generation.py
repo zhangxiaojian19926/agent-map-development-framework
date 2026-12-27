@@ -2,6 +2,7 @@
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import posixpath
 import re
@@ -14,6 +15,10 @@ from .storage import safe_path, read_json, owned_changes, fingerprint
 RUNTIME_ROOT_FILES = ('AGENTS.md', 'BOOTSTRAP.md', 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md')
 RUNTIME_DOC_FILES = ('docs/project-intake.md', 'docs/bootstrap.md', 'docs/integrations.md')
 RUNTIME_DIRECTORIES = ('skill/', 'templates/', 'tools/framework_core/', 'docs/framework/', 'docs/guide/')
+# Single-file entries of the runtime package outside those directories. The
+# shell's own gates (check-framework, check-changes, pre-commit-check,
+# prepare-release) are deliberately absent: they are never installed.
+RUNTIME_SHIPPED_FILES = ('tools/framework', 'tools/check-project')
 RUNTIME_REQUIRED_FILES = RUNTIME_ROOT_FILES + RUNTIME_DOC_FILES + (
     'skill/llm-wiki/SKILL.md', 'templates/PROJECT-START.md', 'templates/runtime-README.md',
     'tools/framework', 'tools/framework_core/cli.py', 'tools/check-project',
@@ -45,12 +50,13 @@ def generation_changes(root, config, distribution, prepare=False):
         if rel not in manifest['files'] or not safe_path(distribution, rel).is_file():
             raise ValueError('RUNTIME_PAYLOAD_INCOMPLETE: ' + rel)
     outputs = {'framework-project.json': encoded(config)}
+    modes = {}
     runtime_readme = None
     for rel, expected in manifest['files'].items():
         if rel.endswith('.pdf'):
             continue
         if not (rel.startswith(RUNTIME_DIRECTORIES) or
-                rel in RUNTIME_ROOT_FILES + RUNTIME_DOC_FILES + ('tools/framework', 'tools/check-project')):
+                rel in RUNTIME_ROOT_FILES + RUNTIME_DOC_FILES + RUNTIME_SHIPPED_FILES):
             continue
         path = safe_path(distribution, rel)
         data = path.read_bytes()
@@ -62,6 +68,9 @@ def generation_changes(root, config, distribution, prepare=False):
         if rel == 'templates/runtime-README.md':
             runtime_readme = text.replace('](../', '](')
         elif rel != 'README.md':
+            # The copy keeps the source's execute bit. Without it the scripts
+            # the documentation calls directly cannot run in the target.
+            modes['.agent-framework/' + rel] = 0o755 if os.access(path, os.X_OK) else 0o644
             outputs['.agent-framework/' + rel] = text
     outputs['.agent-framework/README.md'] = runtime_readme
     outputs['.agent-framework/framework-manifest.json'] = encoded(manifest)
@@ -121,7 +130,7 @@ def generation_changes(root, config, distribution, prepare=False):
                 rel = path.relative_to(root).as_posix()
                 if rel not in outputs:
                     deletions.append(rel)
-    return entry_changes + owned_changes(root, outputs, deletions)
+    return entry_changes + owned_changes(root, outputs, deletions, modes)
 
 
 def persona_text(distribution):
