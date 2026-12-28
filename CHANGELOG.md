@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.6 — 2026-12-28
+
 - 修复分发副本丢失文件权限。根因三层：`tools/framework_core/storage.py` 的 `atomic()` 用 `tempfile.mkstemp()` 落盘（POSIX 固定 0600）而 `os.replace()` 是 inode 级替换、保留临时文件模式位，于是**所有**经 `apply_files → atomic` 写出的文件恒为 0600；`tools/framework_core/generation.py` 的 `generation_changes()` 只复制分发源文件的文本、不带模式，源文件 0755 与 0644 在复制后无法区分；变更项结构只有 `{path, before_sha256, content}`、没有 mode 概念，落盘环节接不住权限（`tools/framework_core/workflow.py` 早已对 hooks 单独 `chmod(0o755)`，是「执行位在写入链路丢失」的既有旁证）。实测受影响的已初始化工程 `.agent-framework/` 234 个文件全为 0600，其中 22 个是文档明确要求直接执行的脚本（`./render-graphs.js`、`./find-polluter.sh`、`scripts/review-package`、`scripts/sdd-workspace`、`scripts/task-brief` 等），安装副本里根本跑不起来。修复：`atomic()` 增加 `mode` 参数（未给出时 `.framework/local-state/` 用 0600、其余 0644）；变更项增加可选 `mode` 字段，`owned_changes()` 与 `apply_files()` 贯通该字段，且在「内容哈希一致但权限不同」时仍产出变更项，使已安装工程能被修复而不是被跳过；`generation_changes()` 读取分发源文件可执行位，`.agent-framework/` 副本按 0755/0644 落盘；`framework-manifest.json` 新增顶层 `executables` 键登记 26 个分发可执行文件，`tools/update-manifest` 刷新该键；`tools/check-framework` 双向校验清单与工作树的可执行位（缺执行位与多余执行位都报错，保持只读），`tools/framework_core/closure.py` 新增 `distribution_mode_problems()`、`tools/check-project` 接入第五类欠账（安装副本丢了执行位）。该函数只判定运行时包实际分发的文件：公共壳自用门禁（`check-framework`/`check-changes`/`pre-commit-check`/`prepare-release`）从不随运行时包分发，不报成缺失副本，为此在 `generation.py` 抽出 `RUNTIME_SHIPPED_FILES` 作为单一事实源。验证：新增 `tests/test_distribution_file_modes.py` 20 项；`chmod -x` 一个脚本后 `check-framework` 精确报出路径并以 1 退出、恢复后 PASS；真实工程重装后副本权限从 234×0600 变为 211×0644 + 22×0755，distribution mode 欠账归零；全量 unittest 606 项与三道门禁通过。账本 change：`ledger/archive/2026-12-27-preserve-distribution-file-modes/`。
 
 ## 0.2.5 — 2026-12-21
